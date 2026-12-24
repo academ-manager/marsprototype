@@ -42,7 +42,11 @@
       "AcademicManager": "Завуч",
       "Owner": "CEO",
       "Auditor": "Аудитор",
-      "Tutor": "Тьютор"
+      "Tutor": "Тьютор",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Колл-оператор",
+      "Winback": "Winback"
     },
     "nav": {
       "overview": "Обзор",
@@ -136,7 +140,17 @@
       "penalty_issued": "{{auditorName}} выдал наказание: {{teacherName}}, правило {{rule}}. Нужно ваше решение",
       "penalty_cancelled": "Аудитор снял наказание: {{teacherName}}, правило {{rule}}{{reason}}",
       "penalty_received": "Вы нарушили правило {{rule}} внутренних правил Mars. Пожалуйста, соблюдайте правила",
-      "penalty_removed": "Наказание по правилу {{rule}} снято{{reason}}"
+      "penalty_removed": "Наказание по правилу {{rule}} снято{{reason}}",
+      "sales_visit": "Клиент {{name}} придёт в филиал {{branch}}: {{time}}. Встретьте его",
+      "sales_fined": "Штраф {{amount}}: звонок не сдан call-агенту вовремя",
+      "sales_finedOwner": "Отдел продаж: штраф {{amount}} за несданный звонок",
+      "sales_newLeads": "Новые лиды от маркетинга: {{count}}. Раздайте операторам",
+      "sales_leadsAssigned": "Вам назначены лиды: {{count}}",
+      "sales_toWinback": "В Winback переданы клиенты: {{count}}",
+      "sales_auditorCheck": "Winback: клиент ушёл {{date}}. Проверьте причину",
+      "sales_badCall": "В звонке оператора {{name}} грубость или ложное обещание",
+      "sales_reportCeo": "Отчёт продаж: лидов {{total}}, продано {{sold}} ({{conversion}}%), отказ {{notSold}}, не дозвонились {{notReached}}, Winback {{winback}}",
+      "sales_briefHos": "Бриф Head of Call: лидов {{total}}, продано {{sold}}, отказ {{notSold}}, не дозвонились {{notReached}}, Winback {{winback}}"
     },
     "errors": {
       "ROOM_BUSY": "Этот кабинет в это время уже занят",
@@ -682,7 +696,11 @@
       "Student": "Ученики",
       "Financier": "Финансисты",
       "AcademicManager": "Завучи",
-      "Tutor": "Тьюторы"
+      "Tutor": "Тьюторы",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Колл-операторы",
+      "Winback": "Winback"
     },
     "settings": {
       "title": "Настройки",
@@ -927,7 +945,33 @@
       "choose_a_rule": "Выберите правило",
       "describe_what_happened_3_to_500_characters": "Опишите, что случилось (от 3 до 500 символов)",
       "choose_a_level": "Выберите уровень",
-      "this_rule_is_not_for_this_person": "Это правило не для роли этого сотрудника"
+      "this_rule_is_not_for_this_person": "Это правило не для роли этого сотрудника",
+      "call_not_found": "Звонок не найден",
+      "choose_a_branch": "Выберите филиал",
+      "choose_an_operator": "Выберите оператора",
+      "choose_the_visit_time": "Укажите время визита",
+      "every_lead_needs_a_name": "У каждого лида должно быть имя",
+      "give_from_1_to_500_leads": "Добавьте от 1 до 500 лидов",
+      "hours_to_hand_in_a_call_1_to_168": "Часов на сдачу звонка: от 1 до 168",
+      "invalid_call": "Неверный звонок",
+      "invalid_lead": "Неверный лид",
+      "invalid_period": "Неверный период",
+      "invalid_phone_number": "Неверный номер телефона",
+      "lead_not_found": "Лид не найден",
+      "operator_not_found": "Оператор не найден",
+      "paste_the_text_of_the_call_at_least_20_characters": "Вставьте текст звонка (минимум 20 символов)",
+      "repeat_calls_1_or_2": "Повторных звонков: 1 или 2",
+      "the_lead_was_changed_by_someone_else_open_it_again": "Лид уже изменил кто-то другой. Откройте его заново.",
+      "there_are_no_call_operators_yet": "Колл-операторов пока нет",
+      "this_call_was_already_handed_in": "Этот звонок уже сдан",
+      "this_is_not_your_call": "Это не ваш звонок",
+      "this_is_not_your_lead": "Это не ваш лид",
+      "this_lead_cannot_be_moved_now": "Этот лид сейчас нельзя переместить",
+      "this_status_cannot_come_next": "Этот статус не может идти следующим",
+      "write_the_reason_3_to_500_characters": "Напишите причину (от 3 до 500 символов)",
+      "write_when_the_client_left": "Укажите, когда клиент ушёл",
+      "write_why_the_client_left": "Напишите, почему клиент ушёл",
+      "write_why_the_client_said_no": "Напишите причину отказа"
     },
     "ranks": {
       "cadet": "Кадет",
@@ -942,7 +986,8 @@
       "finance": "Логистический отсек",
       "academic": "Учебная часть",
       "owner": "Мостик владельца",
-      "tutor": "Тьютор"
+      "tutor": "Тьютор",
+      "sales": "Отдел продаж"
     },
     "home": {
       "navigation": "Главная навигация",
@@ -1758,6 +1803,186 @@
       "howLesson": "Посещённый урок: 10 XP",
       "howBattle": "Выигранный баттл: 25 XP",
       "howGrades": "Оценки: до 5 за урок, 10 за домашку, 20 за тест, 30 за проект — по баллу"
+    },
+    "sales": {
+      "nav": {
+        "leads": "Лиды",
+        "calls": "Звонки",
+        "winback": "Winback",
+        "team": "Команда",
+        "department": "Отдел продаж",
+        "salesReport": "Отчёт продаж"
+      },
+      "status": {
+        "new": "Новый",
+        "assigned": "Назначен",
+        "not_reached": "Не дозвонились",
+        "contact": "Контакт",
+        "sold": "Продано",
+        "not_sold": "Не продано",
+        "winback": "Winback"
+      },
+      "action": {
+        "not_reached": "Не дозвонились",
+        "repeat": "Повторный звонок: снова нет",
+        "contact": "Дозвонились (контакт)",
+        "sold": "Продано",
+        "not_sold": "Не продано",
+        "winback": "Передать в Winback",
+        "assign": "Назначить",
+        "save": "Сохранить"
+      },
+      "period": {
+        "d1": "Сегодня",
+        "d7": "7 дней",
+        "d30": "30 дней"
+      },
+      "overview": {
+        "title": "Отдел продаж",
+        "hint": "Путь клиента: Маркетинг → Head of Sales → Head of Call → оператор → филиал и админ.",
+        "leads": "Лиды",
+        "fromMarketing": "от маркетинга",
+        "reached": "Дозвон",
+        "sold": "Продано",
+        "ofReached": "{{value}}% от дозвона",
+        "fines": "Штрафы",
+        "funnel": "Воронка",
+        "operators": "Операторы",
+        "operator": "Оператор",
+        "handedIn": "Звонки сданы",
+        "score": "Оценка",
+        "late": "просрочено: {{n}}",
+        "problems": "Где теряем клиентов",
+        "lostReasons": "Причины отказа",
+        "callMistakes": "Ошибки в звонках",
+        "noData": "Пока нет данных",
+        "sendBrief": "Отправить бриф Head of Sales",
+        "sendReport": "Отправить отчёт CEO",
+        "briefSent": "Бриф отправлен Head of Sales",
+        "reportSent": "Отчёт отправлен CEO"
+      },
+      "leads": {
+        "title": "Лиды",
+        "hint": "Head of Sales принимает лиды от маркетинга, Head of Call раздаёт их операторам.",
+        "myTitle": "Мои лиды",
+        "myHint": "После каждого звонка поставьте статус. Продано: филиал и время. Не продано: причина.",
+        "fromMarketing": "Лиды от маркетинга",
+        "add": "Добавить",
+        "bulk": "Добавить списком",
+        "bulkPlaceholder": "Имя; телефон; курс — по одному в строке",
+        "addMany": "Добавить ({{n}})",
+        "added": "Добавлено: {{added}}, пропущено дублей: {{skipped}}",
+        "distribute": "Раздать новые лиды",
+        "distributed": "Роздано лидов: {{n}}",
+        "all": "Все",
+        "empty": "Лидов нет"
+      },
+      "field": {
+        "fullName": "Имя клиента",
+        "phone": "Телефон",
+        "phonePlaceholder": "+998901234567",
+        "course": "Курс",
+        "source": "Источник",
+        "client": "Клиент",
+        "operator": "Оператор",
+        "attempts": "Звонков",
+        "result": "Итог",
+        "branch": "Филиал",
+        "visitAt": "Когда придёт",
+        "lostReason": "Причина отказа",
+        "leftReason": "Почему ушёл",
+        "leftAt": "Когда ушёл"
+      },
+      "calls": {
+        "title": "Звонки",
+        "hint": "Каждый звонок с контактом сдаётся call-агенту: он проверяет вежливость, продажу и продукт. Не сдан вовремя — штраф.",
+        "transcript": "Текст звонка",
+        "transcriptPlaceholder": "Вставьте расшифровку разговора",
+        "handIn": "Сдать call-агенту",
+        "handedIn": "Звонок сдан, разбор готов",
+        "reviewed": "Разобран · {{score}}/5",
+        "dueBy": "Сдать до {{time}}",
+        "late": "Просрочен",
+        "fined": "Просрочен, штраф",
+        "waiting": "Ждут сдачи: {{n}}",
+        "empty": "Звонков пока нет",
+        "tryTitle": "Проверить текст call-агентом",
+        "check": "Проверить"
+      },
+      "skill": {
+        "politeness": "Вежливость",
+        "sales": "Продажа",
+        "product": "Продукт"
+      },
+      "review": {
+        "mistakes": "Ошибки",
+        "good": "Хорошо",
+        "ideal": "Идеальный звонок"
+      },
+      "mistake": {
+        "noGreeting": "Не поздоровался",
+        "noIntroduce": "Не представился (имя, Mars)",
+        "noThanks": "Не поблагодарил",
+        "rude": "Грубость",
+        "noNeed": "Не спросил, что нужно клиенту",
+        "noInvite": "Не пригласил в филиал на пробный урок",
+        "noVisitTime": "Не назначил время визита",
+        "priceWithoutTime": "Назвал цену без времени курса (полуправда)",
+        "noPrice": "Не назвал цену",
+        "falsePromise": "Обещание, которого нет (бесплатно, гарантия)"
+      },
+      "good": {
+        "greeted": "Поздоровался",
+        "introduced": "Представился",
+        "askedNeed": "Спросил о потребности",
+        "invited": "Пригласил в филиал",
+        "priceAndTime": "Назвал цену и время курса"
+      },
+      "ideal": {
+        "greet": "Поздороваться",
+        "introduce": "Представиться: имя и Mars IT School",
+        "askNeed": "Спросить: возраст, интерес, цель",
+        "offer": "Предложить подходящее направление",
+        "priceAndTime": "Назвать цену и время курса вместе",
+        "invite": "Пригласить на пробный урок в филиал",
+        "confirm": "Подтвердить филиал и время",
+        "thank": "Поблагодарить и попрощаться"
+      },
+      "winback": {
+        "title": "Winback",
+        "hint": "Клиенты, до которых не дозвонились, кто отказался или ушёл. Узнайте, почему и когда ушёл, и передайте даты аудитору.",
+        "toAuditor": "Передать аудитору",
+        "sent": "Передано аудитору",
+        "atAuditor": "У аудитора с {{date}}",
+        "empty": "Пока никого нет"
+      },
+      "fine": {
+        "title": "Штрафы",
+        "hint": "Звонок не сдан call-агенту вовремя — штраф. Сумму ставит Head of Sales.",
+        "amount": "Сумма",
+        "date": "Дата",
+        "issued": "Начислен",
+        "cancelled": "Отменён",
+        "reason": "Причина отмены",
+        "cancel": "Отменить",
+        "empty": "Штрафов нет"
+      },
+      "team": {
+        "title": "Команда продаж",
+        "hint": "Head of Sales создаёт аккаунты: Head of Call, операторы, Winback.",
+        "empty": "Аккаунтов пока нет"
+      },
+      "settings": {
+        "title": "Правила отдела",
+        "hint": "Действуют для всего отдела продаж.",
+        "calls": "Звонки",
+        "fineAmount": "Штраф за несданный звонок (сум)",
+        "fineHint": "0 — штрафа нет",
+        "handInHours": "Сколько часов на сдачу звонка",
+        "retryLimit": "Повторных звонков до Winback",
+        "branches": "Филиалы",
+        "branchesPlaceholder": "По одному в строке"
+      }
     }
   }
 }

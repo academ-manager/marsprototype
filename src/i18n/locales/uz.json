@@ -42,7 +42,11 @@
       "AcademicManager": "O'quv bo'limi mudiri",
       "Owner": "CEO",
       "Auditor": "Auditor",
-      "Tutor": "Tyutor"
+      "Tutor": "Tyutor",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Call-operator",
+      "Winback": "Winback"
     },
     "nav": {
       "overview": "Umumiy ko'rinish",
@@ -136,7 +140,17 @@
       "penalty_issued": "{{auditorName}} jazo berdi: {{teacherName}}, {{rule}}-qoida. Qaroringiz kerak",
       "penalty_cancelled": "Auditor jazoni olib tashladi: {{teacherName}}, {{rule}}-qoida{{reason}}",
       "penalty_received": "Siz Mars ichki qoidalarining {{rule}}-bandini buzdingiz. Iltimos, qoidalarga rioya qiling",
-      "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}"
+      "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}",
+      "sales_visit": "Mijoz {{name}} {{branch}} filialiga keladi: {{time}}. Kutib oling",
+      "sales_fined": "Jarima {{amount}}: qo'ng'iroq call-agentga vaqtida topshirilmadi",
+      "sales_finedOwner": "Sotuv bo'limi: topshirilmagan qo'ng'iroq uchun jarima {{amount}}",
+      "sales_newLeads": "Marketingdan yangi lidlar: {{count}}. Operatorlarga bo'lib bering",
+      "sales_leadsAssigned": "Sizga lidlar biriktirildi: {{count}}",
+      "sales_toWinback": "Winback'ga mijozlar berildi: {{count}}",
+      "sales_auditorCheck": "Winback: mijoz {{date}} da ketgan. Sababini tekshiring",
+      "sales_badCall": "{{name}} operatorning qo'ng'irog'ida qo'pollik yoki yolg'on va'da bor",
+      "sales_reportCeo": "Sotuv hisoboti: lidlar {{total}}, sotildi {{sold}} ({{conversion}}%), rad {{notSold}}, o'tmadi {{notReached}}, Winback {{winback}}",
+      "sales_briefHos": "Head of Call brifi: lidlar {{total}}, sotildi {{sold}}, rad {{notSold}}, o'tmadi {{notReached}}, Winback {{winback}}"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -680,7 +694,11 @@
       "Student": "O'quvchilar",
       "Financier": "Moliyachilar",
       "AcademicManager": "O'quv bo'limi mudirlari",
-      "Tutor": "Tyutorlar"
+      "Tutor": "Tyutorlar",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Call-operatorlar",
+      "Winback": "Winback"
     },
     "settings": {
       "title": "Sozlamalar",
@@ -925,7 +943,33 @@
       "choose_a_rule": "Qoidani tanlang",
       "describe_what_happened_3_to_500_characters": "Nima bo'lganini yozing (3 dan 500 belgigacha)",
       "choose_a_level": "Darajani tanlang",
-      "this_rule_is_not_for_this_person": "Bu qoida bu xodimning roli uchun emas"
+      "this_rule_is_not_for_this_person": "Bu qoida bu xodimning roli uchun emas",
+      "call_not_found": "Qo'ng'iroq topilmadi",
+      "choose_a_branch": "Filialni tanlang",
+      "choose_an_operator": "Operatorni tanlang",
+      "choose_the_visit_time": "Kelish vaqtini belgilang",
+      "every_lead_needs_a_name": "Har bir lidning ismi bo'lishi kerak",
+      "give_from_1_to_500_leads": "1 dan 500 tagacha lid qo'shing",
+      "hours_to_hand_in_a_call_1_to_168": "Qo'ng'iroqni topshirish soati: 1 dan 168 gacha",
+      "invalid_call": "Noto'g'ri qo'ng'iroq",
+      "invalid_lead": "Noto'g'ri lid",
+      "invalid_period": "Noto'g'ri davr",
+      "invalid_phone_number": "Telefon raqami noto'g'ri",
+      "lead_not_found": "Lid topilmadi",
+      "operator_not_found": "Operator topilmadi",
+      "paste_the_text_of_the_call_at_least_20_characters": "Qo'ng'iroq matnini qo'ying (kamida 20 belgi)",
+      "repeat_calls_1_or_2": "Qayta qo'ng'iroqlar: 1 yoki 2",
+      "the_lead_was_changed_by_someone_else_open_it_again": "Lidni boshqa kishi o'zgartirdi. Qaytadan oching.",
+      "there_are_no_call_operators_yet": "Hozircha call-operatorlar yo'q",
+      "this_call_was_already_handed_in": "Bu qo'ng'iroq allaqachon topshirilgan",
+      "this_is_not_your_call": "Bu sizning qo'ng'irog'ingiz emas",
+      "this_is_not_your_lead": "Bu sizning lidingiz emas",
+      "this_lead_cannot_be_moved_now": "Bu lidni hozir o'tkazib bo'lmaydi",
+      "this_status_cannot_come_next": "Bu status keyingi bo'la olmaydi",
+      "write_the_reason_3_to_500_characters": "Sababini yozing (3 dan 500 belgigacha)",
+      "write_when_the_client_left": "Mijoz qachon ketganini yozing",
+      "write_why_the_client_left": "Mijoz nega ketganini yozing",
+      "write_why_the_client_said_no": "Rad etish sababini yozing"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -940,7 +984,8 @@
       "finance": "Logistika bo'limi",
       "academic": "O'quv bo'limi",
       "owner": "Ega kuzatuv punkti",
-      "tutor": "Tyutor"
+      "tutor": "Tyutor",
+      "sales": "Sotuv bo'limi"
     },
     "home": {
       "navigation": "Asosiy navigatsiya",
@@ -1754,6 +1799,186 @@
       "howLesson": "Qatnashgan dars: 10 XP",
       "howBattle": "Yutilgan battl: 25 XP",
       "howGrades": "Baholar: ball bo'yicha dars uchun 5 gacha, uy vazifasi 10, test 20, loyiha 30 gacha"
+    },
+    "sales": {
+      "nav": {
+        "leads": "Lidlar",
+        "calls": "Qo'ng'iroqlar",
+        "winback": "Winback",
+        "team": "Jamoa",
+        "department": "Sotuv bo'limi",
+        "salesReport": "Sotuv hisoboti"
+      },
+      "status": {
+        "new": "Yangi",
+        "assigned": "Biriktirilgan",
+        "not_reached": "Qo'ng'iroq o'tmadi",
+        "contact": "Kontakt",
+        "sold": "Sotildi",
+        "not_sold": "Sotilmadi",
+        "winback": "Winback"
+      },
+      "action": {
+        "not_reached": "Qo'ng'iroq o'tmadi",
+        "repeat": "Qayta qo'ng'iroq: yana o'tmadi",
+        "contact": "Gaplashildi (kontakt)",
+        "sold": "Sotildi",
+        "not_sold": "Sotilmadi",
+        "winback": "Winback'ga berish",
+        "assign": "Biriktirish",
+        "save": "Saqlash"
+      },
+      "period": {
+        "d1": "Bugun",
+        "d7": "7 kun",
+        "d30": "30 kun"
+      },
+      "overview": {
+        "title": "Sotuv bo'limi",
+        "hint": "Mijoz yo'li: Marketing → Head of Sales → Head of Call → operator → filial va admin.",
+        "leads": "Lidlar",
+        "fromMarketing": "marketingdan",
+        "reached": "Bog'lanildi",
+        "sold": "Sotildi",
+        "ofReached": "bog'lanilganlarning {{value}}%",
+        "fines": "Jarimalar",
+        "funnel": "Voronka",
+        "operators": "Operatorlar",
+        "operator": "Operator",
+        "handedIn": "Topshirilgan qo'ng'iroqlar",
+        "score": "Baho",
+        "late": "kechikkan: {{n}}",
+        "problems": "Mijozni qayerda yo'qotyapmiz",
+        "lostReasons": "Rad etish sabablari",
+        "callMistakes": "Qo'ng'iroqdagi xatolar",
+        "noData": "Hozircha ma'lumot yo'q",
+        "sendBrief": "Head of Sales'ga brif yuborish",
+        "sendReport": "CEO'ga hisobot yuborish",
+        "briefSent": "Brif Head of Sales'ga yuborildi",
+        "reportSent": "Hisobot CEO'ga yuborildi"
+      },
+      "leads": {
+        "title": "Lidlar",
+        "hint": "Head of Sales lidlarni marketingdan oladi, Head of Call ularni operatorlarga bo'lib beradi.",
+        "myTitle": "Mening lidlarim",
+        "myHint": "Har qo'ng'iroqdan keyin status qo'ying. Sotildi: filial va vaqt. Sotilmadi: sabab.",
+        "fromMarketing": "Marketingdan lidlar",
+        "add": "Qo'shish",
+        "bulk": "Ro'yxat bilan qo'shish",
+        "bulkPlaceholder": "Ism; telefon; kurs — har qatorda bittadan",
+        "addMany": "Qo'shish ({{n}})",
+        "added": "Qo'shildi: {{added}}, takrorlar o'tkazib yuborildi: {{skipped}}",
+        "distribute": "Yangi lidlarni bo'lib berish",
+        "distributed": "Bo'lib berildi: {{n}}",
+        "all": "Hammasi",
+        "empty": "Lidlar yo'q"
+      },
+      "field": {
+        "fullName": "Mijoz ismi",
+        "phone": "Telefon",
+        "phonePlaceholder": "+998901234567",
+        "course": "Kurs",
+        "source": "Manba",
+        "client": "Mijoz",
+        "operator": "Operator",
+        "attempts": "Qo'ng'iroqlar",
+        "result": "Natija",
+        "branch": "Filial",
+        "visitAt": "Qachon keladi",
+        "lostReason": "Rad etish sababi",
+        "leftReason": "Nega ketdi",
+        "leftAt": "Qachon ketdi"
+      },
+      "calls": {
+        "title": "Qo'ng'iroqlar",
+        "hint": "Kontakt bo'lgan har bir qo'ng'iroq call-agentga topshiriladi: u muomala, sotuv va mahsulotni tekshiradi. Vaqtida topshirilmasa — jarima.",
+        "transcript": "Qo'ng'iroq matni",
+        "transcriptPlaceholder": "Suhbat matnini qo'ying",
+        "handIn": "Call-agentga topshirish",
+        "handedIn": "Qo'ng'iroq topshirildi, tahlil tayyor",
+        "reviewed": "Tahlil qilindi · {{score}}/5",
+        "dueBy": "{{time}} gacha topshiring",
+        "late": "Kechikdi",
+        "fined": "Kechikdi, jarima",
+        "waiting": "Topshirilishi kerak: {{n}}",
+        "empty": "Hozircha qo'ng'iroqlar yo'q",
+        "tryTitle": "Matnni call-agentda tekshirish",
+        "check": "Tekshirish"
+      },
+      "skill": {
+        "politeness": "Muomala",
+        "sales": "Sotuv",
+        "product": "Mahsulot"
+      },
+      "review": {
+        "mistakes": "Xatolar",
+        "good": "Yaxshi",
+        "ideal": "Ideal qo'ng'iroq"
+      },
+      "mistake": {
+        "noGreeting": "Salom bermadi",
+        "noIntroduce": "O'zini tanishtirmadi (ism, Mars)",
+        "noThanks": "Rahmat aytmadi",
+        "rude": "Qo'pollik",
+        "noNeed": "Mijozga nima kerakligini so'ramadi",
+        "noInvite": "Filialga sinov darsiga taklif qilmadi",
+        "noVisitTime": "Kelish vaqtini belgilamadi",
+        "priceWithoutTime": "Narxni kurs vaqtisiz aytdi (yarim haqiqat)",
+        "noPrice": "Narxni aytmadi",
+        "falsePromise": "Yo'q va'da (tekin, kafolat)"
+      },
+      "good": {
+        "greeted": "Salom berdi",
+        "introduced": "O'zini tanishtirdi",
+        "askedNeed": "Ehtiyojni so'radi",
+        "invited": "Filialga taklif qildi",
+        "priceAndTime": "Narx va kurs vaqtini aytdi"
+      },
+      "ideal": {
+        "greet": "Salom berish",
+        "introduce": "O'zini tanishtirish: ism va Mars IT School",
+        "askNeed": "So'rash: yosh, qiziqish, maqsad",
+        "offer": "Mos yo'nalishni taklif qilish",
+        "priceAndTime": "Narx va kurs vaqtini birga aytish",
+        "invite": "Filialga sinov darsiga taklif qilish",
+        "confirm": "Filial va vaqtni tasdiqlash",
+        "thank": "Rahmat aytib xayrlashish"
+      },
+      "winback": {
+        "title": "Winback",
+        "hint": "Qo'ng'iroq o'tmagan, rad etgan yoki ketgan mijozlar. Nega va qachon ketganini aniqlang, sanalarni auditorga bering.",
+        "toAuditor": "Auditorga berish",
+        "sent": "Auditorga berildi",
+        "atAuditor": "{{date}} dan auditorda",
+        "empty": "Hozircha hech kim yo'q"
+      },
+      "fine": {
+        "title": "Jarimalar",
+        "hint": "Qo'ng'iroq call-agentga vaqtida topshirilmasa — jarima. Summani Head of Sales belgilaydi.",
+        "amount": "Summa",
+        "date": "Sana",
+        "issued": "Yozildi",
+        "cancelled": "Bekor qilindi",
+        "reason": "Bekor qilish sababi",
+        "cancel": "Bekor qilish",
+        "empty": "Jarimalar yo'q"
+      },
+      "team": {
+        "title": "Sotuv jamoasi",
+        "hint": "Head of Sales akkauntlarni yaratadi: Head of Call, operatorlar, Winback.",
+        "empty": "Hozircha akkauntlar yo'q"
+      },
+      "settings": {
+        "title": "Bo'lim qoidalari",
+        "hint": "Butun sotuv bo'limi uchun amal qiladi.",
+        "calls": "Qo'ng'iroqlar",
+        "fineAmount": "Topshirilmagan qo'ng'iroq uchun jarima (so'm)",
+        "fineHint": "0 — jarima yo'q",
+        "handInHours": "Qo'ng'iroqni topshirish uchun necha soat",
+        "retryLimit": "Winback'gacha qayta qo'ng'iroqlar",
+        "branches": "Filiallar",
+        "branchesPlaceholder": "Har qatorda bittadan"
+      }
     }
   }
 }

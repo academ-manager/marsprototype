@@ -55,7 +55,18 @@ const AcademicTeachers = lazy(() => import('./pages/AcademicManager/Teachers'));
 const AcademicGroups = lazy(() => import('./pages/AcademicManager/Groups'));
 const AcademicRoster = lazy(() => import('./pages/AcademicManager/Roster'));
 
+const SalesLayout = lazy(() => import('./layouts/Sales/SalesLayout'));
+const SalesHome = lazy(() => import('./pages/Sales/Home'));
+const SalesOverview = lazy(() => import('./pages/Sales/Overview'));
+const SalesLeads = lazy(() => import('./pages/Sales/Leads'));
+const SalesCalls = lazy(() => import('./pages/Sales/Calls'));
+const SalesWinback = lazy(() => import('./pages/Sales/Winback'));
+const SalesFines = lazy(() => import('./pages/Sales/Fines'));
+const SalesTeam = lazy(() => import('./pages/Sales/Team'));
+const SalesSettings = lazy(() => import('./pages/Sales/Settings'));
+
 const OwnerLayout = lazy(() => import('./layouts/Owner/OwnerLayout'));
+const OwnerSales = lazy(() => import('./pages/Owner/Sales'));
 const OwnerOverview = lazy(() => import('./pages/Owner/Overview'));
 const OwnerViolations = lazy(() => import('./pages/Owner/Violations'));
 const OwnerStaff = lazy(() => import('./pages/Owner/Staff'));
@@ -193,6 +204,25 @@ const AppRoutes = () => {
             <Route path="leaderboard" element={<Leaderboard />} />
           </Route>
 
+          {/* Sales department: Head of Sales, Head of Call, call operators, Winback. Each role sees its own pages. */}
+          <Route
+            path="/sales"
+            element={
+              <ProtectedRoute allowedRoles={['HeadOfSales', 'HeadOfCall', 'CallOperator', 'Winback']}>
+                <SalesLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<SalesHome />} />
+            <Route path="overview" element={<SalesOverview />} />
+            <Route path="leads" element={<SalesLeads />} />
+            <Route path="calls" element={<SalesCalls />} />
+            <Route path="winback" element={<SalesWinback />} />
+            <Route path="fines" element={<SalesFines />} />
+            <Route path="team" element={<SalesTeam />} />
+            <Route path="settings" element={<SalesSettings />} />
+          </Route>
+
           {/* CEO panel (role Owner) and read-only view for the auditor. */}
           <Route
             path="/owner"
@@ -210,6 +240,7 @@ const AppRoutes = () => {
             <Route path="accounts" element={<OwnerAccounts />} />
             <Route path="fines" element={<OwnerFines />} />
             <Route path="penalties" element={<OwnerPenalties />} />
+            <Route path="sales" element={<OwnerSales />} />
             <Route path="password" element={<OwnerPassword />} />
           </Route>
 

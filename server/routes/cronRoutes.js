@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
 const { runAttendanceRule } = require('../utils/violations');
+const { fineLateCalls } = require('../controllers/salesController');
 
 // Called by a timer (Vercel Cron or any pinger) every few minutes: GET /api/cron/rules
 // with the header  Authorization: Bearer <CRON_SECRET>. Without CRON_SECRET in .env it is switched off.
@@ -18,7 +19,10 @@ router.get('/rules', async (req, res) => {
     return res.status(401).json({ message: 'Invalid cron secret' });
   }
   try {
-    res.json(await runAttendanceRule());
+    const result = await runAttendanceRule();
+    // Sales: fine the calls not handed in to the call agent on time.
+    const sales = await fineLateCalls().catch((error) => ({ error: error.message }));
+    res.json({ ...result, sales });
   } catch (error) {
     console.error('Cron rules error:', error.message);
     res.status(500).json({ message: 'Database error' });

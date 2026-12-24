@@ -42,7 +42,11 @@
       "AcademicManager": "Academic manager",
       "Owner": "CEO",
       "Auditor": "Auditor",
-      "Tutor": "Tutor"
+      "Tutor": "Tutor",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Call operator",
+      "Winback": "Winback"
     },
     "nav": {
       "overview": "Overview",
@@ -136,7 +140,17 @@
       "penalty_issued": "{{auditorName}} gave a penalty: {{teacherName}}, rule {{rule}}. Your decision is needed",
       "penalty_cancelled": "An auditor took back a penalty: {{teacherName}}, rule {{rule}}{{reason}}",
       "penalty_received": "You broke rule {{rule}} of the internal rules of Mars. Please keep the rules",
-      "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}"
+      "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}",
+      "sales_visit": "Client {{name}} comes to the {{branch}} branch: {{time}}. Please meet them",
+      "sales_fined": "Fine {{amount}}: a call was not handed in to the call agent on time",
+      "sales_finedOwner": "Sales department: fine {{amount}} for a call not handed in",
+      "sales_newLeads": "New leads from Marketing: {{count}}. Share them out to the operators",
+      "sales_leadsAssigned": "Leads assigned to you: {{count}}",
+      "sales_toWinback": "Clients sent to Winback: {{count}}",
+      "sales_auditorCheck": "Winback: a client left on {{date}}. Please check the reason",
+      "sales_badCall": "A call of operator {{name}} has rude words or a false promise",
+      "sales_reportCeo": "Sales report: leads {{total}}, sold {{sold}} ({{conversion}}%), no {{notSold}}, not reached {{notReached}}, Winback {{winback}}",
+      "sales_briefHos": "Head of Call brief: leads {{total}}, sold {{sold}}, no {{notSold}}, not reached {{notReached}}, Winback {{winback}}"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -680,7 +694,11 @@
       "Student": "Students",
       "Financier": "Finance",
       "AcademicManager": "Academic managers",
-      "Tutor": "Tutors"
+      "Tutor": "Tutors",
+      "HeadOfSales": "Head of Sales",
+      "HeadOfCall": "Head of Call",
+      "CallOperator": "Call operators",
+      "Winback": "Winback"
     },
     "settings": {
       "title": "Settings",
@@ -925,7 +943,33 @@
       "choose_a_rule": "Choose a rule",
       "describe_what_happened_3_to_500_characters": "Describe what happened (3 to 500 characters)",
       "choose_a_level": "Choose a level",
-      "this_rule_is_not_for_this_person": "This rule is not for this person"
+      "this_rule_is_not_for_this_person": "This rule is not for this person",
+      "call_not_found": "Call not found",
+      "choose_a_branch": "Choose a branch",
+      "choose_an_operator": "Choose an operator",
+      "choose_the_visit_time": "Choose the visit time",
+      "every_lead_needs_a_name": "Every lead needs a name",
+      "give_from_1_to_500_leads": "Give from 1 to 500 leads",
+      "hours_to_hand_in_a_call_1_to_168": "Hours to hand in a call: 1 to 168",
+      "invalid_call": "Invalid call",
+      "invalid_lead": "Invalid lead",
+      "invalid_period": "Invalid period",
+      "invalid_phone_number": "Invalid phone number",
+      "lead_not_found": "Lead not found",
+      "operator_not_found": "Operator not found",
+      "paste_the_text_of_the_call_at_least_20_characters": "Paste the text of the call (at least 20 characters)",
+      "repeat_calls_1_or_2": "Repeat calls: 1 or 2",
+      "the_lead_was_changed_by_someone_else_open_it_again": "The lead was changed by someone else. Open it again.",
+      "there_are_no_call_operators_yet": "There are no call operators yet",
+      "this_call_was_already_handed_in": "This call was already handed in",
+      "this_is_not_your_call": "This is not your call",
+      "this_is_not_your_lead": "This is not your lead",
+      "this_lead_cannot_be_moved_now": "This lead cannot be moved now",
+      "this_status_cannot_come_next": "This status cannot come next",
+      "write_the_reason_3_to_500_characters": "Write the reason (3 to 500 characters)",
+      "write_when_the_client_left": "Write when the client left",
+      "write_why_the_client_left": "Write why the client left",
+      "write_why_the_client_said_no": "Write why the client said no"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -940,7 +984,8 @@
       "finance": "Logistics bay",
       "academic": "Study office",
       "owner": "Owner bridge",
-      "tutor": "Tutor"
+      "tutor": "Tutor",
+      "sales": "Sales department"
     },
     "home": {
       "navigation": "Main navigation",
@@ -1754,6 +1799,186 @@
       "howLesson": "Lesson attended: 10 XP",
       "howBattle": "Battle won: 25 XP",
       "howGrades": "Marks: up to 5 for a lesson, 10 for homework, 20 for a test, 30 for a project, by score"
+    },
+    "sales": {
+      "nav": {
+        "leads": "Leads",
+        "calls": "Calls",
+        "winback": "Winback",
+        "team": "Team",
+        "department": "Sales department",
+        "salesReport": "Sales report"
+      },
+      "status": {
+        "new": "New",
+        "assigned": "Assigned",
+        "not_reached": "Not reached",
+        "contact": "Contact",
+        "sold": "Sold",
+        "not_sold": "Not sold",
+        "winback": "Winback"
+      },
+      "action": {
+        "not_reached": "Not reached",
+        "repeat": "Repeat call: no answer again",
+        "contact": "Reached (contact)",
+        "sold": "Sold",
+        "not_sold": "Not sold",
+        "winback": "Send to Winback",
+        "assign": "Assign",
+        "save": "Save"
+      },
+      "period": {
+        "d1": "Today",
+        "d7": "7 days",
+        "d30": "30 days"
+      },
+      "overview": {
+        "title": "Sales department",
+        "hint": "Client path: Marketing → Head of Sales → Head of Call → operator → branch and admin.",
+        "leads": "Leads",
+        "fromMarketing": "from marketing",
+        "reached": "Reached",
+        "sold": "Sold",
+        "ofReached": "{{value}}% of reached",
+        "fines": "Fines",
+        "funnel": "Funnel",
+        "operators": "Operators",
+        "operator": "Operator",
+        "handedIn": "Calls handed in",
+        "score": "Score",
+        "late": "late: {{n}}",
+        "problems": "Where we lose clients",
+        "lostReasons": "Reasons for no",
+        "callMistakes": "Mistakes in calls",
+        "noData": "No data yet",
+        "sendBrief": "Send the brief to the Head of Sales",
+        "sendReport": "Send the report to the CEO",
+        "briefSent": "Brief sent to the Head of Sales",
+        "reportSent": "Report sent to the CEO"
+      },
+      "leads": {
+        "title": "Leads",
+        "hint": "The Head of Sales takes the leads from Marketing, the Head of Call shares them out to the operators.",
+        "myTitle": "My leads",
+        "myHint": "Set a status after every call. Sold: branch and time. Not sold: the reason.",
+        "fromMarketing": "Leads from Marketing",
+        "add": "Add",
+        "bulk": "Add a list",
+        "bulkPlaceholder": "Name; phone; course — one per line",
+        "addMany": "Add ({{n}})",
+        "added": "Added: {{added}}, doubles skipped: {{skipped}}",
+        "distribute": "Share out new leads",
+        "distributed": "Leads shared out: {{n}}",
+        "all": "All",
+        "empty": "No leads"
+      },
+      "field": {
+        "fullName": "Client name",
+        "phone": "Phone",
+        "phonePlaceholder": "+998901234567",
+        "course": "Course",
+        "source": "Source",
+        "client": "Client",
+        "operator": "Operator",
+        "attempts": "Calls",
+        "result": "Result",
+        "branch": "Branch",
+        "visitAt": "Visit time",
+        "lostReason": "Reason for no",
+        "leftReason": "Why the client left",
+        "leftAt": "When the client left"
+      },
+      "calls": {
+        "title": "Calls",
+        "hint": "Every answered call is handed in to the call agent: it checks politeness, the sale and the product. Not handed in on time: a fine.",
+        "transcript": "Text of the call",
+        "transcriptPlaceholder": "Paste the transcript of the call",
+        "handIn": "Hand in to the call agent",
+        "handedIn": "Call handed in, review ready",
+        "reviewed": "Reviewed · {{score}}/5",
+        "dueBy": "Hand in by {{time}}",
+        "late": "Late",
+        "fined": "Late, fined",
+        "waiting": "Waiting to be handed in: {{n}}",
+        "empty": "No calls yet",
+        "tryTitle": "Check a text with the call agent",
+        "check": "Check"
+      },
+      "skill": {
+        "politeness": "Politeness",
+        "sales": "Sale",
+        "product": "Product"
+      },
+      "review": {
+        "mistakes": "Mistakes",
+        "good": "Good",
+        "ideal": "The ideal call"
+      },
+      "mistake": {
+        "noGreeting": "Did not greet",
+        "noIntroduce": "Did not introduce themselves (name, Mars)",
+        "noThanks": "Did not say thank you",
+        "rude": "Rude words",
+        "noNeed": "Did not ask what the client needs",
+        "noInvite": "Did not invite to a trial lesson at a branch",
+        "noVisitTime": "Did not set the visit time",
+        "priceWithoutTime": "Said the price without the course time (a half truth)",
+        "noPrice": "Did not say the price",
+        "falsePromise": "A promise that does not exist (free, guaranteed)"
+      },
+      "good": {
+        "greeted": "Greeted",
+        "introduced": "Introduced themselves",
+        "askedNeed": "Asked about the need",
+        "invited": "Invited to a branch",
+        "priceAndTime": "Said the price and the course time"
+      },
+      "ideal": {
+        "greet": "Greet",
+        "introduce": "Introduce yourself: name and Mars IT School",
+        "askNeed": "Ask: age, interest, goal",
+        "offer": "Offer a fitting course",
+        "priceAndTime": "Say the price and the course time together",
+        "invite": "Invite to a trial lesson at a branch",
+        "confirm": "Confirm the branch and the time",
+        "thank": "Thank and say goodbye"
+      },
+      "winback": {
+        "title": "Winback",
+        "hint": "Clients who were not reached, said no or left. Find out why and when they left, and give the dates to the auditor.",
+        "toAuditor": "Give to the auditor",
+        "sent": "Given to the auditor",
+        "atAuditor": "With the auditor since {{date}}",
+        "empty": "Nobody yet"
+      },
+      "fine": {
+        "title": "Fines",
+        "hint": "A call not handed in to the call agent on time gets a fine. The Head of Sales sets the amount.",
+        "amount": "Amount",
+        "date": "Date",
+        "issued": "Issued",
+        "cancelled": "Cancelled",
+        "reason": "Reason to cancel",
+        "cancel": "Cancel",
+        "empty": "No fines"
+      },
+      "team": {
+        "title": "Sales team",
+        "hint": "The Head of Sales creates the accounts: Head of Call, operators, Winback.",
+        "empty": "No accounts yet"
+      },
+      "settings": {
+        "title": "Rules of the department",
+        "hint": "They apply to the whole sales department.",
+        "calls": "Calls",
+        "fineAmount": "Fine for a call not handed in (sum)",
+        "fineHint": "0 = no fine",
+        "handInHours": "Hours to hand in a call",
+        "retryLimit": "Repeat calls before Winback",
+        "branches": "Branches",
+        "branchesPlaceholder": "One per line"
+      }
     }
   }
 }

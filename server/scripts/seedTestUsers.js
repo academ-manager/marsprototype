@@ -20,6 +20,10 @@ const ACCOUNTS = [
   ['victim', 'Student'], // the account whose role the Admin changes in tests
   ['owner', 'Owner'],
   ['auditor', 'Auditor'],
+  ['sales', 'HeadOfSales'],
+  ['headcall', 'HeadOfCall'],
+  ['operator', 'CallOperator'],
+  ['winback', 'Winback'],
 ];
 
 const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
