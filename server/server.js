@@ -39,6 +39,7 @@ const cronRoutes = require('./routes/cronRoutes');
 const rulesRoutes = require('./routes/rulesRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const salesRoutes = require('./routes/salesRoutes');
+const callWorkerRoutes = require('./routes/callWorkerRoutes');
 const { requestContext } = require('./utils/requestContext');
 
 const app = express();
@@ -56,6 +57,8 @@ app.use(cors({
   credentials: true
 }));
 app.use(cookieParser());
+// Before express.json(): the text of a call is bigger than its usual limit.
+app.use('/api/call-worker', callWorkerRoutes);
 app.use(express.json());
 // The IP and the browser of every request go into the audit log.
 app.use(requestContext);

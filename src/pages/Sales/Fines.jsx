@@ -41,7 +41,7 @@ const FineRow = ({ fine, canCancel, onChanged }) => {
   );
 };
 
-// Fines for calls not handed in to the call agent on time. The amount is set by the Head of Sales.
+// Fines of the department. A fine is here only after the auditor confirmed the case (Owner/CallCases.jsx).
 const Fines = () => {
   const { t } = useTranslation();
   const role = useSelector((state) => state.auth.user?.role);

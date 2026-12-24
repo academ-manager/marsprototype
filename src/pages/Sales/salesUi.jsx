@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SkeletonText } from '../../components/Skeleton';
+import { useFetch } from '../../lib/useFetch';
+import { errorText } from '../../lib/api';
 import { STATUS_STYLE } from './salesLogic';
 
 // Small pieces shared by the sales pages.
@@ -31,44 +35,84 @@ const scoreColor = (score) => {
   return 'text-ink';
 };
 
-// The review of the call agent: three skills, the mistakes, what was good, the ideal call.
+const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+// The message of the call agent: a strict controller, facts only, no praise. The scores, was the last advice
+// followed, up to two pieces of advice with a ready phrase, the forbidden words with the second and what to say.
 export const CallReview = ({ review }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   if (!review) return null;
-  const skills = ['politeness', 'sales', 'product'];
+  const phraseIn = (texts) => texts[i18n.language === 'ru' ? 'ru' : 'uz'];
+  const names = (codes) => codes.map((code) => t(`sales.mistake.${code}`)).join('; ');
+  const { followUp, advice = [], forbidden = [] } = review;
   return (
     <div className="space-y-3 text-sm">
       <div className="grid grid-cols-3 gap-2">
-        {skills.map((skill) => (
+        {['politeness', 'sales', 'product'].map((skill) => (
           <div key={skill} className="rounded-lg bg-sunken/60 p-2 text-center">
             <div className="text-xs text-ink-soft">{t(`sales.skill.${skill}`)}</div>
             <div className={`text-lg font-semibold ${scoreColor(review.scores[skill])}`}>{review.scores[skill]}/5</div>
           </div>
         ))}
       </div>
+      {!review.reliable && <p className="text-ochre">{t('sales.review.unclear')}</p>}
+      {!review.speakersKnown && <p className="text-ochre">{t('sales.review.oneTrack')}</p>}
+      {review.mistakes.length === 0 && forbidden.length === 0 && <p className="text-ink">{t('sales.review.noMistakes')}</p>}
       {review.mistakes.length > 0 && (
         <div>
           <div className="mb-1 font-semibold text-brick">{t('sales.review.mistakes')}</div>
-          <ul className="list-disc space-y-0.5 pl-5 text-ink">
-            {review.mistakes.map((m, i) => (
-              <li key={i}>
-                {t(`sales.mistake.${m.code}`)}
-                {m.words?.length ? <span className="text-ink-faint"> («{m.words.join('», «')}»)</span> : null}
-              </li>
-            ))}
-          </ul>
+          <ul className="list-disc space-y-0.5 pl-5 text-ink">{review.mistakes.map((m) => <li key={m.code}>{t(`sales.mistake.${m.code}`)}</li>)}</ul>
         </div>
       )}
-      {review.good.length > 0 && (
+      {forbidden.map((f) => (
+        <div key={f.category}>
+          <div className="font-semibold text-brick">{t(`sales.category.${f.category}`)}: {f.items.map((x) => `${mmss(x.at)} «${x.word}»`).join(', ')}</div>
+          <div className="text-ink">{t('sales.review.sayInstead')}: {phraseIn(f.say)}</div>
+        </div>
+      ))}
+      {advice.length > 0 && (
         <div>
-          <div className="mb-1 font-semibold text-moss">{t('sales.review.good')}</div>
-          <ul className="list-disc space-y-0.5 pl-5 text-ink-soft">{review.good.map((g) => <li key={g}>{t(`sales.good.${g}`)}</li>)}</ul>
+          <div className="mb-1 font-semibold text-ink">{t('sales.review.advice')}</div>
+          <ol className="list-decimal space-y-0.5 pl-5 text-ink">{advice.map((a) => <li key={a.code}>«{phraseIn(a.phrase)}»</li>)}</ol>
         </div>
       )}
-      <div>
-        <div className="mb-1 font-semibold text-ink">{t('sales.review.ideal')}</div>
-        <ol className="list-decimal space-y-0.5 pl-5 text-ink-soft">{review.idealScript.map((step) => <li key={step}>{t(`sales.ideal.${step}`)}</li>)}</ol>
-      </div>
+      {followUp?.done.length > 0 && <p className="text-ink-soft">{t('sales.review.done')}: {names(followUp.done)}</p>}
+      {followUp?.again.length > 0 && <p className="text-brick">{t('sales.review.again')}: {names(followUp.again)}</p>}
+    </div>
+  );
+};
+
+const RecordText = ({ callId }) => {
+  const { t } = useTranslation();
+  const { data, loading, error } = useFetch(`/api/sales/calls/${callId}/record`);
+  if (loading) return <SkeletonText height="4rem" />;
+  if (error) return <p className="text-sm text-brick">{errorText(t, error)}</p>;
+  return (
+    <div className="mt-2 space-y-2">
+      {/* The text of the call is right below the player. */}
+      {data.audioUrl && <audio controls preload="none" src={data.audioUrl} className="w-full" aria-label={t('sales.record.listen')} />}
+      <ol className="max-h-80 space-y-1 overflow-y-auto rounded-lg bg-sunken/60 p-3 text-sm">
+        {data.segments.map((s, i) => (
+          <li key={i}>
+            <span className="text-ink-faint">{mmss(s.start)}</span>{' '}
+            <span className="font-semibold text-ink-soft">{t(`sales.speaker.${s.speaker}`)}:</span>{' '}
+            <span className="text-ink">{s.text}</span>
+          </li>
+        ))}
+        {data.segments.length === 0 && <li className="text-ink-soft">{t('sales.record.noText')}</li>}
+      </ol>
+    </div>
+  );
+};
+
+// The recording and the text of a call: asked from the server only when somebody opens it.
+export const CallRecord = ({ callId }) => {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" className="btn-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>{t(open ? 'sales.record.hide' : 'sales.record.show')}</button>
+      {open && <RecordText callId={callId} />}
     </div>
   );
 };

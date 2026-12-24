@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel, PhoneCall } from 'lucide-react';
+import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel, PhoneCall, Headphones, ScrollText } from 'lucide-react';
 import AppShell from '../../shells/AppShell';
 
 const main = { label: 'nav.sectionMain', items: [
@@ -13,6 +13,13 @@ const main = { label: 'nav.sectionMain', items: [
 const sales = { label: 'sales.nav.department', items: [
   { label: 'sales.nav.salesReport', path: '/owner/sales', icon: PhoneCall },
 ] };
+
+// The calls of the sales department: the auditor decides, the CEO reads.
+const callAudit = [
+  { label: 'sales.nav.cases', path: '/owner/calls', icon: Headphones },
+  { label: 'sales.nav.rules', path: '/owner/call-rules', icon: ScrollText },
+];
+const auditorSales = { label: 'sales.nav.department', items: callAudit };
 
 const crew = { label: 'nav.sectionCrew', items: [
   { label: 'nav.staff', path: '/owner/staff', icon: Users, end: false },
@@ -31,7 +38,7 @@ const mine = { label: 'nav.sectionMine', items: [
 // The CEO (role Owner) sees everything; the auditor reads and gives penalties. Both change their own password.
 const OwnerLayout = () => {
   const role = useSelector((state) => state.auth.user?.role);
-  const sections = role === 'Owner' ? [main, sales, crew, system, mine] : [main, crew, mine];
+  const sections = role === 'Owner' ? [main, { ...sales, items: [...sales.items, ...callAudit] }, crew, system, mine] : [main, auditorSales, crew, mine];
   return <AppShell sections={sections} eyebrow="eyebrow.owner" />;
 };
 

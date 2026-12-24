@@ -142,15 +142,24 @@
       "penalty_received": "Siz Mars ichki qoidalarining {{rule}}-bandini buzdingiz. Iltimos, qoidalarga rioya qiling",
       "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}",
       "sales_visit": "Mijoz {{name}} {{branch}} filialiga keladi: {{time}}. Kutib oling",
-      "sales_fined": "Jarima {{amount}}: qo'ng'iroq call-agentga vaqtida topshirilmadi",
-      "sales_finedOwner": "Sotuv bo'limi: topshirilmagan qo'ng'iroq uchun jarima {{amount}}",
+      "sales_finedOwner": "Sotuv bo'limi: auditor {{amount}} jarimani tasdiqladi",
       "sales_newLeads": "Marketingdan yangi lidlar: {{count}}. Operatorlarga bo'lib bering",
       "sales_leadsAssigned": "Sizga lidlar biriktirildi: {{count}}",
       "sales_toWinback": "Winback'ga mijozlar berildi: {{count}}",
       "sales_auditorCheck": "Winback: mijoz {{date}} da ketgan. Sababini tekshiring",
       "sales_badCall": "{{name}} operatorning qo'ng'irog'ida qo'pollik yoki yolg'on va'da bor",
       "sales_reportCeo": "Sotuv hisoboti: lidlar {{total}}, sotildi {{sold}} ({{conversion}}%), rad {{notSold}}, o'tmadi {{notReached}}, Winback {{winback}}",
-      "sales_briefHos": "Head of Call brifi: lidlar {{total}}, sotildi {{sold}}, rad {{notSold}}, o'tmadi {{notReached}}, Winback {{winback}}"
+      "sales_briefHos": "Head of Call brifi: lidlar {{total}}, sotildi {{sold}}, rad {{notSold}}, o'tmadi {{notReached}}, Winback {{winback}}",
+      "sales_lateCall": "Qo'ng'iroq yozuvi vaqtida topshirilmadi. Holat auditorga yuborildi",
+      "sales_reviewed": "Call agent: qo'ng'iroq tahlili tayyor, {{score}}/5",
+      "sales_recordingFailed": "Qo'ng'iroq yozuvini matnga aylantirib bo'lmadi. Qayta topshiring",
+      "sales_newCases": "Yangi qo'ng'iroq holatlari: {{count}}",
+      "sales_dispute": "{{name}} qo'ng'iroq tahliliga norozi",
+      "sales_rulesToApprove": "Taqiqlangan so'zlar ro'yxati o'zgardi ({{version}}-versiya). Tasdiqlash kerak",
+      "sales_rulesApproved": "Auditor so'zlar ro'yxatini tasdiqladi ({{version}}-versiya)",
+      "sales_case_fined": "Auditor qarori: jarima {{amount}}",
+      "sales_case_confirmed": "Auditor qarori: ogohlantirish, jarima yo'q",
+      "sales_case_rejected": "Auditor qarori: holat rad etildi, jarima yo'q"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -931,7 +940,6 @@
       "invalid_cron_secret": "Taymer siri noto'g'ri",
       "password_must_be_at_least_12_characters": "Parol kamida 12 belgidan iborat bo'lishi kerak",
       "invalid_push_token": "Bildirishnoma tokeni noto'g'ri",
-      "invalid_fine_amount": "Jarima summasi noto'g'ri",
       "invalid_fine": "Noto'g'ri jarima",
       "fine_not_found": "Jarima topilmadi",
       "current_password_is_wrong": "Joriy parol noto'g'ri",
@@ -969,7 +977,23 @@
       "write_the_reason_3_to_500_characters": "Sababini yozing (3 dan 500 belgigacha)",
       "write_when_the_client_left": "Mijoz qachon ketganini yozing",
       "write_why_the_client_left": "Mijoz nega ketganini yozing",
-      "write_why_the_client_said_no": "Rad etish sababini yozing"
+      "write_why_the_client_said_no": "Rad etish sababini yozing",
+      "approve_the_list_of_words_first": "Avval so'zlar ro'yxatini tasdiqlang",
+      "case_not_found": "Holat topilmadi",
+      "invalid_case": "Holat noto'g'ri",
+      "this_case_is_already_decided": "Bu holat allaqachon hal qilingan",
+      "check_the_words_the_phrases_and_the_amounts": "So'zlar, iboralar va summalarni tekshiring",
+      "the_list_was_changed_read_it_again": "Ro'yxat o'zgargan. Uni qayta o'qing",
+      "the_recording_must_be_mp3_wav_m4a_ogg_amr_or_webm": "Yozuv mp3, wav, m4a, ogg, amr yoki webm bo'lishi kerak",
+      "the_recording_is_too_big_up_to_4_mb": "Yozuv juda katta (4 MB gacha)",
+      "this_recording_was_handed_in_for_another_call": "Bu yozuv boshqa qo'ng'iroq uchun topshirilgan",
+      "there_is_no_review_yet": "Tahlil hali yo'q",
+      "there_are_no_open_cases_in_this_call": "Bu qo'ng'iroqda ochiq holatlar yo'q",
+      "invalid_channel": "Kanal noto'g'ri",
+      "the_call_worker_is_not_configured": "Matnga aylantirish sozlanmagan",
+      "invalid_worker_secret": "Matnga aylantirish kaliti noto'g'ri",
+      "this_recording_is_not_in_work": "Bu yozuv ishda emas",
+      "invalid_fine_amount": "Jarima summasi noto'g'ri"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1807,7 +1831,9 @@
         "winback": "Winback",
         "team": "Jamoa",
         "department": "Sotuv bo'limi",
-        "salesReport": "Sotuv hisoboti"
+        "salesReport": "Sotuv hisoboti",
+        "rules": "So'zlar va skript",
+        "cases": "Qo'ng'iroq holatlari"
       },
       "status": {
         "new": "Yangi",
@@ -1891,19 +1917,26 @@
       },
       "calls": {
         "title": "Qo'ng'iroqlar",
-        "hint": "Kontakt bo'lgan har bir qo'ng'iroq call-agentga topshiriladi: u muomala, sotuv va mahsulotni tekshiradi. Vaqtida topshirilmasa — jarima.",
+        "hint": "Kontakt bo'lgan har bir qo'ng'iroq yozuvi call-agentga topshiriladi. Vaqtida topshirilmasa, holat auditorga yuboriladi.",
         "transcript": "Qo'ng'iroq matni",
         "transcriptPlaceholder": "Suhbat matnini qo'ying",
-        "handIn": "Call-agentga topshirish",
-        "handedIn": "Qo'ng'iroq topshirildi, tahlil tayyor",
+        "handIn": "Yozuvni topshirish",
+        "handedIn": "Yozuv topshirildi. Tahlil shu yerda chiqadi",
         "reviewed": "Tahlil qilindi · {{score}}/5",
         "dueBy": "{{time}} gacha topshiring",
         "late": "Kechikdi",
-        "fined": "Kechikdi, jarima",
         "waiting": "Topshirilishi kerak: {{n}}",
         "empty": "Hozircha qo'ng'iroqlar yo'q",
         "tryTitle": "Matnni call-agentda tekshirish",
-        "check": "Tekshirish"
+        "check": "Tekshirish",
+        "recording": "Qo'ng'iroq yozuvi ({{mb}} MB gacha)",
+        "tooBig": "Fayl {{mb}} MB dan katta. Yozuvni pastroq sifatli mp3 qilib saqlang",
+        "language": "Suhbat tili",
+        "queued": "Matnga aylantirish navbatida",
+        "working": "Matnga aylantirilmoqda",
+        "failed": "Yozuvni qayta topshiring",
+        "silent": "Yozuvda nutq eshitilmayapti.",
+        "notRead": "Yozuvni matnga aylantirib bo'lmadi."
       },
       "skill": {
         "politeness": "Muomala",
@@ -1912,8 +1945,13 @@
       },
       "review": {
         "mistakes": "Xatolar",
-        "good": "Yaxshi",
-        "ideal": "Ideal qo'ng'iroq"
+        "advice": "Keyingi qo'ng'iroqda ayting",
+        "sayInstead": "O'rniga",
+        "done": "Oldingi maslahat bajarildi",
+        "again": "Takrorlandi",
+        "noMistakes": "Xato topilmadi.",
+        "unclear": "Yozuv yomon eshitiladi, baho taxminiy.",
+        "oneTrack": "Kim gapirgani aniqlanmadi: baho ikkalasining so'zlari bo'yicha."
       },
       "mistake": {
         "noGreeting": "Salom bermadi",
@@ -1927,23 +1965,6 @@
         "noPrice": "Narxni aytmadi",
         "falsePromise": "Yo'q va'da (tekin, kafolat)"
       },
-      "good": {
-        "greeted": "Salom berdi",
-        "introduced": "O'zini tanishtirdi",
-        "askedNeed": "Ehtiyojni so'radi",
-        "invited": "Filialga taklif qildi",
-        "priceAndTime": "Narx va kurs vaqtini aytdi"
-      },
-      "ideal": {
-        "greet": "Salom berish",
-        "introduce": "O'zini tanishtirish: ism va Mars IT School",
-        "askNeed": "So'rash: yosh, qiziqish, maqsad",
-        "offer": "Mos yo'nalishni taklif qilish",
-        "priceAndTime": "Narx va kurs vaqtini birga aytish",
-        "invite": "Filialga sinov darsiga taklif qilish",
-        "confirm": "Filial va vaqtni tasdiqlash",
-        "thank": "Rahmat aytib xayrlashish"
-      },
       "winback": {
         "title": "Winback",
         "hint": "Qo'ng'iroq o'tmagan, rad etgan yoki ketgan mijozlar. Nega va qachon ketganini aniqlang, sanalarni auditorga bering.",
@@ -1954,7 +1975,7 @@
       },
       "fine": {
         "title": "Jarimalar",
-        "hint": "Qo'ng'iroq call-agentga vaqtida topshirilmasa — jarima. Summani Head of Sales belgilaydi.",
+        "hint": "Jarima faqat auditor qaroridan keyin yoziladi.",
         "amount": "Summa",
         "date": "Sana",
         "issued": "Yozildi",
@@ -1972,12 +1993,89 @@
         "title": "Bo'lim qoidalari",
         "hint": "Butun sotuv bo'limi uchun amal qiladi.",
         "calls": "Qo'ng'iroqlar",
-        "fineAmount": "Topshirilmagan qo'ng'iroq uchun jarima (so'm)",
-        "fineHint": "0 — jarima yo'q",
         "handInHours": "Qo'ng'iroqni topshirish uchun necha soat",
         "retryLimit": "Winback'gacha qayta qo'ng'iroqlar",
         "branches": "Filiallar",
-        "branchesPlaceholder": "Har qatorda bittadan"
+        "branchesPlaceholder": "Har qatorda bittadan",
+        "channel": "Yozuvda operator",
+        "left": "Chap kanal",
+        "right": "O'ng kanal",
+        "channelHint": "Telefoniya stereo yozsa: operator qaysi kanalda."
+      },
+      "lang": {
+        "uz": "O'zbekcha",
+        "ru": "Ruscha"
+      },
+      "speaker": {
+        "operator": "Operator",
+        "client": "Mijoz",
+        "unknown": "Kimligi noma'lum"
+      },
+      "record": {
+        "show": "Yozuv va matn",
+        "hide": "Yozuvni yopish",
+        "listen": "Qo'ng'iroq yozuvi",
+        "noText": "Matn hozircha yo'q"
+      },
+      "category": {
+        "rude": "Qo'pollik va so'kinish",
+        "falsePromise": "Yolg'on va'da",
+        "freeOffer": "«Tekin» degan va'da",
+        "discount": "CEO ruxsatisiz chegirma",
+        "pressure": "Mijozga bosim",
+        "informal": "«Sen» deb murojaat qilish",
+        "late": "Yozuv vaqtida topshirilmagan"
+      },
+      "reply": {
+        "ok": "Tushunarli",
+        "no": "Norozi",
+        "reason": "Nima uchun norozisiz",
+        "send": "Auditorga yuborish",
+        "sent": "Auditorga yuborildi",
+        "atAuditor": "Holat auditorga yuborildi, qarorni u qabul qiladi.",
+        "agree": "Javob: tushunarli",
+        "dispute": "Javob: norozi, auditorda"
+      },
+      "cases": {
+        "title": "Qo'ng'iroq holatlari",
+        "hint": "Call-agent topadi, auditor qaror qiladi. Uning qarorisiz jarima yo'q.",
+        "open": "Qaror kutmoqda",
+        "closed": "Hal qilingan",
+        "notApproved": "So'zlar ro'yxati hali auditor tomonidan tasdiqlanmagan. Holatlarni tasdiqdan keyin hal qilish mumkin.",
+        "openRules": "Ro'yxatni ochish",
+        "whoUnknown": "Kim aytgani noma'lum: yozuvni eshiting.",
+        "twice": "So'zni ikkala model ham eshitdi.",
+        "once": "So'zni faqat bitta model eshitdi: yozuvni eshiting.",
+        "handedInLater": "Yozuv muddatdan keyin topshirilgan.",
+        "dispute": "Operator norozi",
+        "auditorSaid": "Auditor izohi",
+        "comment": "Izoh (ixtiyoriy)",
+        "fine": "Jarima {{amount}}",
+        "confirm": "Jarimasiz tasdiqlash",
+        "reject": "Rad etish",
+        "fined": "Jarima",
+        "confirmed": "Ogohlantirish, jarimasiz",
+        "rejected": "Rad etildi",
+        "empty": "Holatlar yo'q"
+      },
+      "rules": {
+        "title": "Qo'ng'iroq so'zlari va skripti",
+        "hint": "Mijoz bilan qanday gaplashish va nimani aytmaslik kerak. Har bir o'zgarishni auditor tasdiqlaydi.",
+        "script": "Murojaat matni",
+        "fine": "Auditor qaroridan keyin jarima",
+        "warn": "Faqat maslahat, jarimasiz",
+        "noAmount": "summa belgilanmagan",
+        "amount": "Jarima summasi (so'm)",
+        "action": "Nima qilish kerak",
+        "words": "Aytish mumkin emas (har qatorda bittadan)",
+        "unless": "Istisnolar",
+        "formHint": "Yulduzcha: istalgan qo'shimcha, undan oldin kamida uchta harf (kafolat*). Summa bo'sh bo'lsa, jarima yo'q.",
+        "save": "Saqlash va auditorga yuborish",
+        "saved": "Saqlandi. Auditorni kutmoqda",
+        "approve": "Ro'yxatni tasdiqlash",
+        "approvedNow": "Ro'yxat tasdiqlandi",
+        "approved": "{{n}}-versiya: {{name}} tasdiqladi, {{date}}",
+        "draft": "{{n}}-versiya: qoralama, auditor tasdiqlamagan. Jarimalar yo'q"
       }
     }
   }

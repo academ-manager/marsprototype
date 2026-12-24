@@ -10,9 +10,10 @@ export const api = async (url, options = {}) => {
   try {
     res = await fetch(url, {
       credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
+      // A form with a file: the browser writes its own Content-Type.
+      headers: body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
       ...rest,
-      body: body === undefined || typeof body === 'string' || body instanceof Blob ? body : JSON.stringify(body),
+      body: body === undefined || typeof body === 'string' || body instanceof Blob || body instanceof FormData ? body : JSON.stringify(body),
     });
   } catch {
     const error = new Error('No connection to the server');

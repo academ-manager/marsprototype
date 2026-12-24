@@ -2,8 +2,8 @@
 //   Marketing gives leads to the Head of Sales (he only sees how many came), the Head of Call shares them
 //   out to the operators, an operator calls and moves the lead through the statuses (with the required
 //   fields), a sold lead gets a branch and a visit time and the Admin is told: that is where Sales ends.
-//   Every answered call is handed in to the call agent (services/callReview.js). A call not handed in on
-//   time gets a fine of the amount the Head of Sales set. Leads not reached or not sold go to Winback.
+//   The recording of every answered call goes to the call agent (callsController.js); only the auditor
+//   decides about fines. Leads not reached or not sold go to Winback.
 const bcrypt = require('bcryptjs');
 const supabase = require('../config/supabase');
 const db = require('../databaseService');
@@ -11,13 +11,13 @@ const { handleDbError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { logAction } = require('../utils/audit');
 const { notify, notifyAdmins } = require('../utils/notify');
-const { reviewCall } = require('../services/callReview');
+const { activeUsers, tellRole } = require('../utils/tellRole');
+const { reportLateCalls } = require('./callsController');
 
 const LEAD_COLUMNS = 'id, full_name, phone, source, course, note, status, operator_id, attempts, branch, visit_at, lost_reason, left_reason, left_at, sent_to_auditor_at, created_at, updated_at, operator:users!sales_leads_operator_id_fkey(full_name)';
 const TEAM_ROLES = ['HeadOfCall', 'CallOperator', 'Winback'];
 const MANAGERS = ['HeadOfSales', 'HeadOfCall'];
 const STATUSES = ['new', 'assigned', 'not_reached', 'contact', 'sold', 'not_sold', 'winback'];
-const MAX_FINE = 100000000;
 
 const toLead = (l) => ({
   id: l.id,
@@ -45,47 +45,13 @@ const cleanPhone = (value) => String(value ?? '').replace(/[\s()-]/g, '');
 const getSettings = async () => {
   const { data, error } = await supabase.from('sales_settings').select('*').eq('id', 1).maybeSingle();
   if (error) throw error;
-  return data ?? { fine_amount: 0, retry_limit: 1, hand_in_hours: 48, branches: [] };
+  return data ?? { retry_limit: 1, hand_in_hours: 48, branches: [], operator_channel: 'left' };
 };
 
-const toSettings = (s) => ({ fineAmount: s.fine_amount, retryLimit: s.retry_limit, handInHours: s.hand_in_hours, branches: s.branches ?? [] });
+const toSettings = (s) => ({ retryLimit: s.retry_limit, handInHours: s.hand_in_hours, branches: s.branches ?? [], operatorChannel: s.operator_channel });
 
 const addEvent = (leadId, actorId, fromStatus, toStatus, details = {}) =>
   supabase.from('sales_lead_events').insert({ lead_id: leadId, actor_id: actorId, from_status: fromStatus, to_status: toStatus, details });
-
-const activeUsers = async (role) => {
-  const { data, error } = await supabase.from('users').select('id, full_name').eq('role', role).eq('status', 'active');
-  if (error) throw error;
-  return data ?? [];
-};
-
-const tellRole = async (role, type, data, link) => {
-  const people = await activeUsers(role);
-  await Promise.all(people.map((p) => notify(p.id, type, data, { link })));
-};
-
-// --- Fines: a call not handed in on time ------------------------------------------------
-
-// Safe to call often: a call is fined once (sales_fines.call_id is unique, sales_calls.fined is set).
-// While the fine amount is 0 nobody is fined.
-const fineLateCalls = async () => {
-  const settings = await getSettings();
-  if (!settings.fine_amount) return { fined: 0 };
-  const { data: late, error } = await supabase.from('sales_calls')
-    .select('id, operator_id, lead_id, due_at').is('handed_in_at', null).eq('fined', false).lt('due_at', new Date().toISOString()).limit(200);
-  if (error) throw error;
-  let fined = 0;
-  for (const call of late ?? []) {
-    const { error: fineError } = await supabase.from('sales_fines')
-      .upsert({ call_id: call.id, user_id: call.operator_id, amount: settings.fine_amount }, { onConflict: 'call_id', ignoreDuplicates: true });
-    if (fineError) { console.error('Sales fine error:', fineError.message); continue; }
-    await supabase.from('sales_calls').update({ fined: true }).eq('id', call.id);
-    await notify(call.operator_id, 'sales.fined', { amount: settings.fine_amount }, { link: '/sales/calls', dedupeKey: `sales-fine-${call.id}` });
-    await tellRole('Owner', 'sales.finedOwner', { amount: settings.fine_amount }, '/owner/sales');
-    fined += 1;
-  }
-  return { fined };
-};
 
 // --- Leads ------------------------------------------------------------------------------
 
@@ -308,61 +274,13 @@ const leadEvents = async (req, res) => {
   res.json({ events: data.map((e) => ({ id: e.id, from: e.from_status, to: e.to_status, details: e.details, at: e.created_at, by: e.actor?.full_name ?? null })) });
 };
 
-// --- Calls: handed in to the call agent ---------------------------------------------------
-
-const CALL_COLUMNS = 'id, lead_id, operator_id, called_at, due_at, handed_in_at, review, fined, lead:sales_leads(full_name), operator:users!sales_calls_operator_id_fkey(full_name)';
-const toCall = (c) => ({
-  id: c.id, leadId: c.lead_id, leadName: c.lead?.full_name ?? null,
-  operator: { id: c.operator_id, name: c.operator?.full_name ?? null },
-  calledAt: c.called_at, dueAt: c.due_at, handedInAt: c.handed_in_at, review: c.review, fined: c.fined,
-});
-
-// GET /api/sales/calls  An operator sees their own calls; the managers see all.
-const listCalls = async (req, res) => {
-  await fineLateCalls().catch((e) => console.error('Sales fines:', e.message));
-  let query = supabase.from('sales_calls').select(CALL_COLUMNS).order('called_at', { ascending: false }).limit(300);
-  if (req.user.role === 'CallOperator') query = query.eq('operator_id', req.user.id);
-  const { data, error } = await query;
-  if (error) return handleDbError(error, res);
-  res.json({ calls: data.map(toCall) });
-};
-
-// POST /api/sales/calls/:id/hand-in  { transcript }  The operator hands in a call; the call agent reviews it at once.
-const handInCall = async (req, res) => {
-  const { id } = req.params;
-  const transcript = text(req.body.transcript, 20000);
-  if (!isUuid(id)) return res.status(400).json({ message: 'Invalid call' });
-  if (transcript.length < 20) return res.status(400).json({ message: 'Paste the text of the call (at least 20 characters)' });
-
-  const { data: call } = await supabase.from('sales_calls').select('operator_id, handed_in_at').eq('id', id).maybeSingle();
-  if (!call) return res.status(404).json({ message: 'Call not found' });
-  if (call.operator_id !== req.user.id) return res.status(403).json({ message: 'This is not your call' });
-  if (call.handed_in_at) return res.status(409).json({ message: 'This call was already handed in' });
-
-  const review = reviewCall(transcript);
-  const { data, error } = await supabase.from('sales_calls')
-    .update({ transcript, handed_in_at: new Date().toISOString(), review }).eq('id', id).select(CALL_COLUMNS).single();
-  if (error) return handleDbError(error, res);
-  if (review.mistakes.some((m) => m.code === 'rude' || m.code === 'falsePromise')) {
-    await tellRole('HeadOfCall', 'sales.badCall', { name: data.operator?.full_name ?? '' }, '/sales/calls');
-  }
-  res.json({ call: toCall(data) });
-};
-
-// POST /api/sales/review  { transcript }  Try the call agent on any text (no saving).
-const tryReview = (req, res) => {
-  const transcript = text(req.body.transcript, 20000);
-  if (transcript.length < 20) return res.status(400).json({ message: 'Paste the text of the call (at least 20 characters)' });
-  res.json({ review: reviewCall(transcript) });
-};
-
 // --- Fines ---------------------------------------------------------------------------------
 
 const listFines = async (req, res) => {
   let query = supabase.from('sales_fines')
     .select('id, call_id, user_id, amount, status, comment, issued_at, closed_at, user:users!sales_fines_user_id_fkey(full_name)')
     .order('issued_at', { ascending: false }).limit(300);
-  if (req.user.role === 'CallOperator') query = query.eq('user_id', req.user.id);
+  if (['CallOperator', 'Winback'].includes(req.user.role)) query = query.eq('user_id', req.user.id);
   const { data, error } = await query;
   if (error) return handleDbError(error, res);
   res.json({ fines: data.map((f) => ({ id: f.id, callId: f.call_id, person: { id: f.user_id, name: f.user?.full_name ?? null }, amount: f.amount, status: f.status, comment: f.comment, issuedAt: f.issued_at, closedAt: f.closed_at })) });
@@ -393,17 +311,17 @@ const readSettings = async (req, res) => {
   }
 };
 
-// PUT /api/sales/settings  { fineAmount, retryLimit, handInHours, branches }  Head of Sales only.
+// PUT /api/sales/settings  { retryLimit, handInHours, branches, operatorChannel }  Head of Sales only.
 const updateSettings = async (req, res) => {
-  const { fineAmount, retryLimit, handInHours } = req.body;
+  const { retryLimit, handInHours, operatorChannel } = req.body;
   const branches = Array.isArray(req.body.branches) ? [...new Set(req.body.branches.map((b) => text(b, 120)).filter(Boolean))].slice(0, 50) : [];
-  if (!Number.isInteger(fineAmount) || fineAmount < 0 || fineAmount > MAX_FINE) return res.status(400).json({ message: 'Invalid fine amount' });
+  if (!['left', 'right'].includes(operatorChannel)) return res.status(400).json({ message: 'Invalid channel' });
   if (![1, 2].includes(retryLimit)) return res.status(400).json({ message: 'Repeat calls: 1 or 2' });
   if (!Number.isInteger(handInHours) || handInHours < 1 || handInHours > 168) return res.status(400).json({ message: 'Hours to hand in a call: 1 to 168' });
 
   const before = await getSettings().catch(() => null);
   const { data, error } = await supabase.from('sales_settings').upsert({
-    id: 1, fine_amount: fineAmount, retry_limit: retryLimit, hand_in_hours: handInHours, branches, updated_by: req.user.id, updated_at: new Date().toISOString(),
+    id: 1, operator_channel: operatorChannel, retry_limit: retryLimit, hand_in_hours: handInHours, branches, updated_by: req.user.id, updated_at: new Date().toISOString(),
   }).select('*').single();
   if (error) return handleDbError(error, res);
   await logAction(req.user.id, 'sales.settings', 'sales_settings', null, null, { oldValue: before && toSettings(before), newValue: toSettings(data) });
@@ -532,7 +450,7 @@ const report = async (req, res) => {
   const days = Number(req.query.days ?? 1);
   if (![1, 7, 30].includes(days)) return res.status(400).json({ message: 'Invalid period' });
   try {
-    await fineLateCalls().catch((e) => console.error('Sales fines:', e.message));
+    await reportLateCalls().catch((e) => console.error('Late calls:', e.message));
     res.json({ report: await buildReport(days) });
   } catch (error) {
     handleDbError(error, res);
@@ -557,8 +475,8 @@ const sendReport = async (req, res) => {
 };
 
 module.exports = {
-  MANAGERS, fineLateCalls,
+  MANAGERS,
   listLeads, addLeads, distribute, assignLead, setStatus, sendToAuditor, leadEvents,
-  listCalls, handInCall, tryReview, listFines, cancelFine,
+  listFines, cancelFine,
   readSettings, updateSettings, listTeam, createTeamAccount, updateTeamAccount, report, sendReport,
 };

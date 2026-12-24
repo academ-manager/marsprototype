@@ -142,15 +142,24 @@
       "penalty_received": "You broke rule {{rule}} of the internal rules of Mars. Please keep the rules",
       "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}",
       "sales_visit": "Client {{name}} comes to the {{branch}} branch: {{time}}. Please meet them",
-      "sales_fined": "Fine {{amount}}: a call was not handed in to the call agent on time",
-      "sales_finedOwner": "Sales department: fine {{amount}} for a call not handed in",
+      "sales_finedOwner": "Sales: the auditor confirmed a fine of {{amount}}",
       "sales_newLeads": "New leads from Marketing: {{count}}. Share them out to the operators",
       "sales_leadsAssigned": "Leads assigned to you: {{count}}",
       "sales_toWinback": "Clients sent to Winback: {{count}}",
       "sales_auditorCheck": "Winback: a client left on {{date}}. Please check the reason",
       "sales_badCall": "A call of operator {{name}} has rude words or a false promise",
       "sales_reportCeo": "Sales report: leads {{total}}, sold {{sold}} ({{conversion}}%), no {{notSold}}, not reached {{notReached}}, Winback {{winback}}",
-      "sales_briefHos": "Head of Call brief: leads {{total}}, sold {{sold}}, no {{notSold}}, not reached {{notReached}}, Winback {{winback}}"
+      "sales_briefHos": "Head of Call brief: leads {{total}}, sold {{sold}}, no {{notSold}}, not reached {{notReached}}, Winback {{winback}}",
+      "sales_lateCall": "A recording was not handed in on time. The case is with the auditor",
+      "sales_reviewed": "Call agent: the review of the call is ready, {{score}}/5",
+      "sales_recordingFailed": "A recording could not be transcribed. Hand it in again",
+      "sales_newCases": "New call cases: {{count}}",
+      "sales_dispute": "{{name}} does not agree with the review of a call",
+      "sales_rulesToApprove": "The list of forbidden words was changed (version {{version}}). Please approve it",
+      "sales_rulesApproved": "The auditor approved the list of words (version {{version}})",
+      "sales_case_fined": "Decision of the auditor: a fine of {{amount}}",
+      "sales_case_confirmed": "Decision of the auditor: a remark, no fine",
+      "sales_case_rejected": "Decision of the auditor: the case is rejected, no fine"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -931,7 +940,6 @@
       "invalid_cron_secret": "Invalid timer secret",
       "password_must_be_at_least_12_characters": "Password must be at least 12 characters",
       "invalid_push_token": "Invalid push token",
-      "invalid_fine_amount": "Invalid fine amount",
       "invalid_fine": "Invalid fine",
       "fine_not_found": "Fine not found",
       "current_password_is_wrong": "Current password is wrong",
@@ -969,7 +977,23 @@
       "write_the_reason_3_to_500_characters": "Write the reason (3 to 500 characters)",
       "write_when_the_client_left": "Write when the client left",
       "write_why_the_client_left": "Write why the client left",
-      "write_why_the_client_said_no": "Write why the client said no"
+      "write_why_the_client_said_no": "Write why the client said no",
+      "approve_the_list_of_words_first": "Approve the list of words first",
+      "case_not_found": "Case not found",
+      "invalid_case": "Invalid case",
+      "this_case_is_already_decided": "This case is already decided",
+      "check_the_words_the_phrases_and_the_amounts": "Check the words, the phrases and the amounts",
+      "the_list_was_changed_read_it_again": "The list was changed. Read it again",
+      "the_recording_must_be_mp3_wav_m4a_ogg_amr_or_webm": "The recording must be mp3, wav, m4a, ogg, amr or webm",
+      "the_recording_is_too_big_up_to_4_mb": "The recording is too big (up to 4 MB)",
+      "this_recording_was_handed_in_for_another_call": "This recording was handed in for another call",
+      "there_is_no_review_yet": "There is no review yet",
+      "there_are_no_open_cases_in_this_call": "There are no open cases in this call",
+      "invalid_channel": "Invalid channel",
+      "the_call_worker_is_not_configured": "The call worker is not configured",
+      "invalid_worker_secret": "Invalid worker secret",
+      "this_recording_is_not_in_work": "This recording is not in work",
+      "invalid_fine_amount": "Invalid fine amount"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1807,7 +1831,9 @@
         "winback": "Winback",
         "team": "Team",
         "department": "Sales department",
-        "salesReport": "Sales report"
+        "salesReport": "Sales report",
+        "rules": "Words and script",
+        "cases": "Call cases"
       },
       "status": {
         "new": "New",
@@ -1891,19 +1917,26 @@
       },
       "calls": {
         "title": "Calls",
-        "hint": "Every answered call is handed in to the call agent: it checks politeness, the sale and the product. Not handed in on time: a fine.",
+        "hint": "The recording of every answered call goes to the call agent. Not handed in on time: the case goes to the auditor.",
         "transcript": "Text of the call",
         "transcriptPlaceholder": "Paste the transcript of the call",
-        "handIn": "Hand in to the call agent",
-        "handedIn": "Call handed in, review ready",
+        "handIn": "Hand in the recording",
+        "handedIn": "The recording is handed in. The review will appear here",
         "reviewed": "Reviewed · {{score}}/5",
         "dueBy": "Hand in by {{time}}",
         "late": "Late",
-        "fined": "Late, fined",
         "waiting": "Waiting to be handed in: {{n}}",
         "empty": "No calls yet",
         "tryTitle": "Check a text with the call agent",
-        "check": "Check"
+        "check": "Check",
+        "recording": "Recording of the call (up to {{mb}} MB)",
+        "tooBig": "The file is bigger than {{mb}} MB. Save it as an mp3 of lower quality",
+        "language": "Language of the call",
+        "queued": "Waiting for transcription",
+        "working": "Being transcribed",
+        "failed": "Hand in the recording again",
+        "silent": "No speech was heard in the recording.",
+        "notRead": "The recording could not be transcribed."
       },
       "skill": {
         "politeness": "Politeness",
@@ -1912,8 +1945,13 @@
       },
       "review": {
         "mistakes": "Mistakes",
-        "good": "Good",
-        "ideal": "The ideal call"
+        "advice": "Say in the next call",
+        "sayInstead": "Say instead",
+        "done": "Last advice followed",
+        "again": "Repeated",
+        "noMistakes": "No mistakes found.",
+        "unclear": "The recording is hard to hear, the score is preliminary.",
+        "oneTrack": "It is not known who speaks: the score covers the words of both."
       },
       "mistake": {
         "noGreeting": "Did not greet",
@@ -1927,23 +1965,6 @@
         "noPrice": "Did not say the price",
         "falsePromise": "A promise that does not exist (free, guaranteed)"
       },
-      "good": {
-        "greeted": "Greeted",
-        "introduced": "Introduced themselves",
-        "askedNeed": "Asked about the need",
-        "invited": "Invited to a branch",
-        "priceAndTime": "Said the price and the course time"
-      },
-      "ideal": {
-        "greet": "Greet",
-        "introduce": "Introduce yourself: name and Mars IT School",
-        "askNeed": "Ask: age, interest, goal",
-        "offer": "Offer a fitting course",
-        "priceAndTime": "Say the price and the course time together",
-        "invite": "Invite to a trial lesson at a branch",
-        "confirm": "Confirm the branch and the time",
-        "thank": "Thank and say goodbye"
-      },
       "winback": {
         "title": "Winback",
         "hint": "Clients who were not reached, said no or left. Find out why and when they left, and give the dates to the auditor.",
@@ -1954,7 +1975,7 @@
       },
       "fine": {
         "title": "Fines",
-        "hint": "A call not handed in to the call agent on time gets a fine. The Head of Sales sets the amount.",
+        "hint": "A fine appears only after the decision of the auditor.",
         "amount": "Amount",
         "date": "Date",
         "issued": "Issued",
@@ -1972,12 +1993,89 @@
         "title": "Rules of the department",
         "hint": "They apply to the whole sales department.",
         "calls": "Calls",
-        "fineAmount": "Fine for a call not handed in (sum)",
-        "fineHint": "0 = no fine",
         "handInHours": "Hours to hand in a call",
         "retryLimit": "Repeat calls before Winback",
         "branches": "Branches",
-        "branchesPlaceholder": "One per line"
+        "branchesPlaceholder": "One per line",
+        "channel": "The operator on the recording",
+        "left": "Left channel",
+        "right": "Right channel",
+        "channelHint": "If the phone system records stereo: which channel is the operator."
+      },
+      "lang": {
+        "uz": "Uzbek",
+        "ru": "Russian"
+      },
+      "speaker": {
+        "operator": "Operator",
+        "client": "Client",
+        "unknown": "Unknown speaker"
+      },
+      "record": {
+        "show": "Recording and text",
+        "hide": "Hide the recording",
+        "listen": "Recording of the call",
+        "noText": "No text yet"
+      },
+      "category": {
+        "rude": "Rude words",
+        "falsePromise": "False promise",
+        "freeOffer": "Promise of \"free\"",
+        "discount": "Discount without the CEO",
+        "pressure": "Pressure on the client",
+        "informal": "Informal address",
+        "late": "Recording not handed in on time"
+      },
+      "reply": {
+        "ok": "Clear",
+        "no": "I do not agree",
+        "reason": "Why you do not agree",
+        "send": "Send to the auditor",
+        "sent": "Sent to the auditor",
+        "atAuditor": "The case is with the auditor, who decides.",
+        "agree": "Answer: clear",
+        "dispute": "Answer: not agreed, with the auditor"
+      },
+      "cases": {
+        "title": "Call cases",
+        "hint": "The call agent finds, the auditor decides. Without the decision there is no fine.",
+        "open": "To decide",
+        "closed": "Decided",
+        "notApproved": "The auditor has not approved the list of words yet. Cases can be decided after that.",
+        "openRules": "Open the list",
+        "whoUnknown": "It is not known who said it: listen to the recording.",
+        "twice": "Both models heard the word.",
+        "once": "Only one model heard the word: listen to the recording.",
+        "handedInLater": "The recording was handed in after the deadline.",
+        "dispute": "The operator does not agree",
+        "auditorSaid": "Comment of the auditor",
+        "comment": "Comment (optional)",
+        "fine": "Fine {{amount}}",
+        "confirm": "Confirm without a fine",
+        "reject": "Reject",
+        "fined": "Fined",
+        "confirmed": "Remark, no fine",
+        "rejected": "Rejected",
+        "empty": "No cases"
+      },
+      "rules": {
+        "title": "Words and script of a call",
+        "hint": "How to talk to a client and what not to say. The auditor approves every change.",
+        "script": "Script",
+        "fine": "Fine after the decision of the auditor",
+        "warn": "Advice only, no fine",
+        "noAmount": "no amount set",
+        "amount": "Amount of the fine (sum)",
+        "action": "What to do",
+        "words": "Not to be said (one per line)",
+        "unless": "Exceptions",
+        "formHint": "An asterisk means any ending, with at least three letters before it (kafolat*). An empty amount means no fine.",
+        "save": "Save and send to the auditor",
+        "saved": "Saved. Waiting for the auditor",
+        "approve": "Approve the list",
+        "approvedNow": "The list is approved",
+        "approved": "Version {{n}}: approved by {{name}}, {{date}}",
+        "draft": "Version {{n}}: a draft, not approved by the auditor. No fines"
       }
     }
   }

@@ -8,11 +8,12 @@ import { api, errorText } from '../../lib/api';
 import { Card } from './salesUi';
 
 // The rules of the department, set by the Head of Sales:
-// the fine for a call not handed in (X sum), how many repeat calls, how long to hand in a call, the branches.
+// how many repeat calls, how long to hand in a call, which side of a recording is the operator, the branches.
+// The words and the amounts of the fines are on their own page (CallRules.jsx): the auditor approves them.
 // The form starts from the saved settings; it is mounted again after every save (key).
 const SettingsForm = ({ saved, onSaved }) => {
   const { t } = useTranslation();
-  const [form, setForm] = useState({ fineAmount: String(saved.fineAmount), retryLimit: saved.retryLimit, handInHours: String(saved.handInHours), branches: saved.branches.join('\n') });
+  const [form, setForm] = useState({ operatorChannel: saved.operatorChannel, retryLimit: saved.retryLimit, handInHours: String(saved.handInHours), branches: saved.branches.join('\n') });
   const [saving, setSaving] = useState(false);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
@@ -23,7 +24,7 @@ const SettingsForm = ({ saved, onSaved }) => {
       await api('/api/sales/settings', {
         method: 'PUT',
         body: {
-          fineAmount: Number(form.fineAmount), retryLimit: Number(form.retryLimit), handInHours: Number(form.handInHours),
+          operatorChannel: form.operatorChannel, retryLimit: Number(form.retryLimit), handInHours: Number(form.handInHours),
           branches: form.branches.split('\n').map((b) => b.trim()).filter(Boolean),
         },
       });
@@ -41,9 +42,12 @@ const SettingsForm = ({ saved, onSaved }) => {
         <Card title={t('sales.settings.calls')}>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <label htmlFor="s-fine" className="field-label">{t('sales.settings.fineAmount')}</label>
-              <input id="s-fine" type="number" min="0" step="1000" className="field" value={form.fineAmount} onChange={set('fineAmount')} required />
-              <p className="mt-1 text-xs text-ink-faint">{t('sales.settings.fineHint')}</p>
+              <label htmlFor="s-channel" className="field-label">{t('sales.settings.channel')}</label>
+              <select id="s-channel" className="field pr-8" value={form.operatorChannel} onChange={set('operatorChannel')}>
+                <option value="left">{t('sales.settings.left')}</option>
+                <option value="right">{t('sales.settings.right')}</option>
+              </select>
+              <p className="mt-1 text-xs text-ink-faint">{t('sales.settings.channelHint')}</p>
             </div>
             <div>
               <label htmlFor="s-hours" className="field-label">{t('sales.settings.handInHours')}</label>

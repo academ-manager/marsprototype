@@ -40,6 +40,7 @@ applied to a real database.
 | 025 | `025_rules_2026_10_14.sql` | rules of Mars 14.10.2026: role Tutor, 37 mentor and 32 tutor rules, old MARS_ rules off |
 | 026 | `026_push_tokens.sql` | browser push tokens (Firebase) for penalty notifications |
 | 027 | `027_sales_department.sql` | sales department: roles HeadOfSales, HeadOfCall, CallOperator, Winback; leads, calls, call reviews, fines, settings |
+| 028 | `028_call_agent.sql` | call recordings and their queue, versions of the forbidden words, cases for the auditor; a fine only after the decision of the auditor (docs/call-agent.md) |
 | 028+ | later files | see the list in this folder |
 
 4. Put the keys into `.env` (see `.env.example`): `SUPABASE_URL` and `SUPABASE_SECRET_KEY`

@@ -1,0 +1,210 @@
+{
+  "script": {
+    "uz": [
+      {
+        "step": "greet",
+        "text": "Assalomu alaykum! Mening ismim {operator}, Mars IT School'dan qo'ng'iroq qilyapman."
+      },
+      {
+        "step": "notice",
+        "text": "Suhbatimiz sifat nazorati uchun yozib olinadi. Hozir gaplashishga vaqtingiz bormi?"
+      },
+      {
+        "step": "need",
+        "text": "Farzandingiz necha yoshda va unga qaysi yo'nalish qiziq?"
+      },
+      {
+        "step": "offer",
+        "text": "Shu yosh uchun {kurs} yo'nalishini tavsiya qilaman."
+      },
+      {
+        "step": "price",
+        "text": "Kurs narxi {narx}, darslar haftada {necha} marta, soat {vaqt}da. Shu vaqt sizga qulaymi?"
+      },
+      {
+        "step": "invite",
+        "text": "{filial} filialimizga sinov darsiga keling. Qaysi kun va soat qulay?"
+      },
+      {
+        "step": "thank",
+        "text": "Rahmat! Sizni {kun} soat {vaqt}da {filial} filialida kutamiz."
+      }
+    ],
+    "ru": [
+      {
+        "step": "greet",
+        "text": "Здравствуйте! Меня зовут {оператор}, я звоню из Mars IT School."
+      },
+      {
+        "step": "notice",
+        "text": "Разговор записывается для контроля качества. Вам удобно сейчас говорить?"
+      },
+      {
+        "step": "need",
+        "text": "Сколько лет ребёнку и какое направление ему интересно?"
+      },
+      {
+        "step": "offer",
+        "text": "Для этого возраста советую направление {курс}."
+      },
+      {
+        "step": "price",
+        "text": "Курс стоит {цена}, занятия {сколько} раза в неделю в {время}. Вам подходит это время?"
+      },
+      {
+        "step": "invite",
+        "text": "Приходите на пробный урок в филиал {филиал}. Какой день и час удобны?"
+      },
+      {
+        "step": "thank",
+        "text": "Спасибо! Ждём вас {день} в {время} в филиале {филиал}."
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "rude",
+      "action": "fine",
+      "amount": null,
+      "say": {
+        "uz": "Tushunaman, keling, xotirjam gaplashamiz.",
+        "ru": "Понимаю вас, давайте спокойно разберёмся."
+      },
+      "words": [
+        "тупой",
+        "тупая",
+        "тупые",
+        "дурак*",
+        "дура",
+        "идиот*",
+        "заткни*",
+        "отстань*",
+        "ahmoq*",
+        "axmoq*",
+        "ахмок*",
+        "jinni*",
+        "jim bo'l*",
+        "ovozingni o'chir*",
+        "бля",
+        "блять",
+        "блядь",
+        "сука",
+        "нахуй",
+        "похуй",
+        "onangni"
+      ],
+      "unless": []
+    },
+    {
+      "id": "falsePromise",
+      "action": "fine",
+      "amount": null,
+      "say": {
+        "uz": "Natija o'quvchining mehnatiga bog'liq. Sinov darsida o'zingiz ko'rasiz.",
+        "ru": "Результат зависит от занятий ученика. На пробном уроке вы увидите сами."
+      },
+      "words": [
+        "kafolat*",
+        "гарант*",
+        "100 foiz*",
+        "yuz foiz*",
+        "100 процент*",
+        "сто процент*",
+        "ishga joylash*",
+        "ish topib ber*",
+        "трудоустро*"
+      ],
+      "unless": [
+        "kafolat* ber* olmay*",
+        "kafolat* bermay*",
+        "kafolat yo'q",
+        "не гарант*"
+      ]
+    },
+    {
+      "id": "freeOffer",
+      "action": "fine",
+      "amount": null,
+      "say": {
+        "uz": "Kurs narxi {narx}, darslar haftada {necha} marta, soat {vaqt}da.",
+        "ru": "Курс стоит {цена}, занятия {сколько} раза в неделю в {время}."
+      },
+      "words": [
+        "bepul*",
+        "tekin*",
+        "бесплатн*"
+      ],
+      "unless": [
+        "bepul sinov*",
+        "tekin sinov*",
+        "sinov dars* bepul*",
+        "sinov dars* tekin*",
+        "бесплатн* пробн*",
+        "пробн* бесплатн*",
+        "пробн* урок бесплатн*"
+      ]
+    },
+    {
+      "id": "discount",
+      "action": "warn",
+      "amount": null,
+      "say": {
+        "uz": "Chegirma haqida rahbariyatdan aniqlab, sizga javob beraman.",
+        "ru": "Про скидку уточню у руководства и отвечу вам."
+      },
+      "words": [
+        "chegirma*",
+        "skidka*",
+        "скидк*"
+      ],
+      "unless": [
+        "chegirma* yo'q",
+        "скидок нет",
+        "скидки нет",
+        "chegirma haqida rahbariyat*",
+        "скидку уточню",
+        "скидку может"
+      ]
+    },
+    {
+      "id": "pressure",
+      "action": "warn",
+      "amount": null,
+      "say": {
+        "uz": "O'ylab ko'ring, qachon qayta qo'ng'iroq qilsam qulay?",
+        "ru": "Подумайте спокойно. Когда удобно перезвонить?"
+      },
+      "words": [
+        "oxirgi imkoniyat*",
+        "faqat bugun",
+        "keyin kech bo'l*",
+        "последний шанс",
+        "только сегодня",
+        "потом будет поздно"
+      ],
+      "unless": []
+    },
+    {
+      "id": "informal",
+      "action": "warn",
+      "amount": null,
+      "say": {
+        "uz": "Mijozga doim «siz» deb murojaat qiling.",
+        "ru": "К клиенту всегда на «вы»."
+      },
+      "words": [
+        "sen",
+        "sening",
+        "senga",
+        "seni",
+        "ты",
+        "тебе",
+        "тебя"
+      ],
+      "unless": []
+    }
+  ],
+  "late": {
+    "amount": null
+  }
+}

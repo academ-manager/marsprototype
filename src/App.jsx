@@ -61,11 +61,13 @@ const SalesOverview = lazy(() => import('./pages/Sales/Overview'));
 const SalesLeads = lazy(() => import('./pages/Sales/Leads'));
 const SalesCalls = lazy(() => import('./pages/Sales/Calls'));
 const SalesWinback = lazy(() => import('./pages/Sales/Winback'));
+const CallRules = lazy(() => import('./pages/Sales/CallRules'));
 const SalesFines = lazy(() => import('./pages/Sales/Fines'));
 const SalesTeam = lazy(() => import('./pages/Sales/Team'));
 const SalesSettings = lazy(() => import('./pages/Sales/Settings'));
 
 const OwnerLayout = lazy(() => import('./layouts/Owner/OwnerLayout'));
+const CallCases = lazy(() => import('./pages/Owner/CallCases'));
 const OwnerSales = lazy(() => import('./pages/Owner/Sales'));
 const OwnerOverview = lazy(() => import('./pages/Owner/Overview'));
 const OwnerViolations = lazy(() => import('./pages/Owner/Violations'));
@@ -219,6 +221,7 @@ const AppRoutes = () => {
             <Route path="calls" element={<SalesCalls />} />
             <Route path="winback" element={<SalesWinback />} />
             <Route path="fines" element={<SalesFines />} />
+            <Route path="rules" element={<CallRules />} />
             <Route path="team" element={<SalesTeam />} />
             <Route path="settings" element={<SalesSettings />} />
           </Route>
@@ -241,6 +244,8 @@ const AppRoutes = () => {
             <Route path="fines" element={<OwnerFines />} />
             <Route path="penalties" element={<OwnerPenalties />} />
             <Route path="sales" element={<OwnerSales />} />
+            <Route path="calls" element={<CallCases />} />
+            <Route path="call-rules" element={<CallRules />} />
             <Route path="password" element={<OwnerPassword />} />
           </Route>
 
