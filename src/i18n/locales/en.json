@@ -35,6 +35,7 @@
       "label": "Language"
     },
     "roles": {
+      "HR": "HR specialist",
       "Admin": "Admin",
       "Teacher": "Teacher",
       "Financier": "Finance",
@@ -45,6 +46,7 @@
       "Tutor": "Tutor"
     },
     "nav": {
+      "hr": "HR department",
       "overview": "Overview",
       "people": "People",
       "students": "Students",
@@ -675,6 +677,7 @@
       "remove": "Delete {{name}}"
     },
     "rolesPlural": {
+      "HR": "HR specialists",
       "Admin": "Admins",
       "Teacher": "Teachers",
       "Student": "Students",
@@ -1397,6 +1400,11 @@
           "cancel": "cancelled the fine: {{amount}}"
         }
       }
+    },
+    "hr": {
+      "title": "HR department",
+      "hint": "Review candidate applications and track interviews.",
+      "summary": "Figures for the latest 300 applications"
     },
     "applications": {
       "title": "Job applications",

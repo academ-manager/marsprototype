@@ -30,8 +30,9 @@ const Details = ({ id, isAdmin, onClose, onChanged }) => {
   const [decision, setDecision] = useState(null); // 'accepted' or 'rejected' while the confirmation is open
 
   const application = data?.application;
-  const statuses = STATUSES.filter((s) => isAdmin || s !== 'accepted');
-  const locked = application?.status === 'accepted' && !isAdmin;
+  const isHr = useSelector((state) => state.auth.user?.role) === 'HR';
+  const statuses = STATUSES.filter((s) => isHr ? ['new', 'viewed', 'interview'].includes(s) : isAdmin || s !== 'accepted');
+  const locked = (application?.status === 'accepted' && !isAdmin) || (isHr && application?.status === 'rejected');
 
   const run = async (action, success) => {
     try {
@@ -115,7 +116,7 @@ const Details = ({ id, isAdmin, onClose, onChanged }) => {
           {!locked && !decision && (
             <div className="flex flex-wrap gap-2">
               {isAdmin && application.status !== 'accepted' && <button className="btn-primary" onClick={() => setDecision('accepted')}>{t('applications.accept')}</button>}
-              {application.status !== 'rejected' && <button className="btn-quiet" onClick={() => setDecision('rejected')}>{t('applications.reject')}</button>}
+              {!isHr && application.status !== 'rejected' && <button className="btn-quiet" onClick={() => setDecision('rejected')}>{t('applications.reject')}</button>}
             </div>
           )}
           {decision && (
@@ -133,7 +134,7 @@ const Details = ({ id, isAdmin, onClose, onChanged }) => {
           {DECISIONS.includes(application.status) && application.email && (
             <p className="text-sm text-ink-soft">
               {t(application.decisionEmailed === application.status ? 'applications.letterSent' : 'applications.letterNotSent')}
-              {!locked && <button className="ml-2 text-mars" onClick={resendLetter}>{t('applications.sendAgain')}</button>}
+              {!locked && !isHr && <button className="ml-2 text-mars" onClick={resendLetter}>{t('applications.sendAgain')}</button>}
             </p>
           )}
 
@@ -202,17 +203,33 @@ const Details = ({ id, isAdmin, onClose, onChanged }) => {
 };
 
 // Academic Manager and Admin: people who applied for a job (the Careers site sends them here).
-const Applications = () => {
+const Applications = ({ hr = false }) => {
   const { t, i18n } = useTranslation();
   const isAdmin = useSelector((state) => state.auth.user?.role) === 'Admin';
   const [status, setStatus] = useState('');
   const [openId, setOpenId] = useState(null);
-  const list = useFetch(`/api/careers/applications${status ? `?status=${status}` : ''}`);
-  const applications = list.data?.applications ?? [];
+  const list = useFetch(`/api/careers/applications${!hr && status ? `?status=${status}` : ''}`);
+  const recent = list.data?.applications ?? [];
+  const applications = hr && status ? recent.filter((a) => a.status === status) : recent;
 
   return (
     <>
-      <PageHeader title={t('applications.title')}>{t('applications.hint')}</PageHeader>
+      <PageHeader title={t(hr ? 'hr.title' : 'applications.title')}>{t(hr ? 'hr.hint' : 'applications.hint')}</PageHeader>
+
+      {hr && !list.loading && !list.error && (
+        <section className="mb-6" aria-label={t('hr.summary')}>
+          <p className="mb-3 text-sm text-ink-soft">{t('hr.summary')}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {['new', 'interview', 'accepted'].map((s) => (
+              <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s}
+                className={`rounded-xl border bg-card p-4 text-left hover:bg-sunken ${status === s ? 'border-mars' : 'border-line'}`}>
+                <span className="block text-sm text-ink-soft">{t(`applications.statuses.${s}`)}</span>
+                <span className="mt-1 block font-display text-3xl font-semibold text-ink">{recent.filter((a) => a.status === s).length}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mb-5">
         <label htmlFor="app-status" className="field-label">{t('applications.status')}</label>
@@ -223,7 +240,8 @@ const Applications = () => {
       </div>
 
       {list.loading && <SkeletonCard lines={3} />}
-      {!list.loading && applications.length === 0 && <p className="text-sm text-ink-soft">{t('applications.empty')}</p>}
+      {list.error && <p role="alert" className="mb-4 text-sm text-brick">{t('common.loadError')} <button className="ml-2 underline" onClick={list.reload}>{t('common.retry')}</button></p>}
+      {!list.loading && !list.error && applications.length === 0 && <p className="text-sm text-ink-soft">{t('applications.empty')}</p>}
 
       <ul className="divide-y divide-line rounded-xl border border-line bg-card">
         {applications.map((a) => (

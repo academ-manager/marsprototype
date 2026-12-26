@@ -35,6 +35,7 @@
       "label": "Til"
     },
     "roles": {
+      "HR": "HR mutaxassisi",
       "Admin": "Admin",
       "Teacher": "O'qituvchi",
       "Financier": "Moliyachi",
@@ -45,6 +46,7 @@
       "Tutor": "Tyutor"
     },
     "nav": {
+      "hr": "HR bo‘limi",
       "overview": "Umumiy ko'rinish",
       "people": "Odamlar",
       "students": "O'quvchilar",
@@ -675,6 +677,7 @@
       "remove": "O'chirish: {{name}}"
     },
     "rolesPlural": {
+      "HR": "HR mutaxassislari",
       "Admin": "Adminlar",
       "Teacher": "O'qituvchilar",
       "Student": "O'quvchilar",
@@ -1397,6 +1400,11 @@
           "cancel": "jarimani bekor qildi: {{amount}}"
         }
       }
+    },
+    "hr": {
+      "title": "HR bo‘limi",
+      "hint": "Nomzodlar arizalarini ko‘ring, suhbatlarni kuzating va arizalar bilan ishlang.",
+      "summary": "So‘nggi 300 ta ariza bo‘yicha ko‘rsatkichlar"
     },
     "applications": {
       "title": "Vakansiya arizalari",

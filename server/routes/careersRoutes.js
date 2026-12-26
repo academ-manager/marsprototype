@@ -22,14 +22,14 @@ const readResume = (req, res, next) => {
 router.post('/apply', applyLimiter, readResume, apply);
 
 // Everything below is the CRM part: Academic Manager and Admin.
-router.use(authMiddleware, requireRole('Admin', 'AcademicManager'));
+router.use(authMiddleware, requireRole('Admin', 'AcademicManager', 'HR'));
 
 router.get('/applications', listApplications);
 router.get('/applications/:id', getApplication);
 router.get('/applications/:id/resume', getResumeLink);
 router.post('/applications/:id/notes', addNote);
 router.patch('/applications/:id/status', setStatus);
-router.post('/applications/:id/decision-email', resendDecisionEmail);
+router.post('/applications/:id/decision-email', requireRole('Admin', 'AcademicManager'), resendDecisionEmail);
 
 // Only the Admin makes accounts.
 router.post('/applications/:id/account', requireRole('Admin'), createAccount);

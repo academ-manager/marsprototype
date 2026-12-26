@@ -60,7 +60,7 @@ const handleDbError = (error, res) => {
 
 // The CEO (role Owner) and the auditors check the Admin, so the Admin cannot see, change or delete their accounts.
 // They are created by the CEO in the CEO panel (or, the first CEO, with npm run create-owner).
-const CEO_SIDE_ROLES = ['Owner', 'Auditor'];
+const CEO_SIDE_ROLES = ['Owner', 'Auditor', 'HR'];
 // Only the CEO adds these roles (on the Accounts page of the CEO panel). The Admin cannot create them or promote anybody to them.
 const CEO_ONLY_ROLES = ['Admin', 'AcademicManager'];
 const isOwnerAccount = async (id) => {
@@ -70,7 +70,7 @@ const isOwnerAccount = async (id) => {
 
 const listUsers = async (req, res) => {
   const { data, error } = await fetchAll(() => supabase
-    .from('users').select(COLUMNS).not('role', 'in', '(Owner,Auditor)').order('created_at', { ascending: false }).order('id'));
+    .from('users').select(COLUMNS).not('role', 'in', '(Owner,Auditor,HR)').order('created_at', { ascending: false }).order('id'));
   if (error) return handleDbError(error, res);
   res.json({ users: data.map(toClient) });
 };

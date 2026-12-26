@@ -189,8 +189,9 @@ const addNote = async (req, res) => {
   if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
   if (!body) return res.status(400).json({ message: 'Note text is required' });
 
-  const { data: application } = await supabase.from('job_applications').select('id').eq('id', id).maybeSingle();
+  const { data: application } = await supabase.from('job_applications').select('id,status').eq('id', id).maybeSingle();
   if (!application) return res.status(404).json({ message: 'Application not found' });
+  if (req.user.role === 'HR' && DECISIONS.includes(application.status)) return res.status(403).json({ message: 'Only the Admin can change a final decision' });
 
   const { data, error } = await supabase
     .from('application_notes').insert({ application_id: id, author_id: req.user.id, text: body }).select('id, text, created_at').single();
@@ -206,10 +207,14 @@ const setStatus = async (req, res) => {
   const { status } = req.body;
   if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
   if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status' });
+  if (req.user.role === 'HR' && !['new', 'viewed', 'interview'].includes(status)) {
+    return res.status(403).json({ message: 'Only the Admin can make a final decision' });
+  }
   if (status === 'accepted' && req.user.role !== 'Admin') return res.status(403).json({ message: 'Only the Admin can accept a candidate' });
 
   const { data: before } = await supabase.from('job_applications').select('status').eq('id', id).maybeSingle();
   if (!before) return res.status(404).json({ message: 'Application not found' });
+  if (req.user.role === 'HR' && before.status === 'rejected') return res.status(403).json({ message: 'Only the Admin can change a rejected candidate' });
   // An accepted candidate is not changed by the Academic Manager either.
   if (before.status === 'accepted' && req.user.role !== 'Admin') return res.status(403).json({ message: 'Only the Admin can change an accepted candidate' });
 

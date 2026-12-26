@@ -46,6 +46,10 @@ const authMiddleware = async (req, res, next) => {
   }
 
   req.user = { id: session.user_id, role: session.role, deviceId: deviceHash };
+  // HR can use candidate applications and its own notifications only.
+  if (req.user.role === 'HR' && !['/api/careers', '/api/notifications'].includes(req.baseUrl)) {
+    return res.status(403).json({ message: 'Forbidden' });
+  }
   next();
 };
 

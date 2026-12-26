@@ -11,7 +11,7 @@ const sections = [
     { label: 'nav.groups', path: '/admin/groups', icon: Layers },
     { label: 'nav.leaderboard', path: '/admin/leaderboard', icon: Trophy },
     { label: 'nav.subjects', path: '/admin/subjects', icon: BookMarked },
-    { label: 'nav.applications', path: '/admin/applications', icon: Briefcase },
+    { label: 'nav.hr', path: '/admin/hr', icon: Briefcase },
   ] },
   { label: 'nav.sectionOperations', items: [
     { label: 'nav.telegram', path: '/admin/telegram', icon: Send },
