@@ -14,7 +14,7 @@ export const fakeSupabase = (tables, unique = {}, functions = {}) => ({
       return { data: found.slice(...slice), error: null };
     };
     const compare = (test) => (column, value) => {
-      const time = (v) => (typeof v === 'string' && v.includes('T') ? Date.parse(v) : v);
+      const time = (v) => (typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? Date.parse(v) : v);
       filters.push((row) => test(time(row[column]), time(value)));
       return query;
     };
@@ -45,6 +45,14 @@ export const fakeSupabase = (tables, unique = {}, functions = {}) => ({
           if (found) Object.assign(found, row);
           else rows.push({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row });
           return { data: found ? [found] : rows.slice(-1), error: null };
+        };
+        return query;
+      },
+      delete: () => {
+        action = () => {
+          const found = rows.filter((row) => filters.every((f) => f(row)));
+          found.forEach((row) => rows.splice(rows.indexOf(row), 1));
+          return { data: found, error: null };
         };
         return query;
       },

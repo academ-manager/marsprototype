@@ -54,7 +54,7 @@ beforeEach(() => {
     users: [{ id: 'ceo', role: 'Owner', status: 'active' }, { id: 'old-ceo', role: 'Owner', status: 'blocked' }],
     expenses: [{ id: 'e1', category: 'materials', amount: 100, expense_date: '2026-12-01' }, { id: 'e2', category: 'materials', amount: 999, expense_date: '2026-11-30' }],
     expense_budgets: [{ month: '2026-12', category: 'materials', amount: 1000 }],
-    purchase_requests: [], audit_log: [],
+    purchase_requests: [], audit_log: [], finance_settings: [],
   };
 });
 
@@ -120,6 +120,27 @@ describe('purchase requests', () => {
     expect(await list()).toMatchObject([{ step: 'audit', issues: [{ kind: 'receipt_differs', amount: 310 }] }]);
     Object.assign(tables.purchase_requests[0], { receipt_amount: 300 });
     expect(await list()).toMatchObject([{ step: 'audit', issues: [{ kind: 'expense_changed', amount: 310 }] }]);
+  });
+
+  it('approves a small purchase by the rule only when nothing is wrong with it', async () => {
+    for (const who of ['Financier', 'Admin', 'Auditor']) expect((await as(who, 'put', '/free-limit', { amount: 500 })).status).toBe(403);
+    expect((await as('Owner', 'put', '/free-limit', { amount: -1 })).status).toBe(400);
+    expect((await as('Owner', 'put', '/free-limit', { amount: 300 })).status).toBe(200);
+    const step = async (fields) => {
+      vi.setSystemTime(Date.now() + 1000);
+      const id = await create(fields);
+      return (await list()).find((r) => r.id === id);
+    };
+    expect(await step({})).toMatchObject({ step: 'pay', autoApproved: true });
+    expect(told).toEqual([]);
+    expect(await step({ item: 'Desk' })).toMatchObject({ step: 'decide' }); // repeated
+    expect(await step({ item: 'Chair', amount: 301 })).toMatchObject({ step: 'decide' });
+    expect(await step({ item: 'Lamp', category: 'other' })).toMatchObject({ step: 'decide' }); // no budget
+    expect(await step({ item: 'Pen', hasDocument: false })).toMatchObject({ step: 'fill' });
+    expect(told).toHaveLength(3);
+    expect(await step({ item: 'A' })).toMatchObject({ step: 'pay' });
+    expect(await step({ item: 'B' })).toMatchObject({ step: 'pay' }); // 100 + 3 * 300 = 1000
+    expect(await step({ item: 'C', amount: 1 })).toMatchObject({ step: 'decide', issues: [{ kind: 'over_budget', amount: 1 }] });
   });
 
   it('refuses wrong input', async () => {

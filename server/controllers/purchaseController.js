@@ -15,7 +15,7 @@ const MAX_AMOUNT = 9999999999; // what the expenses table can hold
 const HISTORY_DAYS = 365; // finished requests older than this are not shown
 
 const COLUMNS = `id, category, item, amount, reason, has_document, status, version, created_by, created_at,
-  decided_at, decision_note, receipt_amount, paid_at,
+  decided_at, decision_note, auto_approved, receipt_amount, paid_at,
   creator:users!purchase_requests_created_by_fkey(full_name),
   expense:expenses!purchase_requests_expense_id_fkey(amount)`;
 
@@ -35,6 +35,7 @@ const toClient = (r) => ({
   createdAt: r.created_at,
   date: tashkentNow(new Date(r.created_at)).date,
   note: r.decision_note,
+  autoApproved: r.auto_approved === true,
   receipt: numberOrNull(r.receipt_amount),
   expenseAmount: numberOrNull(r.expense?.amount),
 });
@@ -75,22 +76,57 @@ const readFields = ({ category, item, amount, reason, hasDocument }) => {
   } };
 };
 
-const listPurchases = async (req, res) => {
+// Up to this sum a purchase needs no decision of the CEO. 0 = every purchase needs one.
+const loadFreeLimit = async () => {
+  const { data, error } = await supabase.from('finance_settings').select('amount').eq('key', 'purchase_free_limit').maybeSingle();
+  if (error) throw error;
+  return Number(data?.amount ?? 0);
+};
+
+// All requests with their checks. An error is thrown.
+const loadRequests = async () => {
   const today = tashkentNow().date;
   const since = `${addDays(today, -HISTORY_DAYS)}T00:00:00+05:00`;
   const read = (statuses) => supabase.from('purchase_requests').select(COLUMNS).in('status', statuses);
+  const [open, finished, budget] = await Promise.all([
+    fetchAll(() => read(['new', 'approved']).order('id')),
+    fetchAll(() => read(['paid', 'rejected']).gte('created_at', since).order('id')),
+    loadBudget(today.slice(0, 7)),
+  ]);
+  if (open.error || finished.error) throw open.error ?? finished.error;
+  const requests = [...open.data, ...finished.data].map(toClient).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  return checkRequests(requests, budget);
+};
+
+const listPurchases = async (req, res) => {
   try {
-    const [open, finished, budget] = await Promise.all([
-      fetchAll(() => read(['new', 'approved']).order('id')),
-      fetchAll(() => read(['paid', 'rejected']).gte('created_at', since).order('id')),
-      loadBudget(today.slice(0, 7)),
-    ]);
-    if (open.error || finished.error) return handleDbError(open.error ?? finished.error, res);
-    const requests = [...open.data, ...finished.data].map(toClient).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-    res.json({ requests: checkRequests(requests, budget) });
+    const [requests, freeLimit] = await Promise.all([loadRequests(), loadFreeLimit()]);
+    res.json({ requests, freeLimit });
   } catch (error) {
     handleDbError(error, res);
   }
+};
+
+// A complete request goes on: a small one without any warning is approved by the rule, any other waits for the CEO.
+// The budget, a repeated request and a missing limit are warnings, so the rule cannot be used to go around them.
+const sendOn = async (request, actorId) => {
+  try {
+    const freeLimit = await loadFreeLimit();
+    if (Number(request.amount) <= freeLimit) {
+      const checked = (await loadRequests()).find((r) => r.id === request.id);
+      if (checked?.step === 'decide' && checked.version === request.version && !checked.issues.length) {
+        const { data, error } = await changeNew(request, { status: 'approved', auto_approved: true, decided_at: new Date().toISOString() });
+        if (error) throw error;
+        if (data) {
+          await logAction(actorId, 'purchase.auto_approved', 'purchase', request.id, { item: request.item, amount: Number(request.amount) });
+          return;
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Small purchase check failed, the CEO decides:', error.message);
+  }
+  await tellOwners(request, actorId);
 };
 
 const createPurchase = async (req, res) => {
@@ -101,7 +137,7 @@ const createPurchase = async (req, res) => {
   if (error) return handleDbError(error, res);
 
   await logAction(req.user.id, 'purchase.create', 'purchase', data.id, { item: fields.item, amount: fields.amount, category: fields.category });
-  if (isComplete({ reason: fields.reason, hasDocument: fields.has_document })) await tellOwners(data, req.user.id);
+  if (isComplete({ reason: fields.reason, hasDocument: fields.has_document })) await sendOn(data, req.user.id);
   res.status(201).json({ id: data.id });
 };
 
@@ -137,7 +173,7 @@ const updatePurchase = async (req, res) => {
     oldValue: { category: before.category, item: before.item, amount: Number(before.amount), reason: before.reason, has_document: before.has_document },
     newValue: fields,
   });
-  if (isComplete({ reason: fields.reason, hasDocument: fields.has_document })) await tellOwners({ ...before, ...fields, version }, req.user.id);
+  if (isComplete({ reason: fields.reason, hasDocument: fields.has_document })) await sendOn({ ...before, ...fields, version }, req.user.id);
   return res.json({ id: before.id });
 };
 
@@ -211,4 +247,19 @@ const setBudget = async (req, res) => {
   return res.json({ month, category, amount });
 };
 
-module.exports = { listPurchases, createPurchase, updatePurchase, decidePurchase, payPurchase, getBudget, setBudget };
+// The CEO sets the sum up to which a purchase needs no decision.
+const setFreeLimit = async (req, res) => {
+  const { amount } = req.body;
+  if (!Number.isInteger(amount) || amount < 0 || amount > MAX_AMOUNT) {
+    return res.status(400).json({ message: 'The limit must be a whole number, zero or more' });
+  }
+  let before;
+  try { before = await loadFreeLimit(); } catch (error) { return handleDbError(error, res); }
+  const { error } = await supabase.from('finance_settings')
+    .upsert({ key: 'purchase_free_limit', amount, updated_by: req.user.id, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  if (error) return handleDbError(error, res);
+  await logAction(req.user.id, 'purchase.free_limit', 'budget', null, { amount }, { oldValue: { amount: before }, newValue: { amount } });
+  return res.json({ amount });
+};
+
+module.exports = { setFreeLimit, listPurchases, createPurchase, updatePurchase, decidePurchase, payPurchase, getBudget, setBudget };

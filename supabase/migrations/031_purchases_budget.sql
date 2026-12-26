@@ -30,6 +30,8 @@ CREATE TABLE IF NOT EXISTS purchase_requests (
   decided_by UUID REFERENCES users(id) ON DELETE SET NULL,
   decided_at TIMESTAMP WITH TIME ZONE,
   decision_note TEXT,
+  -- A small purchase inside the limit of the CEO: approved by the rule, decided_by stays empty.
+  auto_approved BOOLEAN NOT NULL DEFAULT false,
   receipt_amount NUMERIC(12,0) CHECK (receipt_amount > 0 AND receipt_amount < 10000000000),
   paid_by UUID REFERENCES users(id) ON DELETE SET NULL,
   paid_at TIMESTAMP WITH TIME ZONE,
@@ -41,6 +43,15 @@ CREATE TABLE IF NOT EXISTS purchase_requests (
 
 CREATE INDEX IF NOT EXISTS idx_purchase_requests_status ON purchase_requests(status, created_at DESC);
 
+-- Numbers the CEO sets for the finance pages. purchase_free_limit: up to this sum a purchase needs no decision (0 = off).
+CREATE TABLE IF NOT EXISTS finance_settings (
+  key TEXT PRIMARY KEY CHECK (key IN ('purchase_free_limit')),
+  amount NUMERIC(12,0) NOT NULL CHECK (amount >= 0),
+  updated_by UUID REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE finance_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE expense_budgets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE purchase_requests ENABLE ROW LEVEL SECURITY;
 

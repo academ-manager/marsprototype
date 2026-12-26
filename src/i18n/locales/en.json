@@ -101,7 +101,8 @@
       "marsRules": "Rules of Mars",
       "debtCalls": "Debt calls",
       "cashCheck": "Cash check",
-      "purchaseRequests": "Purchase requests"
+      "purchaseRequests": "Purchase requests",
+      "paymentPlan": "Payment plan"
     },
     "bell": {
       "title": "Notifications",
@@ -180,7 +181,10 @@
       "WRONG_ROUND": "Answer the current question first",
       "NETWORK": "No connection to the server. Check your internet and try again",
       "REQUEST_NOT_FOUND": "Purchase request not found",
-      "REQUEST_WRONG_STEP": "Only an approved request can be paid"
+      "REQUEST_WRONG_STEP": "Only an approved request can be paid",
+      "PLAN_NOT_FOUND": "Planned payment not found",
+      "PLAN_ALREADY_PAID": "This payment is already recorded",
+      "PLAN_IS_SALARY": "Record a teacher salary on the Salaries page"
     },
     "groups": {
       "title": "Groups",
@@ -951,7 +955,10 @@
       "write_why_the_request_is_rejected": "Write why the request is rejected",
       "the_request_has_no_reason_or_document_yet": "The request has no reason or document yet",
       "the_limit_must_be_a_whole_number_zero_or_more": "The limit must be a whole number, zero or more",
-      "this_expense_belongs_to_a_purchase_request": "This expense belongs to a purchase request"
+      "write_what_is_paid_up_to_100_characters": "Write what is paid, up to 100 characters",
+      "this_salary_is_already_in_the_plan": "This salary is already in the plan",
+      "only_an_unpaid_row_can_be_changed": "Only an unpaid row can be changed",
+      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "This expense belongs to a purchase request or the payment plan"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1434,10 +1441,19 @@
           "update": "changed the purchase request \"{{item}}\", {{amount}}",
           "approved": "approved the purchase \"{{item}}\", {{amount}}",
           "rejected": "rejected the purchase \"{{item}}\", {{amount}}",
-          "pay": "recorded the receipt of a purchase, {{amount}}"
+          "pay": "recorded the receipt of a purchase, {{amount}}",
+          "auto_approved": "a small purchase \"{{item}}\", {{amount}}, was approved by the rule",
+          "free_limit": "set the limit of small purchases: {{amount}}"
         },
         "budget": {
           "set": "set the budget limit of {{month}}: {{amount}}"
+        },
+        "plan": {
+          "create": "added to the payment plan: {{title}}",
+          "update": "changed the payment plan: {{title}}",
+          "delete": "removed from the payment plan: {{title}}",
+          "pay": "recorded a planned payment, {{amount}}",
+          "copy": "copied the payment plan to {{month}}"
         }
       }
     },
@@ -1882,7 +1898,8 @@
         "edit": "Request saved",
         "approve": "Request approved",
         "reject": "Request rejected",
-        "pay": "Payment recorded"
+        "pay": "Payment recorded",
+        "limit": "Limit saved"
       },
       "steps": {
         "fill": "Fill in the missing parts",
@@ -1910,7 +1927,54 @@
       "noLimit": "No limit",
       "overBy": "Over by {{amount}}",
       "setLimit": "Set the limit",
-      "limitSaved": "Limit saved"
+      "limitSaved": "Limit saved",
+      "freeLimit": "Small purchases",
+      "freeLimitOn": "Up to {{amount}} a purchase needs no decision of the CEO.",
+      "freeLimitOff": "Every purchase needs a decision of the CEO.",
+      "freeLimitHint": "Up to this sum a request is approved at once, if it is inside the budget, has a document and is not repeated. 0 turns this off.",
+      "autoApproved": "Small purchase, no decision needed"
+    },
+    "paymentPlan": {
+      "title": "Payment plan and profit",
+      "hint": "What the school has to pay, when, and what is left after it.",
+      "add": "Add a payment",
+      "editTitle": "Edit the payment",
+      "copy": "Copy to the next month",
+      "rows": "Payments",
+      "what": "What is paid",
+      "dueDate": "Due day",
+      "notKnown": "Not known",
+      "given": "Already paid {{amount}}",
+      "teacherSalary": "Teacher salary",
+      "toSalaries": "To salaries",
+      "pay": "Paid",
+      "paidAmount": "How much was paid",
+      "payHint": "Write this only after the money is paid. It is added to the expenses, so do not add it there again.",
+      "saved": "Payment plan saved",
+      "paidSaved": "Payment recorded",
+      "copied": "Added to {{month}}: {{count}}",
+      "unknownHint": "Leave the day or the amount empty if it is not known yet.",
+      "deleteHint": "The payment is taken out of the plan. Expenses do not change.",
+      "empty": "The plan is empty",
+      "forecast": "Expected profit",
+      "unknown": "Payments without a day or an amount: {{count}}. The real profit may be lower.",
+      "lines": {
+        "income": "Student payments",
+        "expenses": "Expenses",
+        "salaries": "Teacher salaries",
+        "profit": "Profit now",
+        "planned": "Still to be paid this month",
+        "approved": "Approved purchases, not paid",
+        "expected": "Expected profit"
+      },
+      "states": {
+        "overdue": "Late, days: {{count}}",
+        "today": "Due today",
+        "soon": "Days left: {{count}}",
+        "later": "Later",
+        "no_date": "No due day",
+        "paid": "Paid"
+      }
     }
   }
 }

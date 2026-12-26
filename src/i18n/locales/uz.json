@@ -101,7 +101,8 @@
       "marsRules": "Mars qoidalari",
       "debtCalls": "Qarz qo'ng'iroqlari",
       "cashCheck": "Kassa tekshiruvi",
-      "purchaseRequests": "Xarid arizalari"
+      "purchaseRequests": "Xarid arizalari",
+      "paymentPlan": "To'lov taqvimi"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -180,7 +181,10 @@
       "WRONG_ROUND": "Avval joriy savolga javob bering",
       "NETWORK": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring",
       "REQUEST_NOT_FOUND": "Ariza topilmadi",
-      "REQUEST_WRONG_STEP": "Faqat ruxsat berilgan arizaga to'lov yoziladi"
+      "REQUEST_WRONG_STEP": "Faqat ruxsat berilgan arizaga to'lov yoziladi",
+      "PLAN_NOT_FOUND": "To'lov topilmadi",
+      "PLAN_ALREADY_PAID": "Bu to'lov allaqachon yozilgan",
+      "PLAN_IS_SALARY": "O'qituvchi oyligini «Oyliklar» sahifasida yozing"
     },
     "groups": {
       "title": "Guruhlar",
@@ -951,7 +955,10 @@
       "write_why_the_request_is_rejected": "Rad etish sababini yozing",
       "the_request_has_no_reason_or_document_yet": "Arizada hali sabab yoki hujjat yo'q",
       "the_limit_must_be_a_whole_number_zero_or_more": "Limit butun son bo'lsin, nol yoki undan ko'p",
-      "this_expense_belongs_to_a_purchase_request": "Bu xarajat xarid arizasiga tegishli"
+      "write_what_is_paid_up_to_100_characters": "Nima uchun to'lanishini yozing, 100 belgigacha",
+      "this_salary_is_already_in_the_plan": "Bu oylik taqvimda bor",
+      "only_an_unpaid_row_can_be_changed": "Faqat to'lanmagan qatorni o'zgartirish mumkin",
+      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "Bu xarajat xarid arizasiga yoki to'lov taqvimiga tegishli"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1434,10 +1441,19 @@
           "update": "\"{{item}}\" arizasini o'zgartirdi, {{amount}}",
           "approved": "\"{{item}}\" xaridiga ruxsat berdi, {{amount}}",
           "rejected": "\"{{item}}\" xaridini rad etdi, {{amount}}",
-          "pay": "xarid chekini yozdi, {{amount}}"
+          "pay": "xarid chekini yozdi, {{amount}}",
+          "auto_approved": "kichik xarid \"{{item}}\", {{amount}}, qoida bo'yicha o'tdi",
+          "free_limit": "kichik xarid chegarasini belgiladi: {{amount}}"
         },
         "budget": {
           "set": "{{month}} byudjet limitini belgiladi: {{amount}}"
+        },
+        "plan": {
+          "create": "to'lov taqvimiga qo'shdi: {{title}}",
+          "update": "to'lov taqvimini o'zgartirdi: {{title}}",
+          "delete": "to'lov taqvimidan olib tashladi: {{title}}",
+          "pay": "taqvimdagi to'lovni yozdi, {{amount}}",
+          "copy": "to'lov taqvimini {{month}} ga ko'chirdi"
         }
       }
     },
@@ -1882,7 +1898,8 @@
         "edit": "Ariza saqlandi",
         "approve": "Arizaga ruxsat berildi",
         "reject": "Ariza rad etildi",
-        "pay": "To'lov yozildi"
+        "pay": "To'lov yozildi",
+        "limit": "Limit saqlandi"
       },
       "steps": {
         "fill": "To'ldirish kerak",
@@ -1910,7 +1927,54 @@
       "noLimit": "Limit yo'q",
       "overBy": "{{amount}} oshgan",
       "setLimit": "Limit belgilash",
-      "limitSaved": "Limit saqlandi"
+      "limitSaved": "Limit saqlandi",
+      "freeLimit": "Kichik xaridlar",
+      "freeLimitOn": "{{amount}} gacha bo'lgan xaridga CEO ruxsati kerak emas.",
+      "freeLimitOff": "Har bir xaridga CEO ruxsati kerak.",
+      "freeLimitHint": "Shu summagacha ariza darhol o'tadi, agar byudjetga sig'sa, hujjati bo'lsa va takror bo'lmasa. 0 yozilsa, qoida o'chadi.",
+      "autoApproved": "Kichik xarid, ruxsat talab qilinmadi"
+    },
+    "paymentPlan": {
+      "title": "To'lov taqvimi va foyda",
+      "hint": "Maktab nimani, qachon to'lashi va shundan keyin qancha qolishi.",
+      "add": "To'lov qo'shish",
+      "editTitle": "To'lovni o'zgartirish",
+      "copy": "Keyingi oyga ko'chirish",
+      "rows": "To'lovlar",
+      "what": "Nima uchun to'lanadi",
+      "dueDate": "Muddat",
+      "notKnown": "Noma'lum",
+      "given": "{{amount}} berilgan",
+      "teacherSalary": "O'qituvchi oyligi",
+      "toSalaries": "Oyliklarga",
+      "pay": "To'landi",
+      "paidAmount": "Qancha to'landi",
+      "payHint": "Faqat pul to'langandan keyin yozing. Summa xarajatlarga o'zi qo'shiladi, u yerga qayta yozmang.",
+      "saved": "Taqvim saqlandi",
+      "paidSaved": "To'lov yozildi",
+      "copied": "{{month}} uchun qo'shildi: {{count}}",
+      "unknownHint": "Muddat yoki summa hali noma'lum bo'lsa, bo'sh qoldiring.",
+      "deleteHint": "To'lov taqvimdan olib tashlanadi. Xarajatlar o'zgarmaydi.",
+      "empty": "Taqvim bo'sh",
+      "forecast": "Kutilgan foyda",
+      "unknown": "Muddati yoki summasi noma'lum to'lovlar: {{count}}. Haqiqiy foyda kamroq bo'lishi mumkin.",
+      "lines": {
+        "income": "O'quvchilar to'lovi",
+        "expenses": "Xarajatlar",
+        "salaries": "O'qituvchilar oyligi",
+        "profit": "Hozirgi foyda",
+        "planned": "Shu oyda hali to'lanadi",
+        "approved": "Ruxsat berilgan, to'lanmagan xaridlar",
+        "expected": "Kutilgan foyda"
+      },
+      "states": {
+        "overdue": "{{count}} kun kechikdi",
+        "today": "Bugun muddati",
+        "soon": "{{count}} kun qoldi",
+        "later": "Keyinroq",
+        "no_date": "Muddati noma'lum",
+        "paid": "To'langan"
+      }
     }
   }
 }

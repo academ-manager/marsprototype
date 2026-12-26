@@ -1,4 +1,4 @@
-import { LayoutDashboard, CreditCard, Wallet, History, GraduationCap, Receipt, BarChart3, PhoneCall, Scale, ShoppingBag } from 'lucide-react';
+import { LayoutDashboard, CreditCard, Wallet, History, GraduationCap, Receipt, BarChart3, PhoneCall, Scale, ShoppingBag, CalendarClock } from 'lucide-react';
 import AppShell from '../../shells/AppShell';
 
 const menuItems = [
@@ -11,6 +11,7 @@ const menuItems = [
   { label: 'nav.students', path: '/financier/students', icon: GraduationCap },
   { label: 'nav.expenses', path: '/financier/expenses', icon: Receipt },
   { label: 'nav.purchaseRequests', path: '/financier/purchases', icon: ShoppingBag },
+  { label: 'nav.paymentPlan', path: '/financier/payment-plan', icon: CalendarClock },
   { label: 'nav.reports', path: '/financier/reports', icon: BarChart3 },
 ];
 

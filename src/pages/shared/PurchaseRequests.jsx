@@ -27,7 +27,7 @@ const PurchaseRequests = () => {
   const role = useSelector((state) => state.auth.user?.role);
   const asks = role === 'Financier' || role === 'Admin';
   const decides = role === 'Owner';
-  const [dialog, setDialog] = useState(null); // { kind: 'edit' | 'approve' | 'reject' | 'pay', request, form }
+  const [dialog, setDialog] = useState(null); // { kind: 'edit' | 'approve' | 'reject' | 'pay' | 'limit', request, form }
   const [saving, setSaving] = useState(false);
   const [version, setVersion] = useState(0);
   const list = useFetch('/api/purchases');
@@ -54,6 +54,7 @@ const PurchaseRequests = () => {
         : api('/api/purchases', { method: 'POST', body: fields })),
       approve: () => api(`/api/purchases/${request.id}/decision`, { method: 'POST', body: { decision: 'approved', version: request.version } }),
       reject: () => api(`/api/purchases/${request.id}/decision`, { method: 'POST', body: { decision: 'rejected', note: form.note, version: request.version } }),
+      limit: () => api('/api/purchases/free-limit', { method: 'PUT', body: { amount: Number(form.limit) } }),
       pay: () => api(`/api/purchases/${request.id}/payment`, { method: 'POST', body: { receipt: Number(form.receipt) } }),
     }[kind];
     setSaving(true);
@@ -91,6 +92,7 @@ const PurchaseRequests = () => {
   );
 
   const title = () => {
+    if (dialog.kind === 'limit') return t('purchaseRequests.freeLimit');
     if (dialog.kind === 'edit') return t(dialog.request ? 'purchaseRequests.editTitle' : 'purchaseRequests.add');
     return `${t(`purchaseRequests.${dialog.kind}`)}: ${dialog.request.item}`;
   };
@@ -106,7 +108,7 @@ const PurchaseRequests = () => {
 
       {list.error && <p role="alert" className="mb-6 text-sm text-brick">{errorText(t, list.error)}</p>}
       {!list.error && (
-        <div className="relative mb-10 overflow-x-auto rounded-xl border border-line bg-card">
+        <div className="relative mb-4 overflow-x-auto rounded-xl border border-line bg-card">
           <table className="w-full min-w-[900px] border-collapse text-left">
             <thead>
               <tr className="border-b border-line bg-sunken/60 text-xs font-semibold uppercase tracking-wider text-ink-soft">
@@ -134,6 +136,7 @@ const PurchaseRequests = () => {
                   <td className="max-w-[260px] px-5 py-3.5 text-ink">
                     {request.issues.length > 0 && <ul className="space-y-1">{issues(request)}</ul>}
                     {request.issues.length === 0 && request.step !== 'rejected' && <span className="text-ink-soft">{t('purchaseRequests.noIssues')}</span>}
+                    {request.autoApproved && <p className="text-ink-soft">{t('purchaseRequests.autoApproved')}</p>}
                     {request.note && <p className="break-words text-ink-soft">{request.note}</p>}
                   </td>
                   <td className="px-5 py-3.5">
@@ -148,6 +151,13 @@ const PurchaseRequests = () => {
             </tbody>
           </table>
         </div>
+      )}
+
+      {list.data && (
+        <p className="mb-10 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
+          {list.data.freeLimit > 0 ? t('purchaseRequests.freeLimitOn', { amount: money(list.data.freeLimit) }) : t('purchaseRequests.freeLimitOff')}
+          {decides && <button className={`btn-quiet ${small}`} onClick={() => setDialog({ kind: 'limit', form: { limit: list.data.freeLimit } })}>{t('common.edit')}</button>}
+        </p>
       )}
 
       <BudgetTable canEdit={decides} version={version} onSaved={list.reload} />
@@ -183,7 +193,14 @@ const PurchaseRequests = () => {
                 </label>
               </>
             )}
-            {dialog.kind !== 'edit' && (
+            {dialog.kind === 'limit' && (
+              <div>
+                <label htmlFor="buy-limit" className="field-label">{t('finance.amount')}</label>
+                <input id="buy-limit" type="number" min="0" step="1" className="field" required value={dialog.form.limit} onChange={(e) => set('limit', e.target.value)} />
+                <p className="mt-2 text-xs text-ink-soft">{t('purchaseRequests.freeLimitHint')}</p>
+              </div>
+            )}
+            {dialog.request && dialog.kind !== 'edit' && (
               <div className="space-y-2 text-sm text-ink-soft">
                 <p><b className="text-ink">{money(dialog.request.amount)}</b> · {t(`expenses.categories.${dialog.request.category}`)}</p>
                 {dialog.request.reason && <p className="break-words">{dialog.request.reason}</p>}

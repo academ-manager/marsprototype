@@ -2,7 +2,7 @@ const supabase = require('../config/supabase');
 const { handleDbError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { logAction } = require('../utils/audit');
-const { isDate, addDays } = require('../utils/attendance');
+const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
@@ -14,8 +14,6 @@ const IDS_PER_QUERY = 100; // a longer list of ids does not fit into the address
 const RECENT_DAYS = 60; // how far back a payment missing on the balance is looked for
 
 const dayOf = (timestamp) => tashkentNow(new Date(timestamp)).date;
-// isDate lets 31 February through, the database does not.
-const isRealDate = (value) => typeof value === 'string' && isDate(value) && addDays(value, 0) === value;
 
 const toPayment = (p) => ({ id: p.id, studentId: p.student_id, amount: Number(p.amount), date: dayOf(p.paid_at), method: p.method });
 const toTopup = (t) => ({ id: t.id, studentId: t.student_id, amount: Number(t.amount), date: dayOf(t.created_at) });

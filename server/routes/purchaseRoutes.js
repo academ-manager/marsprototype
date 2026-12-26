@@ -13,6 +13,7 @@ router.get('/', purchase.listPurchases);
 router.post('/', asks, purchase.createPurchase);
 router.get('/budget', purchase.getBudget);
 router.put('/budget', ceoOnly, purchase.setBudget);
+router.put('/free-limit', ceoOnly, purchase.setFreeLimit);
 router.patch('/:id', asks, purchase.updatePurchase);
 router.post('/:id/decision', ceoOnly, purchase.decidePurchase);
 router.post('/:id/payment', asks, purchase.payPurchase);
