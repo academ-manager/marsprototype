@@ -98,7 +98,9 @@
       "sectionMine": "My account",
       "penalties": "Penalties",
       "leaderboard": "Ranking",
-      "marsRules": "Rules of Mars"
+      "marsRules": "Rules of Mars",
+      "debtCalls": "Debt calls",
+      "cashCheck": "Cash check"
     },
     "bell": {
       "title": "Notifications",
@@ -928,7 +930,13 @@
       "choose_a_rule": "Choose a rule",
       "describe_what_happened_3_to_500_characters": "Describe what happened (3 to 500 characters)",
       "choose_a_level": "Choose a level",
-      "this_rule_is_not_for_this_person": "This rule is not for this person"
+      "this_rule_is_not_for_this_person": "This rule is not for this person",
+      "choose_the_result_of_the_call": "Choose the result of the call",
+      "the_promised_day_has_already_passed": "The promised day has already passed",
+      "this_student_has_no_debt": "This student has no debt",
+      "this_day_has_not_come_yet": "This day has not come yet",
+      "counted_cash_must_be_a_whole_number_zero_or_more": "Counted cash must be a whole number, zero or more",
+      "this_day_is_already_counted_only_the_admin_can_correct_it": "This day is already counted. Only the Admin can correct it."
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1398,6 +1406,13 @@
           "issue": "the system issued a fine of {{amount}} ({{group}})",
           "deduct": "took the fine from the salary: {{amount}}",
           "cancel": "cancelled the fine: {{amount}}"
+        },
+        "debt": {
+          "call": "recorded a debt call to {{target}}"
+        },
+        "cash": {
+          "count": "counted the cash of {{date}}: {{amount}}",
+          "correct": "corrected the counted cash of {{date}}: {{amount}}"
         }
       }
     },
@@ -1762,6 +1777,64 @@
       "howLesson": "Lesson attended: 10 XP",
       "howBattle": "Battle won: 25 XP",
       "howGrades": "Marks: up to 5 for a lesson, 10 for homework, 20 for a test, 30 for a project, by score"
+    },
+    "debtCalls": {
+      "title": "Debt calls",
+      "hint": "Students whose balance is below zero. Call, then write down the answer.",
+      "total": "Total debt",
+      "count": "Students in debt",
+      "toCall": "To call now",
+      "needsDecision": "Needs a decision",
+      "debt": "Debt",
+      "since": "In debt since",
+      "unknown": "Not known",
+      "next": "Next step",
+      "record": "Record a call",
+      "recordFor": "Call: {{name}}",
+      "result": "Result",
+      "promiseDate": "Promised day",
+      "saved": "Call recorded",
+      "notOnBalance": "Paid {{amount}}, but it is not on the balance. Check before calling.",
+      "empty": "Nobody is in debt",
+      "results": {
+        "no_answer": "No answer",
+        "promised": "Promised to pay",
+        "refused": "Refused to pay"
+      },
+      "steps": {
+        "call": "Call",
+        "call_again": "No answer, call again",
+        "refused": "Refused: decision needed",
+        "promise_broken": "Promise of {{date}} broken: decision needed",
+        "promise_today": "Promised to pay today",
+        "waiting": "Waiting until {{date}}"
+      }
+    },
+    "cashCheck": {
+      "title": "Cash check",
+      "hint": "Compares payments with balances, and cash payments with the cash you counted.",
+      "month": "Month",
+      "days": "Cash by day",
+      "expected": "Cash payments",
+      "counted": "Counted",
+      "difference": "Difference",
+      "notCounted": "Not counted",
+      "match": "Matches",
+      "short": "{{amount}} short",
+      "over": "{{amount}} over",
+      "noDays": "No cash in this month",
+      "count": "Count the cash",
+      "countHint": "Write only the cash from student payments of that day. It can be written once; only the Admin can correct it.",
+      "saved": "Count saved",
+      "problems": "Records that do not match",
+      "problem": "Problem",
+      "noProblems": "All records match",
+      "kinds": {
+        "duplicate": "May be written twice. Left out of the cash above",
+        "amount_differs": "The balance got a different amount: {{amount}}",
+        "not_on_balance": "Payment is not on the balance",
+        "no_payment": "Balance topped up without a payment record"
+      }
     }
   }
 }

@@ -5,6 +5,7 @@ const {
   getOverview, listPayments, createPayment, remindDebtors, listTeachers, listSalaries, createSalary,
 } = require('../controllers/financeController');
 const { listExpenses, createExpense, updateExpense, deleteExpense } = require('../controllers/expenseController');
+const { listDebts, createDebtCall, getMoneyCheck, saveCashCount } = require('../controllers/moneyCheckController');
 const { getReport } = require('../controllers/reportController');
 
 // Every route here: logged in + role Admin or Financier.
@@ -22,6 +23,11 @@ router.get('/expenses', listExpenses);
 router.post('/expenses', createExpense);
 router.patch('/expenses/:id', updateExpense);
 router.delete('/expenses/:id', deleteExpense);
+
+router.get('/debts', listDebts);
+router.post('/debts/:studentId/calls', createDebtCall);
+router.get('/money-check', getMoneyCheck);
+router.post('/cash-counts', saveCashCount);
 
 router.get('/reports', getReport);
 

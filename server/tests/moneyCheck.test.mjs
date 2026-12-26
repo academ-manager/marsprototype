@@ -1,0 +1,154 @@
+// Debt calls and the cash check. Runs on a fake Supabase in memory: no database and no .env needed.
+import { createRequire } from 'node:module';
+import { describe, it, expect, beforeEach, vi, afterAll, beforeAll } from 'vitest';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import { fakeSupabase } from './fakeSupabase.mjs';
+
+const require = createRequire(import.meta.url);
+let tables;
+let role = 'Financier';
+const stub = (file, exports) => {
+  const id = require.resolve(file);
+  require.cache[id] = { id, filename: id, loaded: true, exports };
+};
+stub('../config/supabase.js', { from: (name) => fakeSupabase(tables, { cash_counts: 'count_date' }).from(name) });
+stub('../databaseService.js', { getSession: async () => ({
+  user_id: 'me', role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
+}) });
+const { matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck.js');
+
+const app = express();
+app.use(cookieParser(), express.json());
+app.use('/api/finance', require('../routes/financeRoutes.js'));
+const call = (method, path, body) => {
+  const req = request(app)[method](`/api/finance${path}`).set('Cookie', 'sessionId=s; deviceId=d');
+  return body ? req.send(body) : req;
+};
+
+const ID = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+const at = (date, time = '12:00') => `${date}T${time}:00+05:00`;
+const student = (n, balance, extra = {}) => ({ id: ID(n), role: 'Student', full_name: `Test ${n}`, status: 'active', balance, groups: [{ group: { name: 'G1', status: 'active' } }], ...extra });
+
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date(at('2026-12-26')) }); });
+afterAll(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  role = 'Financier';
+  tables = {
+    users: [student(1, -180000), student(2, -90000), student(3, 50000), { ...student(4, -5), role: 'Teacher' }],
+    balance_transactions: [
+      { id: 'b1', student_id: ID(1), amount: 90000, kind: 'topup', created_at: at('2026-12-01') },
+      { id: 'b2', student_id: ID(1), amount: -270000, kind: 'lesson', created_at: at('2026-12-10') },
+      { id: 'b3', student_id: ID(2), amount: -80000, kind: 'lesson', created_at: at('2026-12-12') },
+      { id: 'b4', student_id: ID(3), amount: 50000, kind: 'topup', created_at: at('2026-12-15') },
+    ],
+    payments: [
+      { id: 'p0', student_id: ID(1), amount: 10000, method: 'cash', paid_at: at('2026-11-20') }, // before balances existed
+      { id: 'p1', student_id: ID(1), amount: 90000, method: 'cash', paid_at: at('2026-12-01') },
+      { id: 'p2', student_id: ID(1), amount: 100000, method: 'cash', paid_at: at('2026-12-20', '00:30') },
+      { id: 'p3', student_id: ID(3), amount: 45000, method: 'card', paid_at: at('2026-12-15') },
+    ],
+    debt_calls: [], cash_counts: [], audit_log: [],
+  };
+});
+
+describe('money check: calculations', () => {
+  const p = (id, amount, date, extra) => ({ id, studentId: 's', amount, date, ...extra });
+
+  it('pairs equal amounts first and reports what is left', () => {
+    const { problems } = matchPayments([p('a', 5, '2026-12-01'), p('b', 7, '2026-12-01')], [p('x', 7, '2026-12-01'), p('y', 6, '2026-12-02')]);
+    expect(problems).toMatchObject([{ kind: 'amount_differs', id: 'a', otherAmount: 6 }]);
+    expect(matchPayments([p('a', 5, '2026-12-01')], [p('x', 5, '2026-12-05')]).problems.map((x) => x.kind)).toEqual(['not_on_balance', 'no_payment']);
+  });
+
+  it('calls a repeated payment a duplicate only when the balance does not confirm it', () => {
+    const twice = [p('a', 5, '2026-12-01'), p('b', 5, '2026-12-01')];
+    const one = matchPayments(twice, [p('x', 5, '2026-12-01')]);
+    expect(one.problems).toMatchObject([{ kind: 'duplicate', id: 'b' }]);
+    expect(one.counted).toHaveLength(1);
+    const both = matchPayments(twice, [p('x', 5, '2026-12-01'), p('y', 5, '2026-12-02')]);
+    expect(both.problems).toEqual([]);
+    expect(both.counted).toHaveLength(2);
+  });
+
+  it('does not mix "not counted" with "matches"', () => {
+    const cash = [p('a', 5, '2026-12-01', { method: 'cash' }), p('b', 5, '2026-12-02', { method: 'cash' }), p('c', 9, '2026-12-02', { method: 'card' })];
+    expect(cashDays(cash, [{ date: '2026-12-02', counted: 3 }])).toEqual([
+      { date: '2026-12-02', expected: 5, counted: 3, difference: -2 },
+      { date: '2026-12-01', expected: 5, counted: null, difference: null },
+    ]);
+  });
+
+  it('knows since when there is a debt, and does not guess', () => {
+    const rows = [{ amount: -5, date: '1' }, { amount: 5, date: '2' }, { amount: -3, date: '3' }, { amount: -3, date: '4' }];
+    expect(debtSince(rows, -6)).toBe('3');
+    expect(debtSince(rows, -7)).toBe(null);
+  });
+
+  it('chooses the next step', () => {
+    const step = (promiseDate) => debtStep({ result: 'promised', promiseDate }, '2026-12-26');
+    expect([step('2026-12-25'), step('2026-12-26'), step('2026-12-27'), debtStep(null, '2026-12-26')]).toEqual(['promise_broken', 'promise_today', 'waiting', 'call']);
+  });
+});
+
+describe('money check: API', () => {
+  it('is closed for other roles', async () => {
+    for (role of ['Teacher', 'Student', 'HR', 'AcademicManager']) {
+      expect((await call('get', '/debts')).status).toBe(403);
+      expect((await call('post', '/cash-counts', { date: '2026-12-26', counted: 1 })).status).toBe(403);
+    }
+    expect(tables.cash_counts).toEqual([]);
+  });
+
+  it('lists debts, the day they began and payments missing on the balance', async () => {
+    const { body } = await call('get', '/debts');
+    expect(body.total).toBe(270000);
+    expect(body.debts).toMatchObject([
+      { studentId: ID(1), debt: 180000, since: '2026-12-10', notOnBalance: 110000, step: 'call', groups: ['G1'] },
+      { studentId: ID(2), debt: 90000, since: null, notOnBalance: 0 },
+    ]);
+  });
+
+  it('records a call and forgets calls about an older debt', async () => {
+    tables.debt_calls.push({ id: 'old', student_id: ID(1), result: 'refused', promise_date: null, created_at: at('2026-11-01') });
+    expect((await call('get', '/debts')).body.debts[0].step).toBe('call');
+    expect((await call('post', `/debts/${ID(1)}/calls`, { result: 'promised', promiseDate: '2026-12-28' })).status).toBe(201);
+    expect((await call('get', '/debts')).body.debts[0]).toMatchObject({ step: 'waiting', lastCall: { promiseDate: '2026-12-28' } });
+    expect(tables.audit_log).toMatchObject([{ actor_id: 'me', action: 'debt.call', entity_id: ID(1) }]);
+  });
+
+  it('refuses a wrong call', async () => {
+    const post = async (n, body) => (await call('post', `/debts/${n}/calls`, body)).status;
+    expect(await post('1', { result: 'refused' })).toBe(400);
+    for (const body of [{}, { result: 'x' }, { result: 'promised' }, { result: 'promised', promiseDate: '2026-12-25' }, { result: 'promised', promiseDate: '2027-02-31' }, { result: 'promised', promiseDate: ['2026-12-28'] }]) {
+      expect(await post(ID(1), body)).toBe(400);
+    }
+    expect(await post(ID(3), { result: 'refused' })).toBe(409);
+    expect(await post(ID(4), { result: 'refused' })).toBe(404);
+    expect(tables.debt_calls).toEqual([]);
+  });
+
+  it('checks a month in Tashkent time and leaves out the time before balances', async () => {
+    const { body } = await call('get', '/money-check?month=2026-12');
+    expect(body.problems).toMatchObject([
+      { kind: 'amount_differs', id: 'p3', amount: 45000, otherAmount: 50000, studentName: 'Test 3' },
+      { kind: 'not_on_balance', id: 'p2', date: '2026-12-20' },
+    ]);
+    expect(body.days.map((d) => [d.date, d.expected])).toEqual([['2026-12-20', 100000], ['2026-12-01', 90000]]);
+    expect((await call('get', '/money-check?month=2026-11')).body.problems).toEqual([]);
+    for (const month of ['2026-13', 'x', '']) expect((await call('get', `/money-check?month=${month}`)).status).toBe(400);
+  });
+
+  it('lets a day be counted once; only the Admin corrects it, with both numbers in the journal', async () => {
+    const count = async (counted, date = '2026-12-20') => (await call('post', '/cash-counts', { date, counted })).status;
+    expect(await count(0)).toBe(201);
+    expect(await count(100000)).toBe(409);
+    role = 'Admin';
+    expect(await count(100000)).toBe(200);
+    expect(tables.cash_counts).toMatchObject([{ counted: 100000 }]);
+    expect(tables.audit_log.at(-1)).toMatchObject({ action: 'cash.correct', old_value: { counted: 0 }, new_value: { counted: 100000 } });
+    for (const bad of [-1, 1.5, '5', null, 1e13]) expect(await count(bad, '2026-12-21')).toBe(400);
+    for (const date of ['2026-12-27', '2026-02-31', undefined]) expect(await count(1, date ?? null)).toBe(400);
+  });
+});

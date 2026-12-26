@@ -98,7 +98,9 @@
       "sectionMine": "Mening akkauntim",
       "penalties": "Jazolar",
       "leaderboard": "Reyting",
-      "marsRules": "Mars qoidalari"
+      "marsRules": "Mars qoidalari",
+      "debtCalls": "Qarz qo'ng'iroqlari",
+      "cashCheck": "Kassa tekshiruvi"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -928,7 +930,13 @@
       "choose_a_rule": "Qoidani tanlang",
       "describe_what_happened_3_to_500_characters": "Nima bo'lganini yozing (3 dan 500 belgigacha)",
       "choose_a_level": "Darajani tanlang",
-      "this_rule_is_not_for_this_person": "Bu qoida bu xodimning roli uchun emas"
+      "this_rule_is_not_for_this_person": "Bu qoida bu xodimning roli uchun emas",
+      "choose_the_result_of_the_call": "Qo'ng'iroq natijasini tanlang",
+      "the_promised_day_has_already_passed": "Va'da qilingan kun o'tib ketgan",
+      "this_student_has_no_debt": "Bu o'quvchining qarzi yo'q",
+      "this_day_has_not_come_yet": "Bu kun hali kelmagan",
+      "counted_cash_must_be_a_whole_number_zero_or_more": "Sanalgan pul butun son bo'lsin, nol yoki undan ko'p",
+      "this_day_is_already_counted_only_the_admin_can_correct_it": "Bu kun allaqachon sanalgan. Faqat Admin tuzata oladi."
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1398,6 +1406,13 @@
           "issue": "tizim {{amount}} jarima belgiladi ({{group}})",
           "deduct": "jarimani maoshdan ushlab qoldi: {{amount}}",
           "cancel": "jarimani bekor qildi: {{amount}}"
+        },
+        "debt": {
+          "call": "{{target}} bilan qarz qo'ng'irog'ini yozdi"
+        },
+        "cash": {
+          "count": "{{date}} kassasini sanadi: {{amount}}",
+          "correct": "{{date}} kassa sanog'ini tuzatdi: {{amount}}"
         }
       }
     },
@@ -1762,6 +1777,64 @@
       "howLesson": "Qatnashgan dars: 10 XP",
       "howBattle": "Yutilgan battl: 25 XP",
       "howGrades": "Baholar: ball bo'yicha dars uchun 5 gacha, uy vazifasi 10, test 20, loyiha 30 gacha"
+    },
+    "debtCalls": {
+      "title": "Qarz qo'ng'iroqlari",
+      "hint": "Balansi noldan past o'quvchilar. Qo'ng'iroq qiling va javobini yozing.",
+      "total": "Jami qarz",
+      "count": "Qarzdor o'quvchilar",
+      "toCall": "Hozir qo'ng'iroq kerak",
+      "needsDecision": "Qaror kerak",
+      "debt": "Qarz",
+      "since": "Qachondan beri",
+      "unknown": "Noma'lum",
+      "next": "Keyingi qadam",
+      "record": "Qo'ng'iroqni yozish",
+      "recordFor": "Qo'ng'iroq: {{name}}",
+      "result": "Natija",
+      "promiseDate": "Va'da qilingan kun",
+      "saved": "Qo'ng'iroq yozildi",
+      "notOnBalance": "{{amount}} to'langan, lekin balansga yozilmagan. Qo'ng'iroqdan oldin tekshiring.",
+      "empty": "Qarzdor yo'q",
+      "results": {
+        "no_answer": "Ko'tarmadi",
+        "promised": "To'lashga va'da berdi",
+        "refused": "To'lashdan bosh tortdi"
+      },
+      "steps": {
+        "call": "Qo'ng'iroq qilish",
+        "call_again": "Ko'tarmadi, qayta qo'ng'iroq",
+        "refused": "Bosh tortdi: qaror kerak",
+        "promise_broken": "{{date}} dagi va'da buzildi: qaror kerak",
+        "promise_today": "Bugun to'lashga va'da bergan",
+        "waiting": "{{date}} gacha kutiladi"
+      }
+    },
+    "cashCheck": {
+      "title": "Kassa tekshiruvi",
+      "hint": "To'lovlarni balans bilan, naqd to'lovlarni esa sanalgan pul bilan solishtiradi.",
+      "month": "Oy",
+      "days": "Kunlik naqd pul",
+      "expected": "Naqd to'lovlar",
+      "counted": "Sanalgan",
+      "difference": "Farq",
+      "notCounted": "Sanalmagan",
+      "match": "Mos",
+      "short": "{{amount}} kam",
+      "over": "{{amount}} ortiq",
+      "noDays": "Bu oyda naqd pul yo'q",
+      "count": "Kassani sanash",
+      "countHint": "Faqat o'sha kuni o'quvchilar to'lagan naqd pulni yozing. Bir marta yoziladi, faqat Admin tuzata oladi.",
+      "saved": "Sanoq saqlandi",
+      "problems": "Mos kelmagan yozuvlar",
+      "problem": "Muammo",
+      "noProblems": "Hamma yozuv mos",
+      "kinds": {
+        "duplicate": "Ikki marta yozilgan bo'lishi mumkin. Yuqoridagi kassaga qo'shilmadi",
+        "amount_differs": "Balansga boshqa summa yozilgan: {{amount}}",
+        "not_on_balance": "To'lov balansga yozilmagan",
+        "no_payment": "Balans to'ldirilgan, lekin to'lov yozuvi yo'q"
+      }
     }
   }
 }

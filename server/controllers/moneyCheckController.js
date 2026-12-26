@@ -1,0 +1,188 @@
+const supabase = require('../config/supabase');
+const { handleDbError } = require('../utils/apiErrors');
+const { isUuid } = require('../utils/validate');
+const { logAction } = require('../utils/audit');
+const { isDate, addDays } = require('../utils/attendance');
+const { tashkentNow } = require('../utils/schedule');
+const { applyRange, applyDateRange } = require('../utils/financeRange');
+const { fetchAll } = require('../utils/fetchAll');
+const { WINDOW_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
+
+const RESULTS = ['no_answer', 'promised', 'refused'];
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+const IDS_PER_QUERY = 100; // a longer list of ids does not fit into the address of a request
+const RECENT_DAYS = 60; // how far back a payment missing on the balance is looked for
+
+const dayOf = (timestamp) => tashkentNow(new Date(timestamp)).date;
+// isDate lets 31 February through, the database does not.
+const isRealDate = (value) => typeof value === 'string' && isDate(value) && addDays(value, 0) === value;
+
+const toPayment = (p) => ({ id: p.id, studentId: p.student_id, amount: Number(p.amount), date: dayOf(p.paid_at), method: p.method });
+const toTopup = (t) => ({ id: t.id, studentId: t.student_id, amount: Number(t.amount), date: dayOf(t.created_at) });
+
+// Runs one query for every part of a long list of ids. An error is thrown.
+const forIds = async (ids, makeQuery) => {
+  const rows = [];
+  for (let i = 0; i < ids.length; i += IDS_PER_QUERY) {
+    const part = ids.slice(i, i + IDS_PER_QUERY);
+    const { data, error } = await fetchAll(() => makeQuery(part));
+    if (error) throw error;
+    rows.push(...data);
+  }
+  return rows;
+};
+
+const groupBy = (rows, key) => rows.reduce((map, row) => map.set(row[key], [...(map.get(row[key]) ?? []), row]), new Map());
+
+// Students whose balance is below zero: how much, since when, and what to do next.
+const listDebts = async (req, res) => {
+  const today = tashkentNow().date;
+  const { data: students, error } = await fetchAll(() => supabase
+    .from('users')
+    .select('id, full_name, status, balance, groups:group_students!group_students_student_id_fkey(group:groups(name, status))')
+    .eq('role', 'Student').lt('balance', 0).order('id'));
+  if (error) return handleDbError(error, res);
+
+  const ids = students.map((s) => s.id);
+  const recent = { from: addDays(today, -RECENT_DAYS) };
+  let history;
+  let calls;
+  let payments;
+  try {
+    [history, calls, payments] = await Promise.all([
+      forIds(ids, (part) => supabase.from('balance_transactions').select('id, student_id, amount, kind, created_at')
+        .in('student_id', part).order('created_at').order('id')),
+      forIds(ids, (part) => supabase.from('debt_calls').select('id, student_id, result, promise_date, created_at')
+        .in('student_id', part).order('created_at').order('id')),
+      forIds(ids, (part) => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at')
+        .in('student_id', part), recent).order('id')),
+    ]);
+  } catch (problem) {
+    return handleDbError(problem, res);
+  }
+
+  const historyOf = groupBy(history, 'student_id');
+  const callsOf = groupBy(calls, 'student_id');
+  const { problems } = matchPayments(payments.map(toPayment), history.filter((h) => h.kind === 'topup').map(toTopup));
+  const missingOf = groupBy(problems.filter((p) => p.kind === 'not_on_balance'), 'studentId');
+
+  const debts = students.map((s) => {
+    const balance = Number(s.balance);
+    const since = debtSince((historyOf.get(s.id) ?? []).map((h) => ({ amount: Number(h.amount), date: dayOf(h.created_at) })), balance);
+    const row = callsOf.get(s.id)?.at(-1);
+    const last = row ? { result: row.result, promiseDate: row.promise_date, date: dayOf(row.created_at) } : null;
+    // A call about an older debt, already paid, says nothing about this one.
+    const call = last && (!since || last.date >= since) ? last : null;
+    return {
+      studentId: s.id,
+      studentName: s.full_name,
+      status: s.status,
+      groups: s.groups.filter((g) => g.group?.status === 'active').map((g) => g.group.name),
+      debt: -balance,
+      since,
+      // Paid, but not on the balance: check it before calling.
+      notOnBalance: (missingOf.get(s.id) ?? []).reduce((sum, p) => sum + p.amount, 0),
+      lastCall: call,
+      step: debtStep(call, today),
+    };
+  }).sort((a, b) => b.debt - a.debt);
+
+  res.json({ today, debts, total: debts.reduce((sum, d) => sum + d.debt, 0) });
+};
+
+// Writes down the result of a call. Earlier calls stay in the table.
+const createDebtCall = async (req, res) => {
+  const { studentId } = req.params;
+  const { result, promiseDate } = req.body;
+  if (!isUuid(studentId)) return res.status(400).json({ message: 'Invalid id' });
+  if (!RESULTS.includes(result)) return res.status(400).json({ message: 'Choose the result of the call' });
+  if (result === 'promised') {
+    if (!isRealDate(promiseDate)) return res.status(400).json({ message: 'Invalid date' });
+    if (promiseDate < tashkentNow().date) return res.status(400).json({ message: 'The promised day has already passed' });
+  }
+
+  const { data: student, error: readError } = await supabase
+    .from('users').select('id, balance').eq('id', studentId).eq('role', 'Student').maybeSingle();
+  if (readError) return handleDbError(readError, res);
+  if (!student) return res.status(404).json({ message: 'Student not found' });
+  if (Number(student.balance) >= 0) return res.status(409).json({ message: 'This student has no debt' });
+
+  const promise = result === 'promised' ? promiseDate : null;
+  const { data, error } = await supabase
+    .from('debt_calls').insert({ student_id: studentId, result, promise_date: promise, created_by: req.user.id }).select('id').single();
+  if (error) return handleDbError(error, res);
+
+  await logAction(req.user.id, 'debt.call', 'user', studentId, { result, promiseDate: promise });
+  res.status(201).json({ id: data.id });
+};
+
+// One month: payments against top-ups, and cash payments against the counted cash. ?month=2026-11
+const getMoneyCheck = async (req, res) => {
+  const today = tashkentNow().date;
+  const month = req.query.month ?? today.slice(0, 7);
+  if (typeof month !== 'string' || !MONTH_PATTERN.test(month)) return res.status(400).json({ message: 'Month must look like 2026-11' });
+
+  const from = `${month}-01`;
+  const to = addDays(`${addDays(from, 31).slice(0, 7)}-01`, -1);
+  // Records near the edges of the month may have their pair in the month before or after.
+  const wide = { from: addDays(from, -2 * WINDOW_DAYS), to: addDays(to, 2 * WINDOW_DAYS) };
+
+  const [payments, topups, counts, firstTopup] = await Promise.all([
+    fetchAll(() => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at'), wide).order('id')),
+    fetchAll(() => applyRange(supabase.from('balance_transactions').select('id, student_id, amount, created_at').eq('kind', 'topup'), wide, 'created_at').order('id')),
+    applyDateRange(supabase.from('cash_counts').select('count_date, counted'), { from, to }, 'count_date'),
+    supabase.from('balance_transactions').select('created_at').eq('kind', 'topup').order('created_at').limit(1).maybeSingle(),
+  ]);
+  const failed = [payments, topups, counts, firstTopup].find((r) => r.error);
+  if (failed) return handleDbError(failed.error, res);
+
+  const { counted, problems } = matchPayments(payments.data.map(toPayment), topups.data.map(toTopup));
+  const inMonth = (record) => record.date >= from && record.date <= to;
+  // Before the first top-up of the school there were no balances: those payments are not mistakes.
+  const balanceStart = firstTopup.data ? dayOf(firstTopup.data.created_at) : null;
+  const shown = problems.filter((p) => inMonth(p) && (p.kind === 'duplicate' || (balanceStart && p.date >= balanceStart)));
+
+  let names;
+  try {
+    const rows = await forIds([...new Set(shown.map((p) => p.studentId))], (part) => supabase.from('users').select('id, full_name').in('id', part).order('id'));
+    names = new Map(rows.map((u) => [u.id, u.full_name]));
+  } catch (error) {
+    return handleDbError(error, res);
+  }
+
+  res.json({
+    month,
+    today,
+    problems: shown.map((p) => ({ ...p, studentName: names.get(p.studentId) ?? null })),
+    days: cashDays(counted.filter(inMonth), counts.data.map((c) => ({ date: c.count_date, counted: Number(c.counted) }))),
+  });
+};
+
+// Writes down the counted cash of a day, once. Only the Admin may correct it later, and the journal keeps both numbers.
+const saveCashCount = async (req, res) => {
+  const { date, counted } = req.body;
+  if (!isRealDate(date)) return res.status(400).json({ message: 'Invalid date' });
+  if (date > tashkentNow().date) return res.status(400).json({ message: 'This day has not come yet' });
+  if (!Number.isSafeInteger(counted) || counted < 0 || counted > 1000000000000) {
+    return res.status(400).json({ message: 'Counted cash must be a whole number, zero or more' });
+  }
+
+  const { error } = await supabase.from('cash_counts').insert({ count_date: date, counted, created_by: req.user.id });
+  if (!error) {
+    await logAction(req.user.id, 'cash.count', 'cash_count', null, { date, amount: counted });
+    return res.status(201).json({ date, counted });
+  }
+  if (error.code !== '23505') return handleDbError(error, res);
+  if (req.user.role !== 'Admin') return res.status(409).json({ message: 'This day is already counted. Only the Admin can correct it.' });
+
+  const { data: before, error: readError } = await supabase.from('cash_counts').select('counted').eq('count_date', date).maybeSingle();
+  if (readError) return handleDbError(readError, res);
+  const { error: updateError } = await supabase.from('cash_counts').update({ counted }).eq('count_date', date);
+  if (updateError) return handleDbError(updateError, res);
+  await logAction(req.user.id, 'cash.correct', 'cash_count', null, { date, amount: counted }, {
+    oldValue: { counted: Number(before.counted) }, newValue: { counted },
+  });
+  res.json({ date, counted });
+};
+
+module.exports = { listDebts, createDebtCall, getMoneyCheck, saveCashCount };
