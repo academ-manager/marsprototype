@@ -69,7 +69,7 @@ const CashCheck = () => {
         <div className="space-y-10">
           <section aria-labelledby="cash-days">
             <h2 id="cash-days" className="mb-3 font-display text-xl font-semibold text-ink">{t('cashCheck.days')}</h2>
-            <div className="overflow-x-auto rounded-xl border border-line bg-card">
+            <div className="relative overflow-x-auto rounded-xl border border-line bg-card">
               <table className="w-full min-w-[560px] border-collapse text-left">
                 <thead>
                   <tr className={HEAD}>
@@ -99,7 +99,7 @@ const CashCheck = () => {
 
           <section aria-labelledby="cash-problems">
             <h2 id="cash-problems" className="mb-3 font-display text-xl font-semibold text-ink">{t('cashCheck.problems')}</h2>
-            <div className="overflow-x-auto rounded-xl border border-line bg-card">
+            <div className="relative overflow-x-auto rounded-xl border border-line bg-card">
               <table className="w-full min-w-[640px] border-collapse text-left">
                 <thead>
                   <tr className={HEAD}>

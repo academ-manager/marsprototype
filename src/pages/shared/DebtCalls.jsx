@@ -69,7 +69,7 @@ const DebtCalls = () => {
             ))}
           </dl>
 
-          <div className="overflow-x-auto rounded-xl border border-line bg-card">
+          <div className="relative overflow-x-auto rounded-xl border border-line bg-card">
             <table className="w-full min-w-[820px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-line bg-sunken/60 text-xs font-semibold uppercase tracking-wider text-ink-soft">

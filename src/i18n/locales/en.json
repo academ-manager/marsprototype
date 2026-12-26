@@ -100,7 +100,8 @@
       "leaderboard": "Ranking",
       "marsRules": "Rules of Mars",
       "debtCalls": "Debt calls",
-      "cashCheck": "Cash check"
+      "cashCheck": "Cash check",
+      "purchaseRequests": "Purchase requests"
     },
     "bell": {
       "title": "Notifications",
@@ -140,7 +141,10 @@
       "penalty_issued": "{{auditorName}} gave a penalty: {{teacherName}}, rule {{rule}}. Your decision is needed",
       "penalty_cancelled": "An auditor took back a penalty: {{teacherName}}, rule {{rule}}{{reason}}",
       "penalty_received": "You broke rule {{rule}} of the internal rules of Mars. Please keep the rules",
-      "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}"
+      "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}",
+      "purchase_waiting": "A purchase waits for your decision: {{item}}, {{amount}}",
+      "purchase_approved": "The CEO approved the purchase: {{item}}, {{amount}}",
+      "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -174,7 +178,9 @@
       "NOT_STARTED": "This question was not opened yet",
       "ALREADY_ANSWERED": "This question was already answered",
       "WRONG_ROUND": "Answer the current question first",
-      "NETWORK": "No connection to the server. Check your internet and try again"
+      "NETWORK": "No connection to the server. Check your internet and try again",
+      "REQUEST_NOT_FOUND": "Purchase request not found",
+      "REQUEST_WRONG_STEP": "Only an approved request can be paid"
     },
     "groups": {
       "title": "Groups",
@@ -936,7 +942,16 @@
       "this_student_has_no_debt": "This student has no debt",
       "this_day_has_not_come_yet": "This day has not come yet",
       "counted_cash_must_be_a_whole_number_zero_or_more": "Counted cash must be a whole number, zero or more",
-      "this_day_is_already_counted_only_the_admin_can_correct_it": "This day is already counted. Only the Admin can correct it."
+      "this_day_is_already_counted_only_the_admin_can_correct_it": "This day is already counted. Only the Admin can correct it.",
+      "write_what_to_buy_up_to_100_characters": "Write what to buy, up to 100 characters",
+      "purchase_request_not_found": "Purchase request not found",
+      "this_request_is_already_decided": "This request is already decided",
+      "the_request_has_changed_reload_the_page": "The request has changed. Reload the page.",
+      "choose_a_decision": "Choose a decision",
+      "write_why_the_request_is_rejected": "Write why the request is rejected",
+      "the_request_has_no_reason_or_document_yet": "The request has no reason or document yet",
+      "the_limit_must_be_a_whole_number_zero_or_more": "The limit must be a whole number, zero or more",
+      "this_expense_belongs_to_a_purchase_request": "This expense belongs to a purchase request"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1413,6 +1428,16 @@
         "cash": {
           "count": "counted the cash of {{date}}: {{amount}}",
           "correct": "corrected the counted cash of {{date}}: {{amount}}"
+        },
+        "purchase": {
+          "create": "asked to buy \"{{item}}\", {{amount}}",
+          "update": "changed the purchase request \"{{item}}\", {{amount}}",
+          "approved": "approved the purchase \"{{item}}\", {{amount}}",
+          "rejected": "rejected the purchase \"{{item}}\", {{amount}}",
+          "pay": "recorded the receipt of a purchase, {{amount}}"
+        },
+        "budget": {
+          "set": "set the budget limit of {{month}}: {{amount}}"
         }
       }
     },
@@ -1835,6 +1860,57 @@
         "not_on_balance": "Payment is not on the balance",
         "no_payment": "Balance topped up without a payment record"
       }
+    },
+    "purchaseRequests": {
+      "title": "Purchase requests",
+      "hint": "The Financier asks, the CEO decides, a person pays. The site never moves money.",
+      "add": "New request",
+      "editTitle": "Edit the request",
+      "item": "What to buy",
+      "reason": "Why it is needed",
+      "hasDocument": "There is a document (invoice or price offer)",
+      "check": "Check",
+      "noIssues": "Nothing found",
+      "empty": "No requests yet",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectReason": "Why it is rejected",
+      "pay": "Record payment",
+      "receipt": "Amount on the receipt",
+      "payHint": "Write this only after the money is paid. The amount is added to the expenses.",
+      "done": {
+        "edit": "Request saved",
+        "approve": "Request approved",
+        "reject": "Request rejected",
+        "pay": "Payment recorded"
+      },
+      "steps": {
+        "fill": "Fill in the missing parts",
+        "decide": "Waiting for the CEO",
+        "pay": "To be paid",
+        "audit": "For the auditor",
+        "closed": "Closed",
+        "rejected": "Rejected"
+      },
+      "issues": {
+        "no_reason": "No reason written",
+        "no_document": "No document",
+        "no_limit": "No limit is set for this category",
+        "over_budget": "Over the budget by {{amount}}",
+        "repeated": "Similar to the request of {{date}}",
+        "receipt_differs": "The receipt says {{amount}}",
+        "expense_changed": "The expense was changed later to {{amount}}"
+      },
+      "budget": "Budget",
+      "month": "Month",
+      "limit": "Limit",
+      "spent": "Spent",
+      "reserved": "Approved, not paid",
+      "left": "Left",
+      "noLimit": "No limit",
+      "overBy": "Over by {{amount}}",
+      "setLimit": "Set the limit",
+      "limitSaved": "Limit saved"
     }
   }
 }

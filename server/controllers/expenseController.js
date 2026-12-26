@@ -108,6 +108,8 @@ const deleteExpense = async (req, res) => {
   if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
 
   const { data, error } = await supabase.from('expenses').delete().eq('id', id).select('category, amount, expense_date').maybeSingle();
+  // A paid purchase request points to this expense (the code depends on the version of Postgres).
+  if (['23001', '23503'].includes(error?.code)) return res.status(409).json({ message: 'This expense belongs to a purchase request' });
   if (error) return handleDbError(error, res);
   if (!data) return res.status(404).json({ message: 'Expense not found' });
 

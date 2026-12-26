@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel } from 'lucide-react';
+import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel, ShoppingBag } from 'lucide-react';
 import AppShell from '../../shells/AppShell';
 
 const main = { label: 'nav.sectionMain', items: [
@@ -7,6 +7,10 @@ const main = { label: 'nav.sectionMain', items: [
   { label: 'nav.violations', path: '/owner/violations', icon: ShieldAlert },
   { label: 'nav.penalties', path: '/owner/penalties', icon: Gavel },
   { label: 'nav.fines', path: '/owner/fines', icon: Banknote },
+] };
+
+const money = { label: 'nav.sectionMoney', items: [
+  { label: 'nav.purchaseRequests', path: '/owner/purchases', icon: ShoppingBag },
 ] };
 
 const crew = { label: 'nav.sectionCrew', items: [
@@ -26,7 +30,7 @@ const mine = { label: 'nav.sectionMine', items: [
 // The CEO (role Owner) sees everything; the auditor reads and gives penalties. Both change their own password.
 const OwnerLayout = () => {
   const role = useSelector((state) => state.auth.user?.role);
-  const sections = role === 'Owner' ? [main, crew, system, mine] : [main, crew, mine];
+  const sections = role === 'Owner' ? [main, money, crew, system, mine] : [main, money, crew, mine];
   return <AppShell sections={sections} eyebrow="eyebrow.owner" />;
 };
 

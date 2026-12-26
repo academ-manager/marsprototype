@@ -40,6 +40,7 @@ applied to a real database.
 | 025 | `025_rules_2026_10_14.sql` | rules of Mars 14.10.2026: role Tutor, 37 mentor and 32 tutor rules, old MARS_ rules off |
 | 026 | `026_push_tokens.sql` | browser push tokens (Firebase) for penalty notifications |
 | 030 | `030_debt_calls_cash_counts.sql` | results of calls to debtors, counted cash of a day |
+| 031 | `031_purchases_budget.sql` | purchase requests, budget limits, function that pays a request |
 | 027+ | later files | see the list in this folder |
 
 4. Put the keys into `.env` (see `.env.example`): `SUPABASE_URL` and `SUPABASE_SECRET_KEY`

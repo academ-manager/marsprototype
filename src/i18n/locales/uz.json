@@ -100,7 +100,8 @@
       "leaderboard": "Reyting",
       "marsRules": "Mars qoidalari",
       "debtCalls": "Qarz qo'ng'iroqlari",
-      "cashCheck": "Kassa tekshiruvi"
+      "cashCheck": "Kassa tekshiruvi",
+      "purchaseRequests": "Xarid arizalari"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -140,7 +141,10 @@
       "penalty_issued": "{{auditorName}} jazo berdi: {{teacherName}}, {{rule}}-qoida. Qaroringiz kerak",
       "penalty_cancelled": "Auditor jazoni olib tashladi: {{teacherName}}, {{rule}}-qoida{{reason}}",
       "penalty_received": "Siz Mars ichki qoidalarining {{rule}}-bandini buzdingiz. Iltimos, qoidalarga rioya qiling",
-      "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}"
+      "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}",
+      "purchase_waiting": "Xarid qaroringizni kutyapti: {{item}}, {{amount}}",
+      "purchase_approved": "CEO xaridga ruxsat berdi: {{item}}, {{amount}}",
+      "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -174,7 +178,9 @@
       "NOT_STARTED": "Bu savol hali ochilmagan",
       "ALREADY_ANSWERED": "Bu savolga allaqachon javob berilgan",
       "WRONG_ROUND": "Avval joriy savolga javob bering",
-      "NETWORK": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring"
+      "NETWORK": "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring",
+      "REQUEST_NOT_FOUND": "Ariza topilmadi",
+      "REQUEST_WRONG_STEP": "Faqat ruxsat berilgan arizaga to'lov yoziladi"
     },
     "groups": {
       "title": "Guruhlar",
@@ -936,7 +942,16 @@
       "this_student_has_no_debt": "Bu o'quvchining qarzi yo'q",
       "this_day_has_not_come_yet": "Bu kun hali kelmagan",
       "counted_cash_must_be_a_whole_number_zero_or_more": "Sanalgan pul butun son bo'lsin, nol yoki undan ko'p",
-      "this_day_is_already_counted_only_the_admin_can_correct_it": "Bu kun allaqachon sanalgan. Faqat Admin tuzata oladi."
+      "this_day_is_already_counted_only_the_admin_can_correct_it": "Bu kun allaqachon sanalgan. Faqat Admin tuzata oladi.",
+      "write_what_to_buy_up_to_100_characters": "Nima olinishini yozing, 100 belgigacha",
+      "purchase_request_not_found": "Ariza topilmadi",
+      "this_request_is_already_decided": "Bu ariza bo'yicha qaror chiqqan",
+      "the_request_has_changed_reload_the_page": "Ariza o'zgargan. Sahifani yangilang.",
+      "choose_a_decision": "Qarorni tanlang",
+      "write_why_the_request_is_rejected": "Rad etish sababini yozing",
+      "the_request_has_no_reason_or_document_yet": "Arizada hali sabab yoki hujjat yo'q",
+      "the_limit_must_be_a_whole_number_zero_or_more": "Limit butun son bo'lsin, nol yoki undan ko'p",
+      "this_expense_belongs_to_a_purchase_request": "Bu xarajat xarid arizasiga tegishli"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1413,6 +1428,16 @@
         "cash": {
           "count": "{{date}} kassasini sanadi: {{amount}}",
           "correct": "{{date}} kassa sanog'ini tuzatdi: {{amount}}"
+        },
+        "purchase": {
+          "create": "\"{{item}}\" xaridiga ariza berdi, {{amount}}",
+          "update": "\"{{item}}\" arizasini o'zgartirdi, {{amount}}",
+          "approved": "\"{{item}}\" xaridiga ruxsat berdi, {{amount}}",
+          "rejected": "\"{{item}}\" xaridini rad etdi, {{amount}}",
+          "pay": "xarid chekini yozdi, {{amount}}"
+        },
+        "budget": {
+          "set": "{{month}} byudjet limitini belgiladi: {{amount}}"
         }
       }
     },
@@ -1835,6 +1860,57 @@
         "not_on_balance": "To'lov balansga yozilmagan",
         "no_payment": "Balans to'ldirilgan, lekin to'lov yozuvi yo'q"
       }
+    },
+    "purchaseRequests": {
+      "title": "Xarid arizalari",
+      "hint": "Moliyachi so'raydi, CEO qaror qiladi, pulni odam to'laydi. Sayt pul o'tkazmaydi.",
+      "add": "Yangi ariza",
+      "editTitle": "Arizani o'zgartirish",
+      "item": "Nima olinadi",
+      "reason": "Nima uchun kerak",
+      "hasDocument": "Hujjati bor (hisob yoki narx taklifi)",
+      "check": "Tekshiruv",
+      "noIssues": "Kamchilik topilmadi",
+      "empty": "Hali ariza yo'q",
+      "approve": "Ruxsat berish",
+      "reject": "Rad etish",
+      "rejectReason": "Rad etish sababi",
+      "pay": "To'lovni yozish",
+      "receipt": "Chekdagi summa",
+      "payHint": "Faqat pul to'langandan keyin yozing. Summa xarajatlarga qo'shiladi.",
+      "done": {
+        "edit": "Ariza saqlandi",
+        "approve": "Arizaga ruxsat berildi",
+        "reject": "Ariza rad etildi",
+        "pay": "To'lov yozildi"
+      },
+      "steps": {
+        "fill": "To'ldirish kerak",
+        "decide": "CEO qarorini kutyapti",
+        "pay": "To'lov kutilmoqda",
+        "audit": "Auditor tekshiradi",
+        "closed": "Yopildi",
+        "rejected": "Rad etildi"
+      },
+      "issues": {
+        "no_reason": "Sababi yozilmagan",
+        "no_document": "Hujjat yo'q",
+        "no_limit": "Bu toifaga limit belgilanmagan",
+        "over_budget": "Byudjetdan {{amount}} oshadi",
+        "repeated": "{{date}} dagi arizaga o'xshaydi",
+        "receipt_differs": "Chekda {{amount}}",
+        "expense_changed": "Xarajat keyin {{amount}} ga o'zgartirilgan"
+      },
+      "budget": "Byudjet",
+      "month": "Oy",
+      "limit": "Limit",
+      "spent": "Sarflandi",
+      "reserved": "Ruxsat bor, to'lanmagan",
+      "left": "Qoldi",
+      "noLimit": "Limit yo'q",
+      "overBy": "{{amount}} oshgan",
+      "setLimit": "Limit belgilash",
+      "limitSaved": "Limit saqlandi"
     }
   }
 }

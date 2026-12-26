@@ -1,0 +1,143 @@
+// Purchase requests and the budget. Runs on a fake Supabase in memory: no database and no .env needed.
+import { createRequire } from 'node:module';
+import { describe, it, expect, beforeEach, beforeAll, afterAll, vi } from 'vitest';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import { fakeSupabase } from './fakeSupabase.mjs';
+
+const require = createRequire(import.meta.url);
+let tables;
+let role;
+const stub = (file, exports) => {
+  const id = require.resolve(file);
+  require.cache[id] = { id, filename: id, loaded: true, exports };
+};
+// The same steps as the SQL function pay_purchase in migration 031.
+const payPurchase = ({ p_id, p_receipt, p_date }) => {
+  const row = tables.purchase_requests.find((r) => r.id === p_id);
+  if (!row) return { success: false, error: 'REQUEST_NOT_FOUND' };
+  if (row.status !== 'approved') return { success: false, error: 'REQUEST_WRONG_STEP' };
+  const expense = { id: `e-${p_id}`, category: row.category, amount: p_receipt, expense_date: p_date };
+  tables.expenses.push(expense);
+  Object.assign(row, { status: 'paid', receipt_amount: p_receipt, expense });
+  return { success: true, expense_id: expense.id };
+};
+const db = () => fakeSupabase(tables, {}, { pay_purchase: payPurchase });
+stub('../config/supabase.js', { from: (name) => db().from(name), rpc: (...args) => db().rpc(...args) });
+const told = [];
+stub('../utils/notify.js', { notify: async (userId, type, data) => { told.push({ userId, type, ...data }); } });
+stub('../databaseService.js', { getSession: async () => ({
+  user_id: role, role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
+}) });
+
+const app = express();
+app.use(cookieParser(), express.json());
+app.use('/api/purchases', require('../routes/purchaseRoutes.js'));
+const as = async (who, method, path = '', body = {}) => {
+  role = who;
+  const res = await request(app)[method](`/api/purchases${path}`).set('Cookie', 'sessionId=s; deviceId=d').send(method === 'get' ? undefined : body);
+  return { status: res.status, ...res.body };
+};
+const list = async () => (await as('Financier', 'get')).requests;
+const materials = async () => (await as('Owner', 'get', '/budget')).rows.find((r) => r.category === 'materials');
+
+const desk = { category: 'materials', item: 'Desk', amount: 300, reason: 'new room', hasDocument: true };
+const create = async (fields = {}) => (await as('Financier', 'post', '', { ...desk, ...fields })).id;
+const decide = (id, body = {}, who = 'Owner') => as(who, 'post', `/${id}/decision`, { decision: 'approved', version: 1, ...body });
+
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-26T12:00:00+05:00') }); });
+afterAll(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  told.length = 0;
+  tables = {
+    users: [{ id: 'ceo', role: 'Owner', status: 'active' }, { id: 'old-ceo', role: 'Owner', status: 'blocked' }],
+    expenses: [{ id: 'e1', category: 'materials', amount: 100, expense_date: '2026-12-01' }, { id: 'e2', category: 'materials', amount: 999, expense_date: '2026-11-30' }],
+    expense_budgets: [{ month: '2026-12', category: 'materials', amount: 1000 }],
+    purchase_requests: [], audit_log: [],
+  };
+});
+
+describe('purchase requests', () => {
+  it('goes from the request to the receipt, and the money is counted once', async () => {
+    const id = await create();
+    expect(told).toEqual([{ userId: 'ceo', type: 'purchase.waiting', item: 'Desk', amount: 300 }]);
+    expect(await materials()).toEqual({ category: 'materials', limit: 1000, spent: 100, reserved: 0, left: 900 });
+
+    expect((await decide(id)).status).toBe('approved');
+    expect(told.at(-1)).toMatchObject({ userId: 'Financier', type: 'purchase.approved' });
+    expect(await materials()).toMatchObject({ spent: 100, reserved: 300, left: 600 });
+
+    expect((await as('Financier', 'post', `/${id}/payment`, { receipt: 300 })).status).toBe(200);
+    expect(await materials()).toMatchObject({ spent: 400, reserved: 0, left: 600 });
+    expect(await list()).toMatchObject([{ step: 'closed', issues: [] }]);
+    expect((await as('Financier', 'post', `/${id}/payment`, { receipt: 300 })).status).toBe(409);
+    expect(tables.audit_log.map((l) => l.action)).toEqual(['purchase.create', 'purchase.approved', 'purchase.pay']);
+  });
+
+  it('keeps every role to its own step', async () => {
+    const id = await create();
+    for (const who of ['Financier', 'Admin', 'Auditor']) expect((await decide(id, {}, who)).status).toBe(403);
+    for (const who of ['Owner', 'Auditor']) {
+      expect((await as(who, 'post', '', desk)).status).toBe(403);
+      expect((await as(who, 'patch', `/${id}`, { ...desk, version: 1 })).status).toBe(403);
+      expect((await as(who, 'post', `/${id}/payment`, { receipt: 1 })).status).toBe(403);
+    }
+    for (const who of ['Financier', 'Admin', 'Auditor']) expect((await as(who, 'put', '/budget', { month: '2026-12', category: 'rent', amount: 1 })).status).toBe(403);
+    for (const who of ['Teacher', 'Student', 'HR']) expect((await as(who, 'get')).status).toBe(403);
+    expect(tables.purchase_requests).toMatchObject([{ status: 'new' }]);
+  });
+
+  it('does not let a decision reach a changed or unfinished request', async () => {
+    const id = await create({ reason: ' ', hasDocument: false });
+    expect(told).toEqual([]);
+    expect(await list()).toMatchObject([{ step: 'fill', issues: [{ kind: 'no_reason' }, { kind: 'no_document' }] }]);
+    expect((await decide(id)).status).toBe(409);
+    expect((await as('Financier', 'patch', `/${id}`, { ...desk, amount: 500, version: 1 })).status).toBe(200);
+    expect((await decide(id)).status).toBe(409); // the CEO still sees version 1
+    expect((await decide(id, { decision: 'rejected', version: 2 })).status).toBe(400);
+    expect((await decide(id, { decision: 'rejected', version: 2, note: 'later' })).status).toBe('rejected');
+    expect((await as('Financier', 'patch', `/${id}`, { ...desk, version: 2 })).status).toBe(409);
+    expect((await as('Financier', 'post', `/${id}/payment`, { receipt: 500 })).status).toBe(409);
+    expect(tables.expenses).toHaveLength(2);
+  });
+
+  it('warns about the budget, a repeated request and a missing limit', async () => {
+    await create({ amount: 900 });
+    vi.setSystemTime(new Date('2026-12-26T12:01:00+05:00'));
+    await create({ item: ' desk ', amount: 901 });
+    await create({ category: 'other', item: 'Lamp' });
+    const issues = Object.fromEntries((await list()).map((r) => [r.amount, r.issues]));
+    expect(issues[900]).toEqual([]);
+    expect(issues[901]).toEqual([{ kind: 'over_budget', amount: 1 }, { kind: 'repeated', date: '2026-12-26' }]);
+    expect(issues[300]).toEqual([{ kind: 'no_limit' }]);
+  });
+
+  it('sends a different receipt or a later changed expense to the auditor', async () => {
+    const id = await create();
+    await decide(id);
+    await as('Admin', 'post', `/${id}/payment`, { receipt: 310 });
+    expect(await list()).toMatchObject([{ step: 'audit', issues: [{ kind: 'receipt_differs', amount: 310 }] }]);
+    Object.assign(tables.purchase_requests[0], { receipt_amount: 300 });
+    expect(await list()).toMatchObject([{ step: 'audit', issues: [{ kind: 'expense_changed', amount: 310 }] }]);
+  });
+
+  it('refuses wrong input', async () => {
+    for (const bad of [{ category: 'x' }, { item: ' ' }, { item: 'a'.repeat(101) }, { item: 5 }, { amount: 0 }, { amount: '5' }, { amount: 1.5 }, { amount: 1e10 }]) {
+      expect((await as('Financier', 'post', '', { ...desk, ...bad })).status).toBe(400);
+    }
+    expect((await as('Owner', 'post', '/1/decision', { decision: 'approved', version: 1 })).status).toBe(400);
+    expect((await decide('00000000-0000-4000-8000-000000000009')).status).toBe(404);
+    expect((await as('Financier', 'get', '/budget?month=2026-13')).status).toBe(400);
+    for (const bad of [{ month: 'x' }, { category: 'x' }, { amount: -1 }, { amount: null }]) {
+      expect((await as('Owner', 'put', '/budget', { month: '2026-12', category: 'rent', amount: 5, ...bad })).status).toBe(400);
+    }
+  });
+
+  it('lets the CEO change a limit and keeps the old one in the journal', async () => {
+    await as('Owner', 'put', '/budget', { month: '2026-12', category: 'materials', amount: 50 });
+    expect(await materials()).toMatchObject({ limit: 50, left: -50 });
+    expect(tables.expense_budgets).toHaveLength(1);
+    expect(tables.audit_log.at(-1)).toMatchObject({ action: 'budget.set', old_value: { amount: 1000 }, new_value: { amount: 50 } });
+  });
+});

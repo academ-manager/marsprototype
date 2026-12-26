@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, GraduationCap, Layers, CreditCard, Wallet, Settings, History, Send, BookMarked, Receipt, BarChart3, Briefcase, Trophy, PhoneCall, Scale } from 'lucide-react';
+import { LayoutDashboard, Users, GraduationCap, Layers, CreditCard, Wallet, Settings, History, Send, BookMarked, Receipt, BarChart3, Briefcase, Trophy, PhoneCall, Scale, ShoppingBag } from 'lucide-react';
 import AppShell from '../../shells/AppShell';
 
 const sections = [
@@ -23,6 +23,7 @@ const sections = [
     { label: 'nav.debtCalls', path: '/admin/debt-calls', icon: PhoneCall },
     { label: 'nav.cashCheck', path: '/admin/cash-check', icon: Scale },
     { label: 'nav.expenses', path: '/admin/expenses', icon: Receipt },
+    { label: 'nav.purchaseRequests', path: '/admin/purchases', icon: ShoppingBag },
     { label: 'nav.reports', path: '/admin/reports', icon: BarChart3 },
   ] },
   { label: 'nav.sectionSystem', items: [

@@ -100,7 +100,8 @@
       "leaderboard": "Рейтинг",
       "marsRules": "Правила Mars",
       "debtCalls": "Звонки должникам",
-      "cashCheck": "Сверка кассы"
+      "cashCheck": "Сверка кассы",
+      "purchaseRequests": "Заявки на покупку"
     },
     "bell": {
       "title": "Уведомления",
@@ -140,7 +141,10 @@
       "penalty_issued": "{{auditorName}} выдал наказание: {{teacherName}}, правило {{rule}}. Нужно ваше решение",
       "penalty_cancelled": "Аудитор снял наказание: {{teacherName}}, правило {{rule}}{{reason}}",
       "penalty_received": "Вы нарушили правило {{rule}} внутренних правил Mars. Пожалуйста, соблюдайте правила",
-      "penalty_removed": "Наказание по правилу {{rule}} снято{{reason}}"
+      "penalty_removed": "Наказание по правилу {{rule}} снято{{reason}}",
+      "purchase_waiting": "Покупка ждёт вашего решения: {{item}}, {{amount}}",
+      "purchase_approved": "CEO одобрил покупку: {{item}}, {{amount}}",
+      "purchase_rejected": "CEO отклонил покупку: {{item}}, {{amount}}"
     },
     "errors": {
       "ROOM_BUSY": "Этот кабинет в это время уже занят",
@@ -174,7 +178,9 @@
       "NOT_STARTED": "Этот вопрос ещё не открыт",
       "ALREADY_ANSWERED": "На этот вопрос уже отвечено",
       "WRONG_ROUND": "Сначала ответьте на текущий вопрос",
-      "NETWORK": "Нет связи с сервером. Проверьте интернет и попробуйте снова"
+      "NETWORK": "Нет связи с сервером. Проверьте интернет и попробуйте снова",
+      "REQUEST_NOT_FOUND": "Заявка не найдена",
+      "REQUEST_WRONG_STEP": "Оплатить можно только одобренную заявку"
     },
     "groups": {
       "title": "Группы",
@@ -938,7 +944,16 @@
       "this_student_has_no_debt": "У этого ученика нет долга",
       "this_day_has_not_come_yet": "Этот день ещё не наступил",
       "counted_cash_must_be_a_whole_number_zero_or_more": "Сумма должна быть целым числом, ноль или больше",
-      "this_day_is_already_counted_only_the_admin_can_correct_it": "Этот день уже посчитан. Исправить может только Админ."
+      "this_day_is_already_counted_only_the_admin_can_correct_it": "Этот день уже посчитан. Исправить может только Админ.",
+      "write_what_to_buy_up_to_100_characters": "Напишите, что купить, до 100 символов",
+      "purchase_request_not_found": "Заявка не найдена",
+      "this_request_is_already_decided": "По этой заявке уже есть решение",
+      "the_request_has_changed_reload_the_page": "Заявка изменилась. Обновите страницу.",
+      "choose_a_decision": "Выберите решение",
+      "write_why_the_request_is_rejected": "Напишите причину отказа",
+      "the_request_has_no_reason_or_document_yet": "В заявке ещё нет причины или документа",
+      "the_limit_must_be_a_whole_number_zero_or_more": "Лимит должен быть целым числом, ноль или больше",
+      "this_expense_belongs_to_a_purchase_request": "Этот расход относится к заявке на покупку"
     },
     "ranks": {
       "cadet": "Кадет",
@@ -1417,6 +1432,16 @@
         "cash": {
           "count": "посчитал(а) кассу за {{date}}: {{amount}}",
           "correct": "исправил(а) подсчёт кассы за {{date}}: {{amount}}"
+        },
+        "purchase": {
+          "create": "создал(а) заявку на покупку «{{item}}», {{amount}}",
+          "update": "изменил(а) заявку «{{item}}», {{amount}}",
+          "approved": "одобрил(а) покупку «{{item}}», {{amount}}",
+          "rejected": "отклонил(а) покупку «{{item}}», {{amount}}",
+          "pay": "записал(а) чек покупки, {{amount}}"
+        },
+        "budget": {
+          "set": "задал(а) лимит бюджета на {{month}}: {{amount}}"
         }
       }
     },
@@ -1839,6 +1864,57 @@
         "not_on_balance": "Платёж не внесён на баланс",
         "no_payment": "Баланс пополнен, но платежа нет"
       }
+    },
+    "purchaseRequests": {
+      "title": "Заявки на покупку",
+      "hint": "Финансист просит, CEO решает, платит человек. Сайт деньги не переводит.",
+      "add": "Новая заявка",
+      "editTitle": "Изменить заявку",
+      "item": "Что купить",
+      "reason": "Зачем нужно",
+      "hasDocument": "Есть документ (счёт или предложение с ценой)",
+      "check": "Проверка",
+      "noIssues": "Замечаний нет",
+      "empty": "Заявок пока нет",
+      "approve": "Одобрить",
+      "reject": "Отклонить",
+      "rejectReason": "Причина отказа",
+      "pay": "Записать оплату",
+      "receipt": "Сумма в чеке",
+      "payHint": "Записывайте только после оплаты. Сумма попадёт в расходы.",
+      "done": {
+        "edit": "Заявка сохранена",
+        "approve": "Заявка одобрена",
+        "reject": "Заявка отклонена",
+        "pay": "Оплата записана"
+      },
+      "steps": {
+        "fill": "Нужно дополнить",
+        "decide": "Ждёт решения CEO",
+        "pay": "К оплате",
+        "audit": "Проверит аудитор",
+        "closed": "Закрыта",
+        "rejected": "Отклонена"
+      },
+      "issues": {
+        "no_reason": "Не указана причина",
+        "no_document": "Нет документа",
+        "no_limit": "Для этой категории нет лимита",
+        "over_budget": "Превышает бюджет на {{amount}}",
+        "repeated": "Похожа на заявку от {{date}}",
+        "receipt_differs": "В чеке {{amount}}",
+        "expense_changed": "Расход потом изменили на {{amount}}"
+      },
+      "budget": "Бюджет",
+      "month": "Месяц",
+      "limit": "Лимит",
+      "spent": "Потрачено",
+      "reserved": "Одобрено, не оплачено",
+      "left": "Осталось",
+      "noLimit": "Нет лимита",
+      "overBy": "Превышен на {{amount}}",
+      "setLimit": "Задать лимит",
+      "limitSaved": "Лимит сохранён"
     }
   }
 }

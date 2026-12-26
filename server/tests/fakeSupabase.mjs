@@ -1,6 +1,8 @@
 // A tiny Supabase in memory for tests that need no database. It knows only the calls our finance code uses.
 // tables: { name: [rows] }. Joined fields are written into the rows as they should come back.
-export const fakeSupabase = (tables, unique = {}) => ({
+// functions: { name: (args) => data } stands in for the SQL functions.
+export const fakeSupabase = (tables, unique = {}, functions = {}) => ({
+  rpc: async (name, args) => ({ data: functions[name](args), error: null }),
   from(name) {
     const rows = (tables[name] ??= []);
     const filters = [];
@@ -33,6 +35,16 @@ export const fakeSupabase = (tables, unique = {}) => ({
           const saved = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row };
           rows.push(saved);
           return { data: [saved], error: null };
+        };
+        return query;
+      },
+      upsert: (row, { onConflict }) => {
+        action = () => {
+          const keys = onConflict.split(',');
+          const found = rows.find((r) => keys.every((k) => r[k] === row[k]));
+          if (found) Object.assign(found, row);
+          else rows.push({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row });
+          return { data: found ? [found] : rows.slice(-1), error: null };
         };
         return query;
       },

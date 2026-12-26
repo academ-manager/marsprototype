@@ -28,6 +28,7 @@ const AdminTelegram = lazy(() => import('./pages/Admin/Telegram'));
 const Settings = lazy(() => import('./pages/Admin/Settings'));
 const Subjects = lazy(() => import('./pages/shared/Subjects'));
 const Expenses = lazy(() => import('./pages/shared/Expenses'));
+const PurchaseRequests = lazy(() => import('./pages/shared/PurchaseRequests'));
 const DebtCalls = lazy(() => import('./pages/shared/DebtCalls'));
 const CashCheck = lazy(() => import('./pages/shared/CashCheck'));
 const Reports = lazy(() => import('./pages/shared/Reports'));
@@ -121,6 +122,7 @@ const AppRoutes = () => {
             <Route path="settings" element={<Settings />} />
             <Route path="subjects" element={<Subjects />} />
             <Route path="expenses" element={<Expenses />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
             <Route path="reports" element={<Reports />} />
             <Route path="applications" element={<Applications />} />
             <Route path="hr" element={<Applications hr />} />
@@ -148,6 +150,7 @@ const AppRoutes = () => {
             <Route path="cash-check" element={<CashCheck />} />
             <Route path="students" element={<Students />} />
             <Route path="expenses" element={<Expenses />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
             <Route path="reports" element={<Reports />} />
           </Route>
 
@@ -216,6 +219,7 @@ const AppRoutes = () => {
           >
             <Route index element={<OwnerOverview />} />
             <Route path="violations" element={<OwnerViolations />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
             <Route path="staff" element={<OwnerStaff />} />
             <Route path="staff/:id" element={<OwnerStaffProfile />} />
             <Route path="rules" element={<OwnerRules />} />
