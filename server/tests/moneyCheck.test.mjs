@@ -16,7 +16,13 @@ const stub = (file, exports) => {
 stub('../config/supabase.js', {
   from: (name) => fakeSupabase(tables, { cash_counts: 'count_date' }).from(name),
   // Stands in for cancel_payment in 035_cancel_payment.sql.
-  rpc: async (_name, { p_id: id, p_reason: reason }) => {
+  rpc: async (name, args) => {
+    if (name === 'change_balance') { // 012_balance.sql: one lesson is charged once
+      if (tables.balance_transactions.some((b) => b.attendance_id === args.p_attendance_id)) return { data: null, error: null };
+      tables.balance_transactions.push({ id: 'new', student_id: args.p_student_id, amount: args.p_amount, kind: args.p_kind, attendance_id: args.p_attendance_id, created_at: new Date().toISOString() });
+      return { data: 0, error: null };
+    }
+    const { p_id: id, p_reason: reason } = args;
     const [row] = tables.payments.splice(tables.payments.findIndex((p) => p.id === id), 1);
     tables.cancelled_payments = [{ ...row, reason }];
     return { data: { success: true }, error: null };
@@ -184,6 +190,43 @@ describe('money check: API', () => {
     expect(tables.audit_log.at(-1)).toMatchObject({ action: 'cash.correct', old_value: { counted: 0 }, new_value: { counted: 100000 } });
     for (const bad of [-1, 1.5, '5', null, 1e13]) expect(await count(bad, '2026-12-21')).toBe(400);
     for (const date of ['2026-12-27', '2026-02-31', undefined]) expect(await count(1, date ?? null)).toBe(400);
+  });
+});
+
+describe('a lesson that was not charged', () => {
+  const visit = (n, lesson_date, status = 'present') => ({ id: ID(n), student_id: ID(3), lesson_date, status });
+  const missed = async (month = '2026-12') => (await call('get', `/money-check?month=${month}`)).body.problems.filter((p) => p.kind === 'lesson_not_charged').map((p) => p.id);
+  beforeEach(() => {
+    tables.balance_transactions.push({ id: 'c1', student_id: ID(3), amount: -90000, kind: 'lesson', attendance_id: ID(6), created_at: at('2026-12-16') });
+    // 5: missed, 6: charged, 7: absent, 8: before the first charge (10 December), 9: missed, late
+    tables.attendance = [visit(5, '2026-12-15'), visit(6, '2026-12-16'), visit(7, '2026-12-17', 'absent'), visit(8, '2026-12-09'), visit(9, '2026-12-10', 'late')];
+  });
+
+  it('shows only lessons the student came to, after the charges began', async () => {
+    expect(await missed()).toEqual([ID(5), ID(9)]);
+    expect(await missed('2026-11')).toEqual([]);
+    tables.balance_transactions = tables.balance_transactions.filter((b) => b.kind !== 'lesson');
+    expect(await missed()).toEqual([]);
+  });
+
+  it('finds a charge written after the end of the month', async () => {
+    vi.setSystemTime(new Date(at('2027-01-05')));
+    tables.balance_transactions.push({ id: 'c2', student_id: ID(3), amount: -90000, kind: 'lesson', attendance_id: ID(5), created_at: at('2027-01-02') });
+    expect(await missed()).toEqual([ID(9)]);
+    vi.setSystemTime(new Date(at('2026-12-26')));
+  });
+
+  it('lets only the Admin take the price, once, and only for a missed lesson', async () => {
+    const charge = async (id) => (await call('post', `/lessons/${id}/charge`)).status;
+    expect(await charge(ID(5))).toBe(403);
+    role = 'Admin';
+    expect(await charge('x')).toBe(400);
+    expect(await charge(ID(1))).toBe(404);
+    for (const n of [6, 7, 8]) expect(await charge(ID(n))).toBe(409);
+    expect(await charge(ID(5))).toBe(200);
+    expect(tables.balance_transactions.at(-1)).toMatchObject({ student_id: ID(3), amount: -90000, attendance_id: ID(5) });
+    expect(await charge(ID(5))).toBe(409);
+    expect(await missed()).toEqual([ID(9)]);
   });
 });
 

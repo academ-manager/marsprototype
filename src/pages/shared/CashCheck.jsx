@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
 import { Calculator } from 'lucide-react';
 import PageHeader from '../../components/PageHeader';
@@ -15,6 +16,7 @@ const HEAD = 'border-b border-line bg-sunken/60 text-xs font-semibold uppercase 
 // Admin and Financier: do the records of the money agree with each other and with the cash box?
 const CashCheck = () => {
   const { t, i18n } = useTranslation();
+  const isAdmin = useSelector((state) => state.auth.user?.role) === 'Admin';
   const [month, setMonth] = useState(currentMonth());
   const [form, setForm] = useState(null); // { date, counted }
   const [cancel, setCancel] = useState(null); // { id, studentName, amount, date, reason }
@@ -46,6 +48,19 @@ const CashCheck = () => {
       await api(`/api/finance/payments/${cancel.id}/cancel`, { method: 'POST', body: { reason: cancel.reason } });
       toast.success(t('cashCheck.cancelled'));
       setCancel(null);
+      check.reload();
+    } catch (error) {
+      toast.error(errorText(t, error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const chargeLesson = async (id) => {
+    setSaving(true);
+    try {
+      await api(`/api/finance/lessons/${id}/charge`, { method: 'POST' });
+      toast.success(t('cashCheck.charged'));
       check.reload();
     } catch (error) {
       toast.error(errorText(t, error));
@@ -137,6 +152,9 @@ const CashCheck = () => {
                         {p.kind === 'duplicate' && (
                           <button type="button" className="mt-1 block font-semibold text-mars hover:text-mars-deep" onClick={() => setCancel({ ...p, reason: '' })}>{t('cashCheck.cancel')}</button>
                         )}
+                        {p.kind === 'lesson_not_charged' && (isAdmin
+                          ? <button type="button" className="mt-1 block font-semibold text-mars hover:text-mars-deep" disabled={saving} onClick={() => chargeLesson(p.id)}>{t('cashCheck.charge')}</button>
+                          : <span className="mt-1 block text-xs text-ink-soft">{t('cashCheck.askAdmin')}</span>)}
                       </td>
                     </tr>
                   ))}

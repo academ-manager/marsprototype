@@ -975,7 +975,8 @@
       "payment_not_found": "To'lov topilmadi",
       "only_a_payment_written_twice_can_be_cancelled": "Faqat ikki marta yozilgan to'lovni bekor qilish mumkin",
       "agent_access_is_not_configured": "Agent kirishi sozlanmagan",
-      "invalid_agent_key": "Agent kaliti noto'g'ri"
+      "invalid_agent_key": "Agent kaliti noto'g'ri",
+      "this_lesson_does_not_need_a_charge": "Bu darsning puli yechib bo'lingan yoki yechilmaydi"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1907,12 +1908,16 @@
         "duplicate": "Ikki marta yozilgan bo'lishi mumkin. Yuqoridagi kassaga qo'shilmadi",
         "amount_differs": "Balansga boshqa summa yozilgan: {{amount}}",
         "not_on_balance": "To'lov balansga yozilmagan",
-        "no_payment": "Balans to'ldirilgan, lekin to'lov yozuvi yo'q"
+        "no_payment": "Balans to'ldirilgan, lekin to'lov yozuvi yo'q",
+        "lesson_not_charged": "O'quvchi darsda bo'lgan, lekin dars puli balansidan yechilmagan"
       },
       "cancel": "To'lovni bekor qilish",
       "cancelHint": "Yozuv daromaddan chiqadi, lekin sababi bilan saqlanadi. CEO xabar oladi. Balans o'zgarmaydi.",
       "reason": "Sababi",
-      "cancelled": "To'lov bekor qilindi"
+      "cancelled": "To'lov bekor qilindi",
+      "charge": "Balansdan yechish",
+      "askAdmin": "Buni Admin tuzatadi",
+      "charged": "Dars puli balansdan yechildi"
     },
     "purchaseRequests": {
       "title": "Xarid arizalari",

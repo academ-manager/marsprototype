@@ -975,7 +975,8 @@
       "payment_not_found": "Payment not found",
       "only_a_payment_written_twice_can_be_cancelled": "Only a payment written twice can be cancelled",
       "agent_access_is_not_configured": "Agent access is not configured",
-      "invalid_agent_key": "Invalid agent key"
+      "invalid_agent_key": "Invalid agent key",
+      "this_lesson_does_not_need_a_charge": "This lesson does not need a charge"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1907,12 +1908,16 @@
         "duplicate": "May be written twice. Left out of the cash above",
         "amount_differs": "The balance got a different amount: {{amount}}",
         "not_on_balance": "Payment is not on the balance",
-        "no_payment": "Balance topped up without a payment record"
+        "no_payment": "Balance topped up without a payment record",
+        "lesson_not_charged": "The student was at the lesson, but its price was not taken from the balance"
       },
       "cancel": "Cancel the payment",
       "cancelHint": "The record leaves the income but is kept with the reason. The CEO gets a message. The balance does not change.",
       "reason": "Reason",
-      "cancelled": "The payment is cancelled"
+      "cancelled": "The payment is cancelled",
+      "charge": "Take from the balance",
+      "askAdmin": "The Admin corrects this",
+      "charged": "The lesson price is taken"
     },
     "purchaseRequests": {
       "title": "Purchase requests",

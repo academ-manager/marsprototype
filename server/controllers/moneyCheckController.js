@@ -2,6 +2,7 @@ const supabase = require('../config/supabase');
 const { handleDbError, sendRpcError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { notifyOwners } = require('../utils/notify');
+const { LESSON_PRICE, chargeLesson } = require('../utils/balance');
 const { logAction } = require('../utils/audit');
 const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
@@ -145,12 +146,38 @@ const tellMismatch = async (date, counted, actorId) => {
   }
 };
 
+// LESSON_NO_CHARGE in docs/audit-catalog.md: the student was at the lesson, but its price was not taken.
+// It happens when the database stops answering between the mark and the charge; sending the marks again does not repair it.
+// Before the first charge of the school there were no balances: those lessons are not mistakes. An error is thrown.
+const loadUncharged = async (from, to) => {
+  const { data: first, error } = await supabase
+    .from('balance_transactions').select('created_at').eq('kind', 'lesson').order('created_at').limit(1).maybeSingle();
+  if (error) throw error;
+  if (!first) return [];
+  const start = dayOf(first.created_at);
+  const range = { from: start > from ? start : from, to };
+  if (range.from > to) return [];
+
+  const [visits, charges] = await Promise.all([
+    fetchAll(() => applyDateRange(supabase.from('attendance').select('id, student_id, lesson_date').in('status', ['present', 'late']), range, 'lesson_date').order('id')),
+    fetchAll(() => applyRange(supabase.from('balance_transactions').select('id, attendance_id').eq('kind', 'lesson'), range, 'created_at').order('id')),
+  ]);
+  if (visits.error || charges.error) throw visits.error ?? charges.error;
+  const charged = new Set(charges.data.map((c) => c.attendance_id));
+  const left = visits.data.filter((v) => !charged.has(v.id));
+  // A mark may be written, and charged, after the end of the month: the rest is asked by its id.
+  const late = await forIds(left.map((v) => v.id), (part) => supabase.from('balance_transactions').select('id, attendance_id').eq('kind', 'lesson').in('attendance_id', part).order('id'));
+  for (const c of late) charged.add(c.attendance_id);
+  return left.filter((v) => !charged.has(v.id))
+    .map((v) => ({ kind: 'lesson_not_charged', id: v.id, studentId: v.student_id, amount: LESSON_PRICE, date: v.lesson_date }));
+};
+
 // One month: payments against top-ups, and cash payments against the counted cash. An error is thrown.
 const loadMoneyCheck = async (month) => {
   const today = tashkentNow().date;
   const from = `${month}-01`;
   const to = addDays(`${addDays(from, 31).slice(0, 7)}-01`, -1);
-  const { counted, problems } = await loadPairs(from, to);
+  const [{ counted, problems }, uncharged] = await Promise.all([loadPairs(from, to), loadUncharged(from, to)]);
 
   const [counts, firstTopup] = await Promise.all([
     applyDateRange(supabase.from('cash_counts').select('count_date, counted'), { from, to }, 'count_date'),
@@ -162,7 +189,7 @@ const loadMoneyCheck = async (month) => {
   const inMonth = (record) => record.date >= from && record.date <= to;
   // Before the first top-up of the school there were no balances: those payments are not mistakes.
   const balanceStart = firstTopup.data ? dayOf(firstTopup.data.created_at) : null;
-  const shown = problems.filter((p) => inMonth(p) && (p.kind === 'duplicate' || (balanceStart && p.date >= balanceStart)));
+  const shown = [...problems.filter((p) => inMonth(p) && (p.kind === 'duplicate' || (balanceStart && p.date >= balanceStart))), ...uncharged];
 
   const rows = await forIds([...new Set(shown.map((p) => p.studentId))], (part) => supabase.from('users').select('id, full_name').in('id', part).order('id'));
   const names = new Map(rows.map((u) => [u.id, u.full_name]));
@@ -241,4 +268,25 @@ const cancelPayment = async (req, res) => {
   return res.json({ id });
 };
 
-module.exports = { cancelPayment, loadDebts, loadMoneyCheck, listDebts, createDebtCall, getMoneyCheck, saveCashCount };
+// Takes the price of a lesson that was missed. Only what the check itself shows can be charged, and the database
+// takes one lesson only once, so pressing twice is safe. The route lets only the Admin in: balances are theirs.
+const chargeMissedLesson = async (req, res) => {
+  const { id } = req.params;
+  if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
+  const { data: visit, error } = await supabase
+    .from('attendance').select('id, student_id, lesson_date, group:groups(name)').eq('id', id).maybeSingle();
+  if (error) return handleDbError(error, res);
+  if (!visit) return res.status(404).json({ message: 'Lesson not found' });
+  const { student_id: studentId, lesson_date: date } = visit;
+  try {
+    const missed = (await loadUncharged(date, date)).some((p) => p.id === id);
+    const balance = missed ? await chargeLesson(studentId, id, `${visit.group?.name ?? ''} ${date}`.trim(), req.user.id) : null;
+    if (balance === null) return res.status(409).json({ message: 'This lesson does not need a charge' });
+  } catch (chargeError) {
+    return handleDbError(chargeError, res);
+  }
+  await logAction(req.user.id, 'balance.charge_missed', 'user', studentId, { date, amount: LESSON_PRICE, attendanceId: id });
+  return res.json({ id });
+};
+
+module.exports = { chargeMissedLesson, cancelPayment, loadDebts, loadMoneyCheck, listDebts, createDebtCall, getMoneyCheck, saveCashCount };
