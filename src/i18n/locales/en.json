@@ -1879,7 +1879,8 @@
         "promise_broken": "Promise of {{date}} broken: decision needed",
         "promise_today": "Promised to pay today",
         "waiting": "Waiting until {{date}}"
-      }
+      },
+      "attended": "In debt for more than a month, but still in class (last lesson: {{date}})"
     },
     "cashCheck": {
       "title": "Cash check",

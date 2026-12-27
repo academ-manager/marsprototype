@@ -1879,7 +1879,8 @@
         "promise_broken": "{{date}} dagi va'da buzildi: qaror kerak",
         "promise_today": "Bugun to'lashga va'da bergan",
         "waiting": "{{date}} gacha kutiladi"
-      }
+      },
+      "attended": "Qarzi 1 oydan oshgan, lekin darsga kelyapti (oxirgi dars: {{date}})"
     },
     "cashCheck": {
       "title": "Kassa tekshiruvi",

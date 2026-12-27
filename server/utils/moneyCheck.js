@@ -95,4 +95,11 @@ const debtStep = (call, today) => {
   return call.promiseDate === today ? 'promise_today' : 'waiting';
 };
 
-module.exports = { WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep };
+// PAY_DEBTOR_ATTENDING in docs/audit-catalog.md: in debt for more than a month and still coming to lessons.
+// lastVisit = the last lesson the student came to. An unknown start of the debt gives no signal.
+const MONTH_DAYS = 30;
+const VISIT_DAYS = 7;
+const attendsInDebt = (since, lastVisit, today) => !!since && !!lastVisit
+  && daysBetween(since, today) > MONTH_DAYS && daysBetween(lastVisit, today) <= VISIT_DAYS;
+
+module.exports = { VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep };

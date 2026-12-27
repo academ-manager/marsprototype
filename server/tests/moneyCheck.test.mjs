@@ -130,6 +130,20 @@ describe('money check: API', () => {
     ]);
   });
 
+  it('marks a student who is in debt for more than a month and still comes to lessons', async () => {
+    const attended = async () => (await call('get', '/debts')).body.debts.map((d) => d.attended);
+    const visit = (id, n, lesson_date, status = 'present') => ({ id, student_id: ID(n), lesson_date, status });
+    tables.balance_transactions[1].created_at = at('2026-11-25'); // 31 days
+    tables.balance_transactions[0].created_at = at('2026-11-01');
+    tables.attendance = [visit('v1', 1, '2026-12-19'), visit('v2', 1, '2026-12-22', 'late'), visit('v3', 1, '2026-12-25', 'absent'), visit('v4', 2, '2026-12-25')];
+    expect(await attended()).toEqual(['2026-12-22', null]); // the second debt has no known start
+    tables.balance_transactions[1].created_at = at('2026-11-26'); // exactly 30 days
+    expect(await attended()).toEqual([null, null]);
+    tables.balance_transactions[1].created_at = at('2026-11-25');
+    tables.attendance = [visit('v1', 1, '2026-12-18')]; // 8 days ago
+    expect(await attended()).toEqual([null, null]);
+  });
+
   it('records a call and forgets calls about an older debt', async () => {
     tables.debt_calls.push({ id: 'old', student_id: ID(1), result: 'refused', promise_date: null, created_at: at('2026-11-01') });
     expect((await call('get', '/debts')).body.debts[0].step).toBe('call');

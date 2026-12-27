@@ -7,7 +7,7 @@ const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
-const { WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
+const { VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
 
 const RESULTS = ['no_answer', 'promised', 'refused'];
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -44,16 +44,19 @@ const loadDebts = async () => {
 
   const ids = students.map((s) => s.id);
   const recent = { from: addDays(today, -RECENT_DAYS) };
-  const [history, calls, payments] = await Promise.all([
+  const [history, calls, payments, visits] = await Promise.all([
     forIds(ids, (part) => supabase.from('balance_transactions').select('id, student_id, amount, kind, created_at')
       .in('student_id', part).order('created_at').order('id')),
     forIds(ids, (part) => supabase.from('debt_calls').select('id, student_id, result, promise_date, created_at')
       .in('student_id', part).order('created_at').order('id')),
     forIds(ids, (part) => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at')
       .in('student_id', part), recent).order('id')),
+    forIds(ids, (part) => supabase.from('attendance').select('id, student_id, lesson_date')
+      .in('student_id', part).in('status', ['present', 'late']).gte('lesson_date', addDays(today, -VISIT_DAYS)).order('lesson_date').order('id')),
   ]);
 
   const historyOf = groupBy(history, 'student_id');
+  const visitsOf = groupBy(visits, 'student_id');
   const callsOf = groupBy(calls, 'student_id');
   const { problems } = matchPayments(payments.map(toPayment), history.filter((h) => h.kind === 'topup').map(toTopup));
   const missingOf = groupBy(problems.filter((p) => p.kind === 'not_on_balance'), 'studentId');
@@ -63,6 +66,7 @@ const loadDebts = async () => {
     const since = debtSince((historyOf.get(s.id) ?? []).map((h) => ({ amount: Number(h.amount), date: dayOf(h.created_at) })), balance);
     const row = callsOf.get(s.id)?.at(-1);
     const last = row ? { result: row.result, promiseDate: row.promise_date, date: dayOf(row.created_at) } : null;
+    const lastVisit = visitsOf.get(s.id)?.at(-1).lesson_date ?? null;
     // A call about an older debt, already paid, says nothing about this one.
     const call = last && (!since || last.date >= since) ? last : null;
     return {
@@ -74,6 +78,8 @@ const loadDebts = async () => {
       since,
       // Paid, but not on the balance: check it before calling.
       notOnBalance: (missingOf.get(s.id) ?? []).reduce((sum, p) => sum + p.amount, 0),
+      // More than a month in debt and still in class: the day of the last lesson, else null.
+      attended: attendsInDebt(since, lastVisit, today) ? lastVisit : null,
       lastCall: call,
       step: debtStep(call, today),
     };

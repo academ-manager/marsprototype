@@ -91,6 +91,9 @@ const DebtCalls = () => {
                       <div className="text-xs text-ink-soft">
                         {[d.groups.join(', '), d.status !== 'active' && t(`peoplePage.${d.status}`)].filter(Boolean).join(' · ') || t('students.noGroup')}
                       </div>
+                      {d.attended && (
+                        <p className="mt-1.5 text-xs font-medium text-ochre">{t('debtCalls.attended', { date: formatDate(d.attended, i18n.language, { day: 'numeric', month: 'long' }) })}</p>
+                      )}
                       {d.notOnBalance > 0 && (
                         <p className="mt-1.5 text-xs font-medium text-brick">{t('debtCalls.notOnBalance', { amount: money(d.notOnBalance) })}</p>
                       )}
