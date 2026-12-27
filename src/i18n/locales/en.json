@@ -104,7 +104,8 @@
       "purchaseRequests": "Purchase requests",
       "paymentPlan": "Payment plan",
       "payroll": "Payroll",
-      "ownerMoney": "Finance"
+      "ownerMoney": "Finance",
+      "moneyReport": "Report for the CEO"
     },
     "bell": {
       "title": "Notifications",
@@ -2052,7 +2053,7 @@
       "items": {
         "loss": "The month is expected to end with a loss",
         "cash_short": "Cash is short, days: {{count}}",
-        "plan_overdue": "Late payments: {{count}}",
+        "plan_overdue": "Payments the school is late with: {{count}}",
         "receipt": "Purchases where the receipt differs: {{count}}",
         "purchases": "Purchases waiting for a decision: {{count}}",
         "fines": "Fines waiting for a decision: {{count}}",
@@ -2061,8 +2062,8 @@
         "cash_extra": "Too much cash, days: {{count}}",
         "cash_not_counted": "Days when the cash was not counted: {{count}}",
         "records": "Payments and balances that do not match: {{count}}",
-        "plan_soon": "Payments in the next 7 days: {{count}}",
-        "plan_unknown": "Payments without a day or an amount: {{count}}",
+        "plan_soon": "The school has to pay in the next 7 days: {{count}}",
+        "plan_unknown": "Payments of the school without a day or an amount: {{count}}",
         "spike": "Expenses that grew too much: {{count}}"
       },
       "unknown": "Not counted, unknown amount: {{count}}",
@@ -2081,6 +2082,36 @@
       "noCash": "No differences in the counted days",
       "spikes": "Expenses that grew by more than 50%",
       "spikeLine": "Last month {{before}}, this month {{now}}"
+    },
+    "moneyReport": {
+      "title": "Money report for the CEO",
+      "hint": "A ready text with the numbers of the site. The site sends it to nobody: copy it yourself.",
+      "period": "Period",
+      "day": "Day",
+      "week": "Week",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy: select the text by hand",
+      "dayTitle": "Money report of the day: {{date}}",
+      "weekTitle": "Money report of the week: {{from}} to {{to}}",
+      "notFinished": {
+        "day": "The day is not over, the numbers may change.",
+        "week": "The week is not over, the numbers may change."
+      },
+      "money": "MONEY",
+      "before": "7 days earlier: {{amount}}",
+      "expenses": "Expenses",
+      "salaries": "Salaries of teachers",
+      "result": "Left (payments - expenses - salaries)",
+      "cash": "CASH",
+      "noCash": "No cash in these days",
+      "notCounted": "cash not counted, should be {{expected}}",
+      "cashOk": "correct, {{counted}}",
+      "cashShort": "{{amount}} is missing (should be {{expected}}, counted {{counted}})",
+      "cashExtra": "{{amount}} too much (should be {{expected}}, counted {{counted}})",
+      "now": "STATE ON {{date}}",
+      "expected": "Expected profit of the month",
+      "source": "Source: Mars Space. The numbers are counted by the site. Please check and confirm."
     }
   }
 }

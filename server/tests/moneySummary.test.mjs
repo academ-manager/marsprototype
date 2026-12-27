@@ -83,6 +83,62 @@ describe('money summary', () => {
     expect(await read()).toMatchObject({ incomeBefore: 100, forecast: { income: 150 } });
   });
 
+  describe('report', () => {
+    const report = (query, who = 'Owner') => as(who, `money-summary/report${query}`);
+    beforeEach(() => {
+      const paid = (id, amount, time) => ({ id, student_id: 's', amount, method: 'card', paid_at: time });
+      tables.payments = [
+        paid('a', 100, '2026-12-13T23:59:00+05:00'), // Sunday, the week before
+        paid('b', 20, '2026-12-14T00:01:00+05:00'), // Monday, still the 13th in UTC
+        paid('c', 3, at('2026-12-20')), paid('d', 7000, at('2026-12-06')),
+      ];
+      tables.expenses = [['rent', 5, '2026-12-14'], ['other', 9, '2026-12-20'], ['rent', 1, '2026-12-15'], ['rent', 40, '2026-12-07']]
+        .map(([category, amount, expense_date], i) => ({ id: `e${i}`, category, amount, expense_date }));
+      tables.teacher_salaries = [{ id: 'z', teacher_id: 't', period: '2026-11', amount: 2, paid_at: at('2026-12-16') }];
+    });
+
+    it('counts a week from Monday to Sunday in Tashkent and compares it with the week before', async () => {
+      const body = await report('?period=week&date=2026-12-16');
+      expect(body).toMatchObject({ from: '2026-12-14', to: '2026-12-20', before: { from: '2026-12-07', to: '2026-12-13' }, finished: false });
+      expect(body.totals).toEqual({ income: 23, expenses: 15, byCategory: [{ category: 'other', amount: 9 }, { category: 'rent', amount: 6 }], salaries: 2, result: 6 });
+      expect(body.totalsBefore).toMatchObject({ income: 100, expenses: 40, salaries: 0, result: 60 });
+      expect((await report('?period=week&date=2026-12-13')).finished).toBe(true);
+    });
+
+    it('compares an unfinished week only with the same days', async () => {
+      vi.setSystemTime(new Date(at('2026-12-16')));
+      const body = await report('?period=week');
+      vi.setSystemTime(new Date(at('2026-12-20')));
+      expect(body).toMatchObject({ from: '2026-12-14', to: '2026-12-16', before: { from: '2026-12-07', to: '2026-12-09' } });
+    });
+
+    it('reports one day, today by default', async () => {
+      expect(await report('')).toMatchObject({ period: 'day', from: '2026-12-20', to: '2026-12-20', finished: false, totals: { income: 3, expenses: 9, result: -6 }, totalsBefore: { income: 100 } });
+      expect(await report('?date=2026-12-14')).toMatchObject({ finished: true, totals: { income: 20 } });
+    });
+
+    it('takes the cash days of both months when a week crosses them', async () => {
+      tables.cash_counts = [{ count_date: '2026-11-30', counted: 5 }, { count_date: '2026-12-01', counted: 6 }, { count_date: '2026-12-08', counted: 7 }];
+      expect((await report('?period=week&date=2026-12-02')).cashDays.map((d) => d.date)).toEqual(['2026-11-30', '2026-12-01']);
+    });
+
+    it('has the same state as the money screen, and hides the open fines from the Financier', async () => {
+      tables.fines = [{ id: 'f1', user_id: 't1', amount: 20, status: 'issued', issued_at: at('2026-10-04') }];
+      const kinds = (body) => body.now.attention.map((a) => a.kind);
+      const owner = await report('');
+      const screen = await read();
+      expect(kinds(owner)).toEqual(screen.attention.map((a) => a.kind));
+      expect(owner.now.expected).toBe(screen.forecast.expected);
+      expect(kinds(owner)).toContain('fines');
+      expect(kinds(await report('', 'Financier'))).not.toContain('fines');
+    });
+
+    it('refuses a wrong period, a wrong or future day and other roles', async () => {
+      for (const query of ['?period=year', '?date=2026-02-30', '?date=2026-12-21', '?date=x']) expect((await report(query)).status).toBe(400);
+      for (const who of ['Admin', 'Teacher', 'Student', 'HR']) expect((await report('', who)).status).toBe(403);
+    });
+  });
+
   it('is only for the CEO and the auditor', async () => {
     expect((await as('Auditor', 'money-summary')).status).toBe(200);
     for (const who of ['Admin', 'Financier', 'Teacher', 'Student', 'HR']) expect((await as(who, 'money-summary')).status).toBe(403);

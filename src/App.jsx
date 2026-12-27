@@ -28,6 +28,7 @@ const AdminTelegram = lazy(() => import('./pages/Admin/Telegram'));
 const Settings = lazy(() => import('./pages/Admin/Settings'));
 const Subjects = lazy(() => import('./pages/shared/Subjects'));
 const Expenses = lazy(() => import('./pages/shared/Expenses'));
+const MoneyReport = lazy(() => import('./pages/shared/MoneyReport'));
 const Payroll = lazy(() => import('./pages/shared/Payroll'));
 const PaymentPlan = lazy(() => import('./pages/shared/PaymentPlan'));
 const PurchaseRequests = lazy(() => import('./pages/shared/PurchaseRequests'));
@@ -148,6 +149,7 @@ const AppRoutes = () => {
             }
           >
             <Route index element={<FinanceOverview />} />
+            <Route path="money-report" element={<MoneyReport />} />
             <Route path="payments" element={<Payments />} />
             <Route path="salaries" element={<Salaries />} />
             <Route path="debts" element={<Students debts />} />
@@ -235,6 +237,7 @@ const AppRoutes = () => {
             <Route path="accounts" element={<OwnerAccounts />} />
             <Route path="fines" element={<OwnerFines />} />
             <Route path="money" element={<OwnerMoney />} />
+            <Route path="money-report" element={<MoneyReport />} />
             <Route path="penalties" element={<OwnerPenalties />} />
             <Route path="password" element={<OwnerPassword />} />
           </Route>

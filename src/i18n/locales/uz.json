@@ -104,7 +104,8 @@
       "purchaseRequests": "Xarid arizalari",
       "paymentPlan": "To'lov taqvimi",
       "payroll": "Oylik hisobi",
-      "ownerMoney": "Moliya"
+      "ownerMoney": "Moliya",
+      "moneyReport": "CEO hisoboti"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -2052,7 +2053,7 @@
       "items": {
         "loss": "Oy zarar bilan tugashi kutilyapti",
         "cash_short": "Kassa kam chiqqan kunlar: {{count}}",
-        "plan_overdue": "Kechikkan to'lovlar: {{count}}",
+        "plan_overdue": "Maktab kechiktirgan to'lovlar: {{count}}",
         "receipt": "Cheki mos kelmagan xaridlar: {{count}}",
         "purchases": "Qaror kutayotgan xaridlar: {{count}}",
         "fines": "Qaror kutayotgan jarimalar: {{count}}",
@@ -2061,8 +2062,8 @@
         "cash_extra": "Kassa ortiq chiqqan kunlar: {{count}}",
         "cash_not_counted": "Kassa sanalmagan kunlar: {{count}}",
         "records": "To'lov va balans mos kelmagan holatlar: {{count}}",
-        "plan_soon": "7 kun ichidagi to'lovlar: {{count}}",
-        "plan_unknown": "Muddati yoki summasi noma'lum to'lovlar: {{count}}",
+        "plan_soon": "Maktab yaqin 7 kunda to'lashi kerak: {{count}}",
+        "plan_unknown": "Maktab to'lovlari, muddati yoki summasi noma'lum: {{count}}",
         "spike": "Keskin oshgan xarajat turlari: {{count}}"
       },
       "unknown": "Hisobga kirmagan, noma'lum to'lovlar: {{count}}",
@@ -2081,6 +2082,36 @@
       "noCash": "Sanalgan kunlarda farq yo'q",
       "spikes": "50% dan ko'p oshgan xarajatlar",
       "spikeLine": "O'tgan oy {{before}}, shu oy {{now}}"
+    },
+    "moneyReport": {
+      "title": "CEO uchun moliya hisoboti",
+      "hint": "Sayt raqamlaridan tayyor matn. Sayt uni hech kimga yubormaydi, o'zingiz nusxa olasiz.",
+      "period": "Davr",
+      "day": "Kunlik",
+      "week": "Haftalik",
+      "copy": "Nusxa olish",
+      "copied": "Nusxa olindi",
+      "copyFailed": "Nusxa olinmadi: matnni qo'lda belgilang",
+      "dayTitle": "Kunlik moliya hisoboti: {{date}}",
+      "weekTitle": "Haftalik moliya hisoboti: {{from}} – {{to}}",
+      "notFinished": {
+        "day": "Kun tugamagan, raqamlar o'zgarishi mumkin.",
+        "week": "Hafta tugamagan, raqamlar o'zgarishi mumkin."
+      },
+      "money": "PUL",
+      "before": "7 kun oldin: {{amount}}",
+      "expenses": "Xarajatlar",
+      "salaries": "O'qituvchilar maoshi",
+      "result": "Qoldi (to'lov - xarajat - maosh)",
+      "cash": "KASSA",
+      "noCash": "Bu kunlarda naqd pul bo'lmagan",
+      "notCounted": "kassa sanalmagan, bo'lishi kerak {{expected}}",
+      "cashOk": "to'g'ri, {{counted}}",
+      "cashShort": "{{amount}} kam (bo'lishi kerak {{expected}}, sanalgan {{counted}})",
+      "cashExtra": "{{amount}} ortiq (bo'lishi kerak {{expected}}, sanalgan {{counted}})",
+      "now": "{{date}} HOLATI",
+      "expected": "Oy oxirigacha kutilgan foyda",
+      "source": "Manba: Mars Space. Raqamlarni sayt hisoblagan. Tekshirib, tasdiqlang."
     }
   }
 }
