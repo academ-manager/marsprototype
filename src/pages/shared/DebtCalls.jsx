@@ -9,14 +9,17 @@ import { api, errorText } from '../../lib/api';
 import { useFetch } from '../../lib/useFetch';
 import { todayIso, formatDate } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
+import LowBalances from './LowBalances';
 
 const RESULTS = ['no_answer', 'promised', 'refused'];
 const TO_CALL = ['call', 'call_again', 'promise_today'];
-const TO_DECIDE = ['refused', 'promise_broken'];
+const TO_DECIDE = ['refused', 'promise_broken', 'wait_over'];
+const TO_DO = ['freeze', 'stop']; // the CEO decided, a person has to do it
+const QUIET = ['waiting', 'wait', 'frozen', 'stopped'];
 
 const tone = (step) => {
-  if (TO_DECIDE.includes(step)) return 'bg-brick-tint text-brick';
-  return step === 'waiting' ? 'bg-sky-tint text-sky' : 'bg-ochre-tint text-ochre';
+  if (TO_DECIDE.includes(step) || TO_DO.includes(step)) return 'bg-brick-tint text-brick';
+  return QUIET.includes(step) ? 'bg-sky-tint text-sky' : 'bg-ochre-tint text-ochre';
 };
 
 // Admin and Financier: students with a balance below zero, and what each of them answered on the phone.
@@ -104,8 +107,9 @@ const DebtCalls = () => {
                     </td>
                     <td className="px-5 py-3.5">
                       <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold ${tone(d.step)}`}>
-                        {t(`debtCalls.steps.${d.step}`, { date: formatDate(d.lastCall?.promiseDate, i18n.language, { day: 'numeric', month: 'long' }) })}
+                        {t(`debtCalls.steps.${d.step}`, { date: formatDate(d.stepDate, i18n.language, { day: 'numeric', month: 'long' }) })}
                       </span>
+                      {d.decision?.note && <p className="mt-1.5 max-w-[260px] text-xs text-ink-soft">{t('debtCalls.ceoNote', { note: d.decision.note })}</p>}
                     </td>
                     <td className="px-5 py-3.5 text-right">
                       <button
@@ -125,6 +129,8 @@ const DebtCalls = () => {
           </div>
         </>
       )}
+
+      <LowBalances />
 
       {form && (
         <Modal title={t('debtCalls.recordFor', { name: form.student.studentName })} onClose={() => setForm(null)}>

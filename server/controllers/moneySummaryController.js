@@ -6,7 +6,7 @@ const { tashkentNow } = require('../utils/schedule');
 const { isRealDate } = require('../utils/attendance');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { PERIODS, reportRanges, totals } = require('../utils/moneyReport');
-const { attention, topDebts, owedSalaries } = require('../utils/moneySummary');
+const { attention, topDebts, debtsToDecide, owedSalaries } = require('../utils/moneySummary');
 const { loadSpikes } = require('../utils/expenseWatch');
 const { loadPayroll } = require('../utils/payrollData');
 const { loadPlan } = require('./paymentPlanController');
@@ -23,6 +23,9 @@ const loadFines = async (viewer) => {
   return data.filter((f) => !hidden.includes(f.user_id)).map((f) => ({ amount: Number(f.amount) }));
 };
 
+// Fines are the business of the CEO: the Financier sees only the ones that change a salary.
+const visibleTo = (viewer, items) => items.filter((item) => item.kind !== 'fines' || viewer.role !== 'Financier');
+
 // The state of the money now. The numbers come from the same functions as the other pages, so two pages cannot disagree.
 const loadState = async (viewer, today) => {
   const month = today.slice(0, 7);
@@ -36,7 +39,7 @@ const loadState = async (viewer, today) => {
   };
 };
 
-// Everything the CEO needs about the money of this month in one answer.
+// The money of this month in one answer: the first page of the Financier, the money screen of the CEO.
 const getMoneySummary = async (req, res) => {
   const { date: today } = tashkentNow();
   try {
@@ -44,12 +47,12 @@ const getMoneySummary = async (req, res) => {
     return res.json({
       today,
       month: today.slice(0, 7),
-      attention: items,
+      attention: visibleTo(req.user, items),
       forecast: plan.forecast,
       owed,
       incomeBefore: plan.incomeBefore,
       history: plan.history,
-      debts: { total: debts.total, count: debts.debts.length, top: topDebts(debts.debts) },
+      debts: { total: debts.total, count: debts.debts.length, top: topDebts(debts.debts), decide: debtsToDecide(debts.debts) },
       spikes,
       cashDays: cash.days.filter((d) => d.difference),
     });
@@ -96,8 +99,7 @@ const getMoneyReport = async (req, res) => {
       totalsBefore: totals(money, before),
       cashDays: checks.flatMap((c) => c.days).filter((d) => d.date >= from && d.date <= to).sort((a, b) => a.date.localeCompare(b.date)),
       now: {
-        // Fines are the business of the CEO: the Financier sees only the ones that change a salary.
-        attention: state.attention.filter((item) => item.kind !== 'fines' || req.user.role !== 'Financier')
+        attention: visibleTo(req.user, state.attention)
           .map(({ level, kind, count, amount }) => ({ level, kind, count, amount })),
         debts: { total: state.debts.total, count: state.debts.debts.length },
         expected: state.plan.forecast.expected,

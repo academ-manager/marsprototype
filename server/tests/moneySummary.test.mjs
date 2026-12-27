@@ -72,12 +72,81 @@ describe('money summary', () => {
       ['decide', 'purchases', 1, 80], ['decide', 'fines', 1, 20], ['decide', 'no_rate', 1, null], ['decide', 'debts', 1, 300],
       ['check', 'spike', 1, 101], ['check', 'cash_extra', 1, 5], ['check', 'cash_not_counted', 1, null], ['check', 'plan_soon', 1, 30], ['check', 'plan_unknown', 1, null],
     ]);
-    expect(body.debts).toMatchObject({ total: 400, count: 2, top: [{ studentId: 's1', step: 'promise_broken', promiseDate: '2026-12-10' }, { studentId: 's2' }] });
+    expect(body.debts).toMatchObject({ total: 400, count: 2, top: [{ studentId: 's1', step: 'promise_broken', stepDate: '2026-12-10' }, { studentId: 's2' }], decide: [{ studentId: 's1' }] });
     expect(body.spikes).toEqual([{ category: 'rent', before: 200, now: 301, percent: 51 }]);
     expect(body.cashDays.map((d) => d.difference)).toEqual([5, -40]);
     // The same numbers as on the other pages.
     expect((await as('Owner', 'payment-plan')).forecast).toEqual(body.forecast);
     expect((await as('Financier', 'finance/debts')).total).toBe(body.debts.total);
+  });
+
+  it('gives the Financier the numbers of the CEO, but not the fines', async () => {
+    tables.fines = [{ id: 'f1', user_id: 't1', amount: 20, status: 'issued', issued_at: at('2026-10-04') }];
+    tables.planned_payments = [plan('tax', null, null)];
+    const owner = await read();
+    const financier = await as('Financier', 'money-summary');
+    expect(owner.attention.map((a) => a.kind)).toEqual(['fines', 'plan_unknown']);
+    expect(financier).toEqual({ ...owner, attention: owner.attention.slice(1) });
+  });
+
+  describe('decision about a debt', () => {
+    const ID = (n) => `00000000-0000-4000-8000-00000000000${n}`;
+    const decide = (body, id = ID(1), who = 'Owner') => {
+      role = who;
+      return request(app).post(`/api/money-summary/debts/${id}/decision`).set('Cookie', 'sessionId=s; deviceId=d').send(body);
+    };
+    const debt = async () => (await as('Financier', 'finance/debts')).debts.find((d) => d.studentId === ID(1));
+    const kinds = async () => (await read()).attention.map((a) => a.kind).filter((k) => k.startsWith('debts'));
+    const group = { group: { name: 'G', status: 'active' } };
+    beforeEach(() => {
+      vi.setSystemTime(new Date(at('2026-12-20')));
+      tables.debt_decisions = [];
+      tables.users = [{ ...student(ID(1), -300), groups: [group] }, student(ID(2), -100)];
+      tables.balance_transactions = [{ id: 'b', student_id: ID(1), amount: -300, kind: 'lesson', created_at: at('2026-12-01') }];
+      tables.debt_calls = [{ id: 'c1', student_id: ID(1), result: 'refused', promise_date: null, created_at: at('2026-12-05') }];
+    });
+    afterAll(() => { vi.setSystemTime(new Date(at('2026-12-20'))); });
+
+    it('is made only by the CEO, only for a debt that needs it, and only for a near day', async () => {
+      for (const who of ['Financier', 'Admin', 'Auditor']) expect((await decide({ decision: 'freeze' }, ID(1), who)).status).toBe(403);
+      for (const body of [{}, { decision: 'x' }, { decision: 'wait' }, { decision: 'wait', until: '2026-12-19' }, { decision: 'wait', until: '2027-12-25' }]) expect((await decide(body)).status).toBe(400);
+      expect((await decide({ decision: 'freeze' }, ID(2))).status).toBe(409); // nobody has called yet
+      expect(tables.debt_decisions).toEqual([]);
+    });
+
+    it('waits until the day, and no call can hide it', async () => {
+      expect(await kinds()).toEqual(['debts']);
+      expect((await decide({ decision: 'wait', until: '2026-12-25', note: ' ok ' })).status).toBe(201);
+      tables.debt_calls.push({ id: 'c2', student_id: ID(1), result: 'refused', promise_date: null, created_at: at('2026-12-21') });
+      expect(await debt()).toMatchObject({ step: 'wait', stepDate: '2026-12-25', decision: { note: 'ok' } });
+      expect(await kinds()).toEqual([]);
+      vi.setSystemTime(new Date(at('2026-12-26')));
+      expect((await debt()).step).toBe('wait_over');
+      expect(await kinds()).toEqual(['debts']);
+    });
+
+    it('stays on the list until a person carries it out, and can be changed', async () => {
+      await decide({ decision: 'stop' });
+      expect([(await debt()).step, await kinds()]).toEqual(['stop', ['debts_undone']]);
+      tables.users[0].groups = [];
+      expect([(await debt()).step, await kinds()]).toEqual(['stopped', []]);
+      tables.users[0].groups = [group];
+      vi.setSystemTime(new Date(at('2026-12-21')));
+      await decide({ decision: 'freeze' });
+      expect((await debt()).step).toBe('freeze');
+      tables.users[0].status = 'frozen';
+      expect((await debt()).step).toBe('frozen');
+    });
+
+    it('says nothing about a newer debt', async () => {
+      await decide({ decision: 'freeze' });
+      tables.balance_transactions.push(
+        { id: 'b2', student_id: ID(1), amount: 300, kind: 'topup', created_at: at('2026-12-22') },
+        { id: 'b3', student_id: ID(1), amount: -300, kind: 'lesson', created_at: at('2026-12-23') },
+      );
+      vi.setSystemTime(new Date(at('2026-12-24')));
+      expect(await debt()).toMatchObject({ step: 'call', decision: null });
+    });
   });
 
   it('shows the salaries nobody has paid yet, without counting a planned one twice', () => {
@@ -201,8 +270,8 @@ describe('money summary', () => {
     });
   });
 
-  it('is only for the CEO and the auditor', async () => {
+  it('is only for the CEO, the auditor and the Financier', async () => {
     expect((await as('Auditor', 'money-summary')).status).toBe(200);
-    for (const who of ['Admin', 'Financier', 'Teacher', 'Student', 'HR']) expect((await as(who, 'money-summary')).status).toBe(403);
+    for (const who of ['Admin', 'Teacher', 'Student', 'HR']) expect((await as(who, 'money-summary')).status).toBe(403);
   });
 });

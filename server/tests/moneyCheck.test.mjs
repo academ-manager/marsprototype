@@ -265,3 +265,19 @@ describe('cash message', () => {
     expect(told).toHaveLength(2);
   });
 });
+
+describe('low balances', () => {
+  it('lists active students who cannot pay for the next lesson', async () => {
+    const row = (n, balance, extra) => student(n, balance, extra);
+    tables.users = [row(1, 89999), row(2, 90000), row(3, -1), row(4, 0), row(5, 0, { status: 'frozen' }), row(6, 0, { groups: [] }), row(7, 50)];
+    tables.balance_transactions = [];
+    tables.payments = [{ id: 'p', student_id: ID(7), amount: 500, method: 'cash', paid_at: at('2026-12-25') }];
+    const { status, body } = await call('get', '/low-balances');
+    expect(status).toBe(200);
+    expect(body.lessonPrice).toBe(90000);
+    // Student 7 has paid, but the balance does not know it yet: the page warns instead of reminding.
+    expect(body.students.map((s) => [s.studentId, s.balance, s.notOnBalance])).toEqual([[ID(4), 0, 0], [ID(7), 50, 500], [ID(1), 89999, 0]]);
+    role = 'Teacher';
+    expect((await call('get', '/low-balances')).status).toBe(403);
+  });
+});

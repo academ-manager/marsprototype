@@ -337,15 +337,7 @@
       "currency": "UZS",
       "overviewTitle": "Finance",
       "overviewSubtitle": "Money in and out of the school.",
-      "students": "Active students",
-      "debtors": "Debtors",
-      "revenue": "Paid this month",
-      "salaries": "Salaries this month",
-      "net": "Left after salaries",
       "history": "Last 6 months",
-      "revenueLegend": "Student payments",
-      "salariesLegend": "Teacher salaries",
-      "seeDebtors": "Show debtors",
       "paymentsTitle": "Payments",
       "paymentsSubtitle": "Everything students have paid.",
       "addPayment": "Record a payment",
@@ -976,7 +968,9 @@
       "only_a_payment_written_twice_can_be_cancelled": "Only a payment written twice can be cancelled",
       "agent_access_is_not_configured": "Agent access is not configured",
       "invalid_agent_key": "Invalid agent key",
-      "this_lesson_does_not_need_a_charge": "This lesson does not need a charge"
+      "this_lesson_does_not_need_a_charge": "This lesson does not need a charge",
+      "choose_a_day_within_the_next_90_days": "Choose a day within the next 90 days",
+      "this_debt_does_not_need_a_decision_now": "This debt does not need a decision now"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1458,7 +1452,8 @@
           "cancel": "cancelled the fine: {{amount}}"
         },
         "debt": {
-          "call": "recorded a debt call to {{target}}"
+          "call": "recorded a debt call to {{target}}",
+          "decide": "decided what to do about the debt of {{target}}"
         },
         "cash": {
           "count": "counted the cash of {{date}}: {{amount}}",
@@ -1881,9 +1876,16 @@
         "refused": "Refused: decision needed",
         "promise_broken": "Promise of {{date}} broken: decision needed",
         "promise_today": "Promised to pay today",
-        "waiting": "Waiting until {{date}}"
+        "waiting": "Waiting until {{date}}",
+        "wait": "The CEO allowed to wait until {{date}}",
+        "wait_over": "The CEO's term is over ({{date}}): decide again",
+        "freeze": "CEO decision: freeze the student",
+        "stop": "CEO decision: end the lessons",
+        "frozen": "Frozen, the debt remains",
+        "stopped": "Lessons ended, the debt remains"
       },
-      "attended": "In debt for more than a month, but still in class (last lesson: {{date}})"
+      "attended": "In debt for more than a month, but still in class (last lesson: {{date}})",
+      "ceoNote": "CEO note: {{note}}"
     },
     "cashCheck": {
       "title": "Cash check",
@@ -2080,7 +2082,8 @@
         "records": "Payments and balances that do not match: {{count}}",
         "plan_soon": "The school has to pay in the next 7 days: {{count}}",
         "plan_unknown": "Payments of the school without a day or an amount: {{count}}",
-        "spike": "Expenses that grew too much: {{count}}"
+        "spike": "Expenses that grew too much: {{count}}",
+        "debts_undone": "Debtors whose CEO decision is not carried out yet: {{count}}"
       },
       "unknown": "Not counted, unknown amount: {{count}}",
       "change": "{{percent}} against the same days of last month",
@@ -2130,6 +2133,29 @@
       "now": "STATE ON {{date}}",
       "expected": "Expected profit of the month",
       "source": "Source: Mars Space. The numbers are counted by the site. Please check and confirm."
+    },
+    "debtDecision": {
+      "title": "Decisions about debtors",
+      "hint": "Debts where calls did not help. You decide, the admin carries it out.",
+      "decide": "Decide",
+      "change": "Change the decision",
+      "for": "Decision: {{name}}",
+      "decision": "Decision",
+      "until": "Wait until",
+      "saved": "The decision is saved",
+      "options": {
+        "wait": "Wait, the lessons go on",
+        "freeze": "Freeze: the lessons are paused",
+        "stop": "End the lessons"
+      }
+    },
+    "lowBalance": {
+      "title": "Balance is running out",
+      "hint": "Students who cannot pay for the next lesson. Copy the text and send it yourself.",
+      "copy": "Reminder text",
+      "empty": "Everybody can pay for the next lesson",
+      "notOnBalance": "{{amount}} is paid, but not on the balance. Check it before reminding.",
+      "text": "Hello! {{name}} has {{balance}} left on the balance, one lesson costs {{price}}. Please top up the balance before the next lesson. Thank you!"
     }
   }
 }

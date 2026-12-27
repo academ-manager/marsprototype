@@ -1,6 +1,7 @@
 // The money screen of the CEO: what needs attention, the worst first. Pure functions.
 
-const DECIDE_STEPS = ['refused', 'promise_broken']; // debts where one more call does not help
+const { DECIDE_STEPS, TO_DO_STEPS } = require('./moneyCheck');
+
 const TOP_DEBTS = 5;
 
 const sumOf = (rows, field) => rows.reduce((total, row) => total + (row[field] ?? 0), 0);
@@ -32,13 +33,17 @@ const attention = ({ plan, forecast, debts, cash, requests, fines, payroll, spik
   // Today is not over yet, so nobody is late with it.
   add('check', 'cash_not_counted', cash.days.filter((d) => d.counted === null && d.date < today), null);
   add('check', 'records', cash.problems, null);
+  const undone = debts.filter((d) => TO_DO_STEPS.includes(d.step));
+  add('check', 'debts_undone', undone, sumOf(undone, 'debt'));
   add('check', 'plan_soon', state('soon'), sumOf(state('soon'), 'left'), '/owner/payment-plan');
   add('check', 'plan_unknown', plan.filter((row) => row.state !== 'paid' && (row.left === null || !row.dueDate)), null, '/owner/payment-plan');
   return items;
 };
 
-const topDebts = (debts) => [...debts].sort((a, b) => b.debt - a.debt).slice(0, TOP_DEBTS)
-  .map(({ studentId, studentName, debt, since, step, lastCall }) => ({ studentId, studentName, debt, since, step, promiseDate: lastCall?.promiseDate ?? null }));
+const debtLine = ({ studentId, studentName, debt, since, step, stepDate }) => ({ studentId, studentName, debt, since, step, stepDate });
+const topDebts = (debts) => [...debts].sort((a, b) => b.debt - a.debt).slice(0, TOP_DEBTS).map(debtLine);
+// Debts that wait for the CEO first, then the decisions nobody has carried out yet.
+const debtsToDecide = (debts) => [DECIDE_STEPS, TO_DO_STEPS].flatMap((steps) => debts.filter((d) => steps.includes(d.step)).map(debtLine));
 
 // Salaries of the lessons already held this month that nobody has paid yet. They are paid in the next month,
 // so the expected profit does not hold them and the CEO has to see them next to it.
@@ -50,4 +55,4 @@ const owedSalaries = (payroll, plan, month) => {
   return { amount: sumOf(rows, 'left'), unknown: rows.filter((row) => row.total === null).length };
 };
 
-module.exports = { attention, topDebts, owedSalaries };
+module.exports = { attention, topDebts, debtsToDecide, owedSalaries };

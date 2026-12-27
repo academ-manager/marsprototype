@@ -8,9 +8,11 @@ const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
-const { VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
+const { DECIDE_STEPS, TO_DO_STEPS, VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
 
 const RESULTS = ['no_answer', 'promised', 'refused'];
+const DECISIONS = ['wait', 'freeze', 'stop'];
+const MAX_WAIT_DAYS = 90; // our own choice: a mistyped year must not hide a debt
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const IDS_PER_QUERY = 100; // a longer list of ids does not fit into the address of a request
 const RECENT_DAYS = 60; // how far back a payment missing on the balance is looked for
@@ -34,6 +36,16 @@ const forIds = async (ids, makeQuery) => {
 
 const groupBy = (rows, key) => rows.reduce((map, row) => map.set(row[key], [...(map.get(row[key]) ?? []), row]), new Map());
 
+// Paid in the last days, but not written on the balance: { studentId: amount }.
+const missingOnBalance = (payments, topups) => {
+  const { problems } = matchPayments(payments.map(toPayment), topups.map(toTopup));
+  return problems.filter((p) => p.kind === 'not_on_balance')
+    .reduce((map, p) => map.set(p.studentId, (map.get(p.studentId) ?? 0) + p.amount), new Map());
+};
+const recentPayments = (ids, today) => forIds(ids, (part) => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at')
+  .in('student_id', part), { from: addDays(today, -RECENT_DAYS) }).order('id'));
+const activeGroups = (student) => student.groups.filter((g) => g.group?.status === 'active').map((g) => g.group.name);
+
 // Students whose balance is below zero: how much, since when, and what to do next. An error is thrown.
 const loadDebts = async () => {
   const today = tashkentNow().date;
@@ -44,14 +56,14 @@ const loadDebts = async () => {
   if (error) throw error;
 
   const ids = students.map((s) => s.id);
-  const recent = { from: addDays(today, -RECENT_DAYS) };
-  const [history, calls, payments, visits] = await Promise.all([
+  const [history, calls, decisions, payments, visits] = await Promise.all([
     forIds(ids, (part) => supabase.from('balance_transactions').select('id, student_id, amount, kind, created_at')
       .in('student_id', part).order('created_at').order('id')),
     forIds(ids, (part) => supabase.from('debt_calls').select('id, student_id, result, promise_date, created_at')
       .in('student_id', part).order('created_at').order('id')),
-    forIds(ids, (part) => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at')
-      .in('student_id', part), recent).order('id')),
+    forIds(ids, (part) => supabase.from('debt_decisions').select('id, student_id, decision, until_date, note, created_at')
+      .in('student_id', part).order('created_at').order('id')),
+    recentPayments(ids, today),
     forIds(ids, (part) => supabase.from('attendance').select('id, student_id, lesson_date')
       .in('student_id', part).in('status', ['present', 'late']).gte('lesson_date', addDays(today, -VISIT_DAYS)).order('lesson_date').order('id')),
   ]);
@@ -59,8 +71,8 @@ const loadDebts = async () => {
   const historyOf = groupBy(history, 'student_id');
   const visitsOf = groupBy(visits, 'student_id');
   const callsOf = groupBy(calls, 'student_id');
-  const { problems } = matchPayments(payments.map(toPayment), history.filter((h) => h.kind === 'topup').map(toTopup));
-  const missingOf = groupBy(problems.filter((p) => p.kind === 'not_on_balance'), 'studentId');
+  const decisionsOf = groupBy(decisions, 'student_id');
+  const missing = missingOnBalance(payments, history.filter((h) => h.kind === 'topup'));
 
   const debts = students.map((s) => {
     const balance = Number(s.balance);
@@ -70,19 +82,26 @@ const loadDebts = async () => {
     const lastVisit = visitsOf.get(s.id)?.at(-1).lesson_date ?? null;
     // A call about an older debt, already paid, says nothing about this one.
     const call = last && (!since || last.date >= since) ? last : null;
+    const said = decisionsOf.get(s.id)?.at(-1);
+    const decision = said && (!since || dayOf(said.created_at) >= since)
+      ? { decision: said.decision, until: said.until_date, note: said.note, date: dayOf(said.created_at) } : null;
+    const groups = activeGroups(s);
     return {
       studentId: s.id,
       studentName: s.full_name,
       status: s.status,
-      groups: s.groups.filter((g) => g.group?.status === 'active').map((g) => g.group.name),
+      groups,
       debt: -balance,
       since,
       // Paid, but not on the balance: check it before calling.
-      notOnBalance: (missingOf.get(s.id) ?? []).reduce((sum, p) => sum + p.amount, 0),
+      notOnBalance: missing.get(s.id) ?? 0,
       // More than a month in debt and still in class: the day of the last lesson, else null.
       attended: attendsInDebt(since, lastVisit, today) ? lastVisit : null,
       lastCall: call,
-      step: debtStep(call, today),
+      decision,
+      step: debtStep(call, today, decision, { status: s.status, groups }),
+      // The day the step speaks about: the end of the CEO's term, or the promised day.
+      stepDate: decision ? decision.until : call?.promiseDate ?? null,
     };
   }).sort((a, b) => b.debt - a.debt);
 
@@ -91,6 +110,53 @@ const loadDebts = async () => {
 
 const listDebts = async (req, res) => {
   try { return res.json(await loadDebts()); } catch (error) { return handleDbError(error, res); }
+};
+
+// Students who can pay for no more than the lesson before the debt: remind them before the balance goes below zero.
+// The page gives a ready text, the site sends it to nobody.
+const listLowBalances = async (req, res) => {
+  try {
+    const { data, error } = await fetchAll(() => supabase
+      .from('users')
+      .select('id, full_name, balance, groups:group_students!group_students_student_id_fkey(group:groups(name, status))')
+      .eq('role', 'Student').eq('status', 'active').gte('balance', 0).lt('balance', LESSON_PRICE).order('id'));
+    if (error) throw error;
+    const students = data.filter((s) => activeGroups(s).length); // nobody else has a next lesson
+    const ids = students.map((s) => s.id);
+    const [payments, topups] = await Promise.all([
+      recentPayments(ids, tashkentNow().date),
+      forIds(ids, (part) => supabase.from('balance_transactions').select('id, student_id, amount, created_at').eq('kind', 'topup').in('student_id', part).order('id')),
+    ]);
+    const missing = missingOnBalance(payments, topups);
+    return res.json({
+      lessonPrice: LESSON_PRICE,
+      students: students.map((s) => ({
+        studentId: s.id, studentName: s.full_name, groups: activeGroups(s), balance: Number(s.balance), notOnBalance: missing.get(s.id) ?? 0,
+      })).sort((a, b) => a.balance - b.balance),
+    });
+  } catch (error) { return handleDbError(error, res); }
+};
+
+// The CEO decides about a debt when calls do not help. Nothing else is changed: a person carries it out.
+const decideDebt = async (req, res) => {
+  const { studentId } = req.params;
+  const { decision, until, note } = req.body;
+  if (!isUuid(studentId)) return res.status(400).json({ message: 'Invalid id' });
+  if (!DECISIONS.includes(decision)) return res.status(400).json({ message: 'Choose a decision' });
+  if (decision === 'wait') {
+    const { date: today } = tashkentNow();
+    if (!isRealDate(until)) return res.status(400).json({ message: 'Invalid date' });
+    if (until < today || until > addDays(today, MAX_WAIT_DAYS)) return res.status(400).json({ message: 'Choose a day within the next 90 days' });
+  }
+  try {
+    const debt = (await loadDebts()).debts.find((d) => d.studentId === studentId);
+    if (!debt || ![...DECIDE_STEPS, ...TO_DO_STEPS].includes(debt.step)) return res.status(409).json({ message: 'This debt does not need a decision now' });
+    const row = { decision, until_date: decision === 'wait' ? until : null, note: (typeof note === 'string' && note.trim().slice(0, 300)) || null };
+    const { data, error } = await supabase.from('debt_decisions').insert({ student_id: studentId, ...row, created_by: req.user.id }).select('id').single();
+    if (error) throw error;
+    await logAction(req.user.id, 'debt.decide', 'user', studentId, { decision, until: row.until_date, debt: debt.debt });
+    return res.status(201).json({ id: data.id });
+  } catch (error) { return handleDbError(error, res); }
 };
 
 // Writes down the result of a call. Earlier calls stay in the table.
@@ -289,4 +355,4 @@ const chargeMissedLesson = async (req, res) => {
   return res.json({ id });
 };
 
-module.exports = { chargeMissedLesson, cancelPayment, loadDebts, loadMoneyCheck, listDebts, createDebtCall, getMoneyCheck, saveCashCount };
+module.exports = { chargeMissedLesson, cancelPayment, loadDebts, loadMoneyCheck, listDebts, listLowBalances, decideDebt, createDebtCall, getMoneyCheck, saveCashCount };

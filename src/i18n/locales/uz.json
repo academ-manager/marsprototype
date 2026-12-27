@@ -337,15 +337,7 @@
       "currency": "so'm",
       "overviewTitle": "Moliya",
       "overviewSubtitle": "Maktabga kirgan va chiqqan pul.",
-      "students": "Faol o'quvchilar",
-      "debtors": "Qarzdorlar",
-      "revenue": "Shu oyda to'langan",
-      "salaries": "Shu oydagi oyliklar",
-      "net": "Oyliklardan keyingi qoldiq",
       "history": "Oxirgi 6 oy",
-      "revenueLegend": "O'quvchilar to'lovlari",
-      "salariesLegend": "O'qituvchilar oyligi",
-      "seeDebtors": "Qarzdorlarni ko'rsatish",
       "paymentsTitle": "To'lovlar",
       "paymentsSubtitle": "O'quvchilar to'lagan hamma narsa.",
       "addPayment": "To'lovni yozish",
@@ -976,7 +968,9 @@
       "only_a_payment_written_twice_can_be_cancelled": "Faqat ikki marta yozilgan to'lovni bekor qilish mumkin",
       "agent_access_is_not_configured": "Agent kirishi sozlanmagan",
       "invalid_agent_key": "Agent kaliti noto'g'ri",
-      "this_lesson_does_not_need_a_charge": "Bu darsning puli yechib bo'lingan yoki yechilmaydi"
+      "this_lesson_does_not_need_a_charge": "Bu darsning puli yechib bo'lingan yoki yechilmaydi",
+      "choose_a_day_within_the_next_90_days": "Yaqin 90 kun ichidagi kunni tanlang",
+      "this_debt_does_not_need_a_decision_now": "Bu qarz bo'yicha hozir qaror kerak emas"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1458,7 +1452,8 @@
           "cancel": "jarimani bekor qildi: {{amount}}"
         },
         "debt": {
-          "call": "{{target}} bilan qarz qo'ng'irog'ini yozdi"
+          "call": "{{target}} bilan qarz qo'ng'irog'ini yozdi",
+          "decide": "{{target}} qarzi bo'yicha qaror qildi"
         },
         "cash": {
           "count": "{{date}} kassasini sanadi: {{amount}}",
@@ -1881,9 +1876,16 @@
         "refused": "Bosh tortdi: qaror kerak",
         "promise_broken": "{{date}} dagi va'da buzildi: qaror kerak",
         "promise_today": "Bugun to'lashga va'da bergan",
-        "waiting": "{{date}} gacha kutiladi"
+        "waiting": "{{date}} gacha kutiladi",
+        "wait": "CEO {{date}} gacha kutishga ruxsat berdi",
+        "wait_over": "CEO bergan muddat tugadi ({{date}}): yana qaror kerak",
+        "freeze": "CEO qarori: muzlatish kerak",
+        "stop": "CEO qarori: o'qishni to'xtatish kerak",
+        "frozen": "Muzlatilgan, qarz qoldi",
+        "stopped": "O'qishi to'xtatilgan, qarz qoldi"
       },
-      "attended": "Qarzi 1 oydan oshgan, lekin darsga kelyapti (oxirgi dars: {{date}})"
+      "attended": "Qarzi 1 oydan oshgan, lekin darsga kelyapti (oxirgi dars: {{date}})",
+      "ceoNote": "CEO izohi: {{note}}"
     },
     "cashCheck": {
       "title": "Kassa tekshiruvi",
@@ -2080,7 +2082,8 @@
         "records": "To'lov va balans mos kelmagan holatlar: {{count}}",
         "plan_soon": "Maktab yaqin 7 kunda to'lashi kerak: {{count}}",
         "plan_unknown": "Maktab to'lovlari, muddati yoki summasi noma'lum: {{count}}",
-        "spike": "Keskin oshgan xarajat turlari: {{count}}"
+        "spike": "Keskin oshgan xarajat turlari: {{count}}",
+        "debts_undone": "CEO qarori hali bajarilmagan qarzdorlar: {{count}}"
       },
       "unknown": "Hisobga kirmagan, noma'lum to'lovlar: {{count}}",
       "change": "O'tgan oyning shu kunlariga nisbatan {{percent}}",
@@ -2130,6 +2133,29 @@
       "now": "{{date}} HOLATI",
       "expected": "Oy oxirigacha kutilgan foyda",
       "source": "Manba: Mars Space. Raqamlarni sayt hisoblagan. Tekshirib, tasdiqlang."
+    },
+    "debtDecision": {
+      "title": "Qarzdorlar bo'yicha qaror",
+      "hint": "Qo'ng'iroq yordam bermagan qarzlar. Siz qaror qilasiz, uni admin bajaradi.",
+      "decide": "Qaror qilish",
+      "change": "Qarorni o'zgartirish",
+      "for": "Qaror: {{name}}",
+      "decision": "Qaror",
+      "until": "Qaysi kungacha kutamiz",
+      "saved": "Qaror yozildi",
+      "options": {
+        "wait": "Kutamiz, darslar davom etadi",
+        "freeze": "Muzlatamiz: darslar to'xtab turadi",
+        "stop": "O'qishni to'xtatamiz"
+      }
+    },
+    "lowBalance": {
+      "title": "Balansi tugayapti",
+      "hint": "Keyingi darsga puli yetmaydigan o'quvchilar. Matnni nusxalab, o'zingiz yuborasiz.",
+      "copy": "Eslatma matni",
+      "empty": "Hammaning balansi keyingi darsga yetadi",
+      "notOnBalance": "{{amount}} to'langan, lekin balansga yozilmagan. Eslatishdan oldin tekshiring.",
+      "text": "Assalomu alaykum! {{name}} balansida {{balance}} qoldi, bitta dars narxi {{price}}. Iltimos, keyingi darsgacha balansni to'ldiring. Rahmat!"
     }
   }
 }

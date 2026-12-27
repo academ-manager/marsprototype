@@ -86,8 +86,18 @@ const debtSince = (history, balance) => {
   return sum === balance ? since : null;
 };
 
-// What to do next with a debt, from the last call: { result, promiseDate, date } or null.
-const debtStep = (call, today) => {
+// Debts the CEO has to decide about: one more call does not help.
+const DECIDE_STEPS = ['refused', 'promise_broken', 'wait_over'];
+// Decided by the CEO, but nobody has done it yet.
+const TO_DO_STEPS = ['freeze', 'stop'];
+
+// What to do next with a debt, from the last call { result, promiseDate, date } or null.
+// decision = what the CEO decided about this debt, { decision, until } or null. It is stronger than any call:
+// otherwise one more call would hide it. student = { status, groups }: shows whether the decision was carried out.
+const debtStep = (call, today, decision = null, student = {}) => {
+  if (decision?.decision === 'wait') return decision.until < today ? 'wait_over' : 'wait';
+  if (decision?.decision === 'freeze') return student.status === 'active' ? 'freeze' : 'frozen';
+  if (decision?.decision === 'stop') return student.status === 'blocked' || !student.groups?.length ? 'stopped' : 'stop';
   if (!call) return 'call';
   if (call.result === 'no_answer') return 'call_again';
   if (call.result === 'refused') return 'refused';
@@ -102,4 +112,4 @@ const VISIT_DAYS = 7;
 const attendsInDebt = (since, lastVisit, today) => !!since && !!lastVisit
   && daysBetween(since, today) > MONTH_DAYS && daysBetween(lastVisit, today) <= VISIT_DAYS;
 
-module.exports = { VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep };
+module.exports = { DECIDE_STEPS, TO_DO_STEPS, VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep };
