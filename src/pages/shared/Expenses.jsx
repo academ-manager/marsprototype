@@ -173,7 +173,7 @@ const Expenses = () => {
               </div>
               <div>
                 <label htmlFor="exp-f-date" className="field-label">{t('finance.date')}</label>
-                <input id="exp-f-date" type="date" className="field" value={form.date} onChange={set('date')} />
+                <input id="exp-f-date" type="date" className="field" max={todayIso()} value={form.date} onChange={set('date')} />
               </div>
             </div>
             {form.category === 'salaries' && <p className="text-xs text-ink-soft">{t('expenses.salariesHint')}</p>}

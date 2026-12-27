@@ -54,6 +54,8 @@ const readFields = (body, { partial }) => {
   }
   if (!partial || body.date !== undefined) {
     if (!isDate(body.date)) return { problem: 'Invalid date' };
+    // Money that is not spent yet belongs to the payment plan. A mistyped year would also hide the expense from the profit.
+    if (body.date > tashkentNow().date) return { problem: 'This day has not come yet' };
     fields.expense_date = body.date;
   }
   if (body.comment !== undefined) {

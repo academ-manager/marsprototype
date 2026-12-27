@@ -40,6 +40,19 @@ beforeEach(() => {
   tables = { expenses: [{ id: ID, category: 'rent', amount: 100, expense_date: '2026-11-10', receipt_path: null, created_at: '2026-11-10T00:00:00Z' }] };
 });
 
+describe('the day of an expense', () => {
+  it('cannot be in the future, neither for a new expense nor for a changed one', async () => {
+    const body = (date) => ({ category: 'rent', amount: 5, date });
+    for (const date of ['2026-12-21', '2027-12-20']) {
+      expect((await call('post', '').send(body(date))).status).toBe(400);
+      expect((await call('patch', `/${ID}`).send(body(date))).status).toBe(400);
+    }
+    expect(tables.expenses).toMatchObject([{ amount: 100, expense_date: '2026-11-10' }]);
+    expect((await call('post', '').send(body('2026-12-20'))).status).toBe(201);
+    expect((await call('patch', `/${ID}`).send({ amount: 7 })).status).toBe(200);
+  });
+});
+
 describe('receipts', () => {
   it('marks an expense without a receipt until one is attached', async () => {
     expect((await call('get', '')).body.expenses[0].hasReceipt).toBe(false);
