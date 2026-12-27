@@ -33,8 +33,8 @@ const toRow = (r) => ({
   status: r.status,
 });
 
-// The plan, the expected profit of this month and the profit of the last months.
-const getPlan = async (req, res) => {
+// The plan, the expected profit of this month and the profit of the last months. An error is thrown.
+const loadPlan = async () => {
   const today = tashkentNow().date;
   const month = today.slice(0, 7);
   const end = monthEnd(month);
@@ -52,7 +52,7 @@ const getPlan = async (req, res) => {
     fetchAll(() => supabase.from('purchase_requests').select('id, amount').eq('status', 'approved').order('id')),
   ]);
   const failed = results.find((r) => r.error);
-  if (failed) return handleDbError(failed.error, res);
+  if (failed) throw failed.error;
   const [open, paid, payments, expenses, salaries, approved] = results.map((r) => r.data);
 
   // Salaries already given for the planned months, whenever they were paid.
@@ -60,7 +60,7 @@ const getPlan = async (req, res) => {
   let given = [];
   if (periods.length) {
     const { data, error } = await fetchAll(() => supabase.from('teacher_salaries').select('id, teacher_id, period, amount').in('period', periods).order('id'));
-    if (error) return handleDbError(error, res);
+    if (error) throw error;
     given = data.map((s) => ({ teacherId: s.teacher_id, period: s.period, amount: Number(s.amount) }));
   }
 
@@ -75,10 +75,19 @@ const getPlan = async (req, res) => {
     return { month: m, income, expenses: spent, salaries: wages, profit: income - spent - wages };
   });
 
-  return res.json({
-    today, month, plan, history,
+  // Income of the month before until the same day: a month that is not over cannot be compared with a whole one.
+  const dayOf = (timestamp) => tashkentNow(new Date(timestamp)).date;
+  const sameDay = `${months.at(-2)}-${today.slice(8)}`;
+  const incomeBefore = sum(payments.filter((p) => monthOf(p.paid_at) === months.at(-2) && dayOf(p.paid_at) <= sameDay));
+
+  return {
+    today, month, plan, history, incomeBefore,
     forecast: forecast({ ...history.at(-1), approved: sum(approved) }, plan, end),
-  });
+  };
+};
+
+const getPlan = async (req, res) => {
+  try { return res.json(await loadPlan()); } catch (error) { return handleDbError(error, res); }
 };
 
 // Reads the form. Returns { fields } or { problem }. The amount and the day may stay unknown (null).
@@ -180,4 +189,4 @@ const copyToNextMonth = async (req, res) => {
   return res.json({ month: next, added });
 };
 
-module.exports = { getPlan, createPlanned, updatePlanned, deletePlanned, payPlanned, copyToNextMonth };
+module.exports = { loadPlan, getPlan, createPlanned, updatePlanned, deletePlanned, payPlanned, copyToNextMonth };

@@ -259,4 +259,4 @@ const setFreeLimit = async (req, res) => {
   return res.json({ amount });
 };
 
-module.exports = { setFreeLimit, listPurchases, createPurchase, updatePurchase, decidePurchase, payPurchase, getBudget, setBudget };
+module.exports = { loadRequests, setFreeLimit, listPurchases, createPurchase, updatePurchase, decidePurchase, payPurchase, getBudget, setBudget };

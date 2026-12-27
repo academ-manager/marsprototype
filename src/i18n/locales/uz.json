@@ -103,7 +103,8 @@
       "cashCheck": "Kassa tekshiruvi",
       "purchaseRequests": "Xarid arizalari",
       "paymentPlan": "To'lov taqvimi",
-      "payroll": "Oylik hisobi"
+      "payroll": "Oylik hisobi",
+      "ownerMoney": "Moliya"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -2023,6 +2024,47 @@
         "fines_too_big": "Jarima oylikdan {{amount}} ortiq",
         "fines_waiting": "{{amount}} jarima CEO qarorini kutyapti"
       }
+    },
+    "ownerMoney": {
+      "title": "Maktab moliyasi",
+      "hint": "Avval e'tibor kerak bo'lgan ishlar, keyin shu oy raqamlari.",
+      "look": "E'tibor kerak",
+      "nothing": "Hozir e'tibor kerak bo'lgan ish yo'q.",
+      "open": "Ochish",
+      "levels": {
+        "bad": "Muammo",
+        "decide": "Qaror kerak",
+        "check": "Tekshirish"
+      },
+      "items": {
+        "loss": "Oy zarar bilan tugashi kutilyapti",
+        "cash_short": "Kassa kam chiqqan kunlar: {{count}}",
+        "plan_overdue": "Kechikkan to'lovlar: {{count}}",
+        "receipt": "Cheki mos kelmagan xaridlar: {{count}}",
+        "purchases": "Qaror kutayotgan xaridlar: {{count}}",
+        "fines": "Qaror kutayotgan jarimalar: {{count}}",
+        "no_rate": "Dars narxi qo'yilmagan o'qituvchilar: {{count}}",
+        "debts": "Bosh tortgan yoki va'dasini buzgan qarzdorlar: {{count}}",
+        "cash_extra": "Kassa ortiq chiqqan kunlar: {{count}}",
+        "cash_not_counted": "Kassa sanalmagan kunlar: {{count}}",
+        "records": "To'lov va balans mos kelmagan holatlar: {{count}}",
+        "plan_soon": "7 kun ichidagi to'lovlar: {{count}}",
+        "plan_unknown": "Muddati yoki summasi noma'lum to'lovlar: {{count}}"
+      },
+      "unknown": "Hisobga kirmagan, noma'lum to'lovlar: {{count}}",
+      "change": "O'tgan oyning shu kunlariga nisbatan {{percent}}",
+      "noCompare": "O'tgan oy bilan taqqoslab bo'lmaydi",
+      "debt": "O'quvchilar qarzi",
+      "debtors": "Qarzdorlar: {{count}}",
+      "in": "O'quvchilar to'lovi",
+      "out": "Xarajat va oyliklar",
+      "table": "Barcha raqamlar jadvalda",
+      "topDebts": "Eng katta qarzlar",
+      "since": "{{date}} dan beri",
+      "noDebts": "Qarz yo'q",
+      "cash": "Shu oydagi kassa farqlari",
+      "cashLine": "Bo'lishi kerak {{expected}}, sanalgan {{counted}}",
+      "noCash": "Sanalgan kunlarda farq yo'q"
     }
   }
 }

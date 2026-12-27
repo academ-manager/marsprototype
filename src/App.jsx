@@ -68,6 +68,7 @@ const OwnerStaff = lazy(() => import('./pages/Owner/Staff'));
 const OwnerStaffProfile = lazy(() => import('./pages/Owner/StaffProfile'));
 const OwnerRules = lazy(() => import('./pages/Owner/Rules'));
 const OwnerAccounts = lazy(() => import('./pages/Owner/Accounts'));
+const OwnerMoney = lazy(() => import('./pages/Owner/Money'));
 const OwnerFines = lazy(() => import('./pages/Owner/Fines'));
 const OwnerPenalties = lazy(() => import('./pages/Owner/Penalties'));
 const OwnerPassword = lazy(() => import('./pages/Owner/Password'));
@@ -233,6 +234,7 @@ const AppRoutes = () => {
             <Route path="rules" element={<OwnerRules />} />
             <Route path="accounts" element={<OwnerAccounts />} />
             <Route path="fines" element={<OwnerFines />} />
+            <Route path="money" element={<OwnerMoney />} />
             <Route path="penalties" element={<OwnerPenalties />} />
             <Route path="password" element={<OwnerPassword />} />
           </Route>

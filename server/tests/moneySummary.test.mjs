@@ -1,0 +1,86 @@
+// The money screen of the CEO. Runs on a fake Supabase in memory: no database and no .env needed.
+import { createRequire } from 'node:module';
+import { describe, it, expect, beforeEach, beforeAll, afterAll, vi } from 'vitest';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
+import { fakeSupabase } from './fakeSupabase.mjs';
+
+const require = createRequire(import.meta.url);
+let tables;
+const stub = (file, exports) => {
+  const id = require.resolve(file);
+  require.cache[id] = { id, filename: id, loaded: true, exports };
+};
+let role;
+stub('../config/supabase.js', { from: (name) => fakeSupabase(tables).from(name) });
+stub('../databaseService.js', { getSession: async () => ({
+  user_id: role, role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
+}) });
+stub('../utils/notify.js', { notify: async () => {}, notifyAdmins: async () => {}, notifyOwners: async () => {} });
+stub('../utils/bots.js', { hiddenFor: async () => ['bot'] });
+
+const app = express();
+app.use(cookieParser(), express.json());
+for (const [path, file] of [['money-summary', 'moneySummaryRoutes'], ['payment-plan', 'paymentPlanRoutes'], ['finance', 'financeRoutes']]) {
+  app.use(`/api/${path}`, require(`../routes/${file}.js`));
+}
+const as = async (who, path) => {
+  role = who;
+  const res = await request(app).get(`/api/${path}`).set('Cookie', 'sessionId=s; deviceId=d');
+  return { status: res.status, ...res.body };
+};
+const read = () => as('Owner', 'money-summary');
+const at = (date) => `${date}T12:00:00+05:00`;
+const student = (id, balance) => ({ id, role: 'Student', full_name: id, status: 'active', balance, groups: [] });
+const plan = (id, amount, due_date) => ({ id, title: id, category: 'rent', amount, due_date, teacher_id: null, period: null, status: 'open' });
+
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date(at('2026-12-20')) }); });
+afterAll(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  tables = {
+    users: [], payments: [], balance_transactions: [], debt_calls: [], cash_counts: [], expenses: [], teacher_salaries: [], lessons: [],
+    teacher_rates: [], teacher_bonuses: [], fines: [], planned_payments: [], purchase_requests: [], expense_budgets: [],
+  };
+});
+
+describe('money summary', () => {
+  it('has nothing to say about an empty school', async () => {
+    expect(await read()).toMatchObject({ status: 200, attention: [], debts: { total: 0, count: 0, top: [] }, cashDays: [], forecast: { expected: 0 } });
+  });
+
+  it('lists what needs attention with its amount', async () => {
+    tables.users = [student('s1', -300), student('s2', -100), { id: 't1', role: 'Teacher', full_name: 'T', status: 'active' }];
+    tables.debt_calls = [{ id: 'c1', student_id: 's1', result: 'promised', promise_date: '2026-12-10', created_at: at('2026-12-05') }];
+    tables.payments = [['p1', 500, '2026-12-01'], ['p2', 50, '2026-12-02'], ['p3', 70, '2026-12-03'], ['p4', 9, '2026-12-20']]
+      .map(([id, amount, date]) => ({ id, student_id: 's3', amount, method: 'cash', paid_at: at(date) }));
+    tables.balance_transactions = tables.payments.map((p) => ({ id: `b${p.id}`, student_id: 's3', amount: p.amount, kind: 'topup', created_at: p.paid_at }));
+    tables.cash_counts = [{ count_date: '2026-12-01', counted: 460 }, { count_date: '2026-12-02', counted: 55 }]; // the 3rd was never counted
+    tables.lessons = [{ id: 'l1', teacher_id: 't1', date: '2026-12-04' }];
+    tables.fines = [{ id: 'f1', user_id: 't1', amount: 20, status: 'issued', issued_at: at('2026-10-04') }, { id: 'f2', user_id: 'bot', amount: 999, status: 'issued', issued_at: at('2026-10-04') }];
+    tables.planned_payments = [plan('late', 900, '2026-11-30'), plan('soon', 30, '2026-12-22'), plan('tax', null, null)];
+    tables.purchase_requests = [{ id: 'r1', category: 'other', item: 'Desk', amount: 80, reason: 'x', has_document: true, status: 'new', version: 1, created_at: at('2026-12-19') }];
+    const body = await read();
+    expect(body.attention.map((a) => [a.level, a.kind, a.count, a.amount])).toEqual([
+      ['bad', 'loss', 1, 301], ['bad', 'cash_short', 1, 40], ['bad', 'plan_overdue', 1, 900],
+      ['decide', 'purchases', 1, 80], ['decide', 'fines', 1, 20], ['decide', 'no_rate', 1, null], ['decide', 'debts', 1, 300],
+      ['check', 'cash_extra', 1, 5], ['check', 'cash_not_counted', 1, null], ['check', 'plan_soon', 1, 30], ['check', 'plan_unknown', 1, null],
+    ]);
+    expect(body.debts).toMatchObject({ total: 400, count: 2, top: [{ studentId: 's1', step: 'promise_broken', promiseDate: '2026-12-10' }, { studentId: 's2' }] });
+    expect(body.cashDays.map((d) => d.difference)).toEqual([5, -40]);
+    // The same numbers as on the other pages.
+    expect((await as('Owner', 'payment-plan')).forecast).toEqual(body.forecast);
+    expect((await as('Financier', 'finance/debts')).total).toBe(body.debts.total);
+  });
+
+  it('compares the income with the same days of the last month', async () => {
+    tables.payments = [['a', 100, '2026-11-20'], ['b', 1000, '2026-11-21'], ['c', 7, '2026-10-05'], ['d', 150, '2026-12-01']]
+      .map(([id, amount, date]) => ({ id, student_id: 's', amount, method: 'card', paid_at: at(date) }));
+    expect(await read()).toMatchObject({ incomeBefore: 100, forecast: { income: 150 } });
+  });
+
+  it('is only for the CEO and the auditor', async () => {
+    expect((await as('Auditor', 'money-summary')).status).toBe(200);
+    for (const who of ['Admin', 'Financier', 'Teacher', 'Student', 'HR']) expect((await as(who, 'money-summary')).status).toBe(403);
+  });
+});

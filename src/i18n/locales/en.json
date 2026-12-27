@@ -103,7 +103,8 @@
       "cashCheck": "Cash check",
       "purchaseRequests": "Purchase requests",
       "paymentPlan": "Payment plan",
-      "payroll": "Payroll"
+      "payroll": "Payroll",
+      "ownerMoney": "Finance"
     },
     "bell": {
       "title": "Notifications",
@@ -2023,6 +2024,47 @@
         "fines_too_big": "Fines are {{amount}} more than the salary",
         "fines_waiting": "Fines of {{amount}} wait for the CEO"
       }
+    },
+    "ownerMoney": {
+      "title": "School money",
+      "hint": "What needs your attention first, then the numbers of this month.",
+      "look": "Needs attention",
+      "nothing": "Nothing needs your attention now.",
+      "open": "Open",
+      "levels": {
+        "bad": "Problem",
+        "decide": "Decide",
+        "check": "Check"
+      },
+      "items": {
+        "loss": "The month is expected to end with a loss",
+        "cash_short": "Cash is short, days: {{count}}",
+        "plan_overdue": "Late payments: {{count}}",
+        "receipt": "Purchases where the receipt differs: {{count}}",
+        "purchases": "Purchases waiting for a decision: {{count}}",
+        "fines": "Fines waiting for a decision: {{count}}",
+        "no_rate": "Teachers without a price of a lesson: {{count}}",
+        "debts": "Debtors who refused or broke a promise: {{count}}",
+        "cash_extra": "Too much cash, days: {{count}}",
+        "cash_not_counted": "Days when the cash was not counted: {{count}}",
+        "records": "Payments and balances that do not match: {{count}}",
+        "plan_soon": "Payments in the next 7 days: {{count}}",
+        "plan_unknown": "Payments without a day or an amount: {{count}}"
+      },
+      "unknown": "Not counted, unknown amount: {{count}}",
+      "change": "{{percent}} against the same days of last month",
+      "noCompare": "Nothing to compare with last month",
+      "debt": "Debt of students",
+      "debtors": "Debtors: {{count}}",
+      "in": "Student payments",
+      "out": "Expenses and salaries",
+      "table": "All numbers in a table",
+      "topDebts": "Largest debts",
+      "since": "since {{date}}",
+      "noDebts": "No debts",
+      "cash": "Cash differences this month",
+      "cashLine": "Should be {{expected}}, counted {{counted}}",
+      "noCash": "No differences in the counted days"
     }
   }
 }
