@@ -18,12 +18,14 @@ stub('../databaseService.js', { getSession: async () => ({
   user_id: role, role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
 }) });
 stub('../utils/notify.js', { notify: async () => {}, notifyAdmins: async () => {}, notifyOwners: async () => {} });
+let hits;
+stub('../utils/rateLimit.js', { limiter: (name, max, message) => (req, res, next) => ((hits += 1) > max ? res.status(429).json({ message }) : next()) });
 stub('../utils/bots.js', { hiddenFor: async () => ['bot'] });
 
 const { owedSalaries } = require('../utils/moneySummary.js');
 const app = express();
 app.use(cookieParser(), express.json());
-for (const [path, file] of [['money-summary', 'moneySummaryRoutes'], ['payment-plan', 'paymentPlanRoutes'], ['finance', 'financeRoutes']]) {
+for (const [path, file] of [['money-summary', 'moneySummaryRoutes'], ['payment-plan', 'paymentPlanRoutes'], ['finance', 'financeRoutes'], ['agent', 'agentRoutes']]) {
   app.use(`/api/${path}`, require(`../routes/${file}.js`));
 }
 const as = async (who, path) => {
@@ -92,6 +94,55 @@ describe('money summary', () => {
     tables.payments = [['a', 100, '2026-11-20'], ['b', 1000, '2026-11-21'], ['c', 7, '2026-10-05'], ['d', 150, '2026-12-01']]
       .map(([id, amount, date]) => ({ id, student_id: 's', amount, method: 'card', paid_at: at(date) }));
     expect(await read()).toMatchObject({ incomeBefore: 100, forecast: { income: 150 } });
+  });
+
+  describe('agent access', () => {
+    const KEY = 'test-key-'.repeat(5);
+    const ask = (key, { method = 'get', path = 'money-report', query = '' } = {}) => {
+      const req = request(app)[method](`/api/agent/${path}${query}`);
+      return key ? req.set('Authorization', `Bearer ${key}`) : req;
+    };
+    beforeEach(() => { hits = 0; process.env.FINANCE_AGENT_KEY = KEY; });
+    afterAll(() => { delete process.env.FINANCE_AGENT_KEY; });
+
+    it('is closed without a key on the server, or with a short one', async () => {
+      for (const key of [undefined, '', 'short']) {
+        if (key === undefined) delete process.env.FINANCE_AGENT_KEY; else process.env.FINANCE_AGENT_KEY = key;
+        expect((await ask(key)).status).toBe(503);
+      }
+    });
+
+    it('refuses a wrong or missing key, and a person signed in to the site', async () => {
+      for (const key of [undefined, 'x', `${KEY}x`, KEY.slice(1)]) expect((await ask(key)).status).toBe(401);
+      role = 'Owner';
+      expect((await ask().set('Cookie', 'sessionId=s; deviceId=d')).status).toBe(401);
+    });
+
+    it('gives the report of the Financier, without names and without the fines of the CEO', async () => {
+      tables.users = [{ ...student('s1', -300), full_name: 'Secret Name' }];
+      tables.fines = [{ id: 'f1', user_id: 't1', amount: 20, status: 'issued', issued_at: at('2026-10-04') }];
+      const res = await ask(KEY, { query: '?period=week' });
+      const { status, ...financier } = await as('Financier', 'money-summary/report?period=week');
+      expect([res.status, status]).toEqual([200, 200]);
+      expect(res.body).toEqual(financier);
+      expect(res.body.now.debts).toEqual({ total: 300, count: 1 });
+      expect(res.text).not.toMatch(/Secret|s1|fines/);
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect((await ask(KEY, { query: '?date=2026-12-21' })).status).toBe(400);
+    });
+
+    it('opens nothing else: no writing, no other page', async () => {
+      for (const method of ['post', 'put', 'patch', 'delete']) expect((await ask(KEY, { method })).status).toBe(404);
+      expect((await ask(KEY, { path: 'debts' })).status).toBe(404);
+      for (const path of ['money-summary', 'money-summary/report', 'finance/debts']) {
+        expect((await request(app).get(`/api/${path}`).set('Authorization', `Bearer ${KEY}`)).status).toBe(401);
+      }
+    });
+
+    it('stops guessing after 60 tries', async () => {
+      hits = 60;
+      expect((await ask('x')).status).toBe(429);
+    });
   });
 
   describe('report', () => {

@@ -40,6 +40,7 @@ const subjectRoutes = require('./routes/subjectRoutes');
 const careersRoutes = require('./routes/careersRoutes');
 const ownerRoutes = require('./routes/ownerRoutes');
 const cronRoutes = require('./routes/cronRoutes');
+const agentRoutes = require('./routes/agentRoutes');
 const rulesRoutes = require('./routes/rulesRoutes');
 const leaderboardRoutes = require('./routes/leaderboardRoutes');
 const { requestContext } = require('./utils/requestContext');
@@ -94,6 +95,7 @@ app.use('/api/subjects', subjectRoutes);
 app.use('/api/careers', careersRoutes);
 app.use('/api/owner', ownerRoutes);
 app.use('/api/cron', cronRoutes);
+app.use('/api/agent', agentRoutes);
 app.use('/api/rules', rulesRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 

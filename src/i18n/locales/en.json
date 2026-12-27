@@ -973,7 +973,9 @@
       "the_receipt_must_be_up_to_4_mb": "The receipt is too big (up to 4 MB)",
       "this_expense_has_no_receipt": "This expense has no receipt",
       "payment_not_found": "Payment not found",
-      "only_a_payment_written_twice_can_be_cancelled": "Only a payment written twice can be cancelled"
+      "only_a_payment_written_twice_can_be_cancelled": "Only a payment written twice can be cancelled",
+      "agent_access_is_not_configured": "Agent access is not configured",
+      "invalid_agent_key": "Invalid agent key"
     },
     "ranks": {
       "cadet": "Cadet",

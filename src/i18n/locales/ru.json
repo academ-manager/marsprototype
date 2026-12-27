@@ -975,7 +975,9 @@
       "the_receipt_must_be_up_to_4_mb": "Чек слишком большой (до 4 МБ)",
       "this_expense_has_no_receipt": "У этого расхода нет чека",
       "payment_not_found": "Платёж не найден",
-      "only_a_payment_written_twice_can_be_cancelled": "Отменить можно только платёж, записанный дважды"
+      "only_a_payment_written_twice_can_be_cancelled": "Отменить можно только платёж, записанный дважды",
+      "agent_access_is_not_configured": "Доступ агента не настроен",
+      "invalid_agent_key": "Неверный ключ агента"
     },
     "ranks": {
       "cadet": "Кадет",
