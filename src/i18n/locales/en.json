@@ -149,7 +149,8 @@
       "purchase_approved": "The CEO approved the purchase: {{item}}, {{amount}}",
       "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}",
       "cash_short": "{{date}}: the cash is {{amount}} short",
-      "cash_extra": "{{date}}: the cash has {{amount}} too much"
+      "cash_extra": "{{date}}: the cash has {{amount}} too much",
+      "expense_spike": "Expenses grew: {{category}}, +{{percent}}% against last month, now {{amount}}"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -965,7 +966,10 @@
       "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "This expense belongs to a purchase request or the payment plan",
       "write_the_reason_up_to_200_characters": "Write the reason, up to 200 characters",
       "the_month_is_not_over_yet": "The month is not over yet",
-      "this_is_more_than_the_counted_salary_write_a_note_why": "This is more than the counted salary. Write a note why."
+      "this_is_more_than_the_counted_salary_write_a_note_why": "This is more than the counted salary. Write a note why.",
+      "the_receipt_must_be_a_photo_or_a_pdf": "The receipt must be a photo (JPEG, PNG, WebP) or a PDF",
+      "the_receipt_must_be_up_to_4_mb": "The receipt is too big (up to 4 MB)",
+      "this_expense_has_no_receipt": "This expense has no receipt"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1263,7 +1267,15 @@
         "materials": "Materials",
         "taxes": "Taxes",
         "other": "Other"
-      }
+      },
+      "receipt": "Receipt",
+      "noReceipt": "No receipt",
+      "attach": "Attach a receipt",
+      "openReceipt": "Open",
+      "receiptSaved": "Receipt saved",
+      "receiptHint": "A photo or a PDF, up to 4 MB.",
+      "onlyMissing": "Without a receipt: {{count}}",
+      "showAll": "Show all"
     },
     "reports": {
       "title": "Report",
@@ -1364,7 +1376,8 @@
         "expense": {
           "create": "added an expense \"{{category}}\", {{amount}}",
           "update": "changed an expense",
-          "delete": "deleted an expense \"{{category}}\", {{amount}}"
+          "delete": "deleted an expense \"{{category}}\", {{amount}}",
+          "receipt": "Attached a receipt to an expense"
         },
         "balance": {
           "topup": "topped up the balance of {{target}} by {{amount}}"
@@ -2049,7 +2062,8 @@
         "cash_not_counted": "Days when the cash was not counted: {{count}}",
         "records": "Payments and balances that do not match: {{count}}",
         "plan_soon": "Payments in the next 7 days: {{count}}",
-        "plan_unknown": "Payments without a day or an amount: {{count}}"
+        "plan_unknown": "Payments without a day or an amount: {{count}}",
+        "spike": "Expenses that grew too much: {{count}}"
       },
       "unknown": "Not counted, unknown amount: {{count}}",
       "change": "{{percent}} against the same days of last month",
@@ -2064,7 +2078,9 @@
       "noDebts": "No debts",
       "cash": "Cash differences this month",
       "cashLine": "Should be {{expected}}, counted {{counted}}",
-      "noCash": "No differences in the counted days"
+      "noCash": "No differences in the counted days",
+      "spikes": "Expenses that grew by more than 50%",
+      "spikeLine": "Last month {{before}}, this month {{now}}"
     }
   }
 }

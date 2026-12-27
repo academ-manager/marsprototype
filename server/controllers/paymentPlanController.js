@@ -7,6 +7,7 @@ const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
 const { planRows, forecast, nextMonthDay } = require('../utils/paymentPlan');
+const { tellSpike } = require('../utils/expenseWatch');
 const { CATEGORIES } = require('./expenseController');
 
 const TEACHER = 'teacher_salaries';
@@ -162,6 +163,7 @@ const payPlanned = async (req, res) => {
   if (error) return handleDbError(error, res);
   if (!data.success) return sendRpcError(res, data);
   await logAction(req.user.id, 'plan.pay', 'planned_payment', id, { amount, expenseId: data.expense_id });
+  await tellSpike(data.expense_id, req.user.id);
   return res.json({ expenseId: data.expense_id });
 };
 

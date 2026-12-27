@@ -43,6 +43,7 @@ applied to a real database.
 | 031 | `031_purchases_budget.sql` | purchase requests, budget limits, function that pays a request |
 | 032 | `032_payment_plan.sql` | what the school has to pay and when, function that marks it paid |
 | 033 | `033_payroll.sql` | price of a lesson and bonus of a teacher, taxes as an expense category |
+| 034 | `034_expense_receipts.sql` | photo or PDF of the receipt of an expense, private bucket `receipts` |
 | 027+ | later files | see the list in this folder |
 
 4. Put the keys into `.env` (see `.env.example`): `SUPABASE_URL` and `SUPABASE_SECRET_KEY`

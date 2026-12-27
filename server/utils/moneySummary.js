@@ -7,7 +7,7 @@ const sumOf = (rows, field) => rows.reduce((total, row) => total + (row[field] ?
 
 // level: 'bad' = money is lost or late, 'decide' = the CEO has to say something, 'check' = somebody has to look.
 // link is a page of the CEO, or null when the details are on this screen.
-const attention = ({ plan, forecast, debts, cash, requests, fines, payroll }, today) => {
+const attention = ({ plan, forecast, debts, cash, requests, fines, payroll, spikes }, today) => {
   const items = [];
   const add = (level, kind, rows, amount, link = null) => { if (rows.length) items.push({ level, kind, count: rows.length, amount, link }); };
   const state = (name) => plan.filter((row) => row.state === name);
@@ -25,6 +25,8 @@ const attention = ({ plan, forecast, debts, cash, requests, fines, payroll }, to
   const stuck = debts.filter((d) => DECIDE_STEPS.includes(d.step));
   add('decide', 'debts', stuck, sumOf(stuck, 'debt'));
 
+  // The table of these categories is on this screen.
+  add('check', 'spike', spikes, spikes.reduce((total, s) => total + s.now - s.before, 0));
   const extra = cash.days.filter((d) => d.difference > 0);
   add('check', 'cash_extra', extra, sumOf(extra, 'difference'));
   // Today is not over yet, so nobody is late with it.

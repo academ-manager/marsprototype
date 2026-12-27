@@ -149,7 +149,8 @@
       "purchase_approved": "CEO xaridga ruxsat berdi: {{item}}, {{amount}}",
       "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}",
       "cash_short": "{{date}}: kassada {{amount}} kam",
-      "cash_extra": "{{date}}: kassada {{amount}} ortiq"
+      "cash_extra": "{{date}}: kassada {{amount}} ortiq",
+      "expense_spike": "Xarajat oshdi: {{category}}, o'tgan oydan +{{percent}}%, hozir {{amount}}"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -965,7 +966,10 @@
       "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "Bu xarajat xarid arizasiga yoki to'lov taqvimiga tegishli",
       "write_the_reason_up_to_200_characters": "Sababini yozing, 200 belgigacha",
       "the_month_is_not_over_yet": "Oy hali tugamagan",
-      "this_is_more_than_the_counted_salary_write_a_note_why": "Bu hisoblangan oylikdan ko'p. Sababini izohga yozing."
+      "this_is_more_than_the_counted_salary_write_a_note_why": "Bu hisoblangan oylikdan ko'p. Sababini izohga yozing.",
+      "the_receipt_must_be_a_photo_or_a_pdf": "Chek rasm (JPEG, PNG, WebP) yoki PDF bo'lishi kerak",
+      "the_receipt_must_be_up_to_4_mb": "Chek fayli juda katta (4 MB gacha)",
+      "this_expense_has_no_receipt": "Bu xarajatning cheki yo'q"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1263,7 +1267,15 @@
         "materials": "Materiallar",
         "taxes": "Soliq",
         "other": "Boshqa"
-      }
+      },
+      "receipt": "Chek",
+      "noReceipt": "Chek yo'q",
+      "attach": "Chek biriktirish",
+      "openReceipt": "Ochish",
+      "receiptSaved": "Chek saqlandi",
+      "receiptHint": "Rasm yoki PDF, 4 MB gacha.",
+      "onlyMissing": "Cheksiz: {{count}}",
+      "showAll": "Hammasini ko'rsatish"
     },
     "reports": {
       "title": "Hisobot",
@@ -1364,7 +1376,8 @@
         "expense": {
           "create": "\"{{category}}\" xarajatini qo'shdi, {{amount}}",
           "update": "Xarajatni o'zgartirdi",
-          "delete": "\"{{category}}\" xarajatini o'chirdi, {{amount}}"
+          "delete": "\"{{category}}\" xarajatini o'chirdi, {{amount}}",
+          "receipt": "Xarajatga chek biriktirdi"
         },
         "balance": {
           "topup": "{{target}} balansini {{amount}} ga to'ldirdi"
@@ -2049,7 +2062,8 @@
         "cash_not_counted": "Kassa sanalmagan kunlar: {{count}}",
         "records": "To'lov va balans mos kelmagan holatlar: {{count}}",
         "plan_soon": "7 kun ichidagi to'lovlar: {{count}}",
-        "plan_unknown": "Muddati yoki summasi noma'lum to'lovlar: {{count}}"
+        "plan_unknown": "Muddati yoki summasi noma'lum to'lovlar: {{count}}",
+        "spike": "Keskin oshgan xarajat turlari: {{count}}"
       },
       "unknown": "Hisobga kirmagan, noma'lum to'lovlar: {{count}}",
       "change": "O'tgan oyning shu kunlariga nisbatan {{percent}}",
@@ -2064,7 +2078,9 @@
       "noDebts": "Qarz yo'q",
       "cash": "Shu oydagi kassa farqlari",
       "cashLine": "Bo'lishi kerak {{expected}}, sanalgan {{counted}}",
-      "noCash": "Sanalgan kunlarda farq yo'q"
+      "noCash": "Sanalgan kunlarda farq yo'q",
+      "spikes": "50% dan ko'p oshgan xarajatlar",
+      "spikeLine": "O'tgan oy {{before}}, shu oy {{now}}"
     }
   }
 }

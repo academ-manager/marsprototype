@@ -4,6 +4,7 @@ const { fetchAll } = require('../utils/fetchAll');
 const { hiddenFor } = require('../utils/bots');
 const { tashkentNow } = require('../utils/schedule');
 const { attention, topDebts } = require('../utils/moneySummary');
+const { loadSpikes } = require('../utils/expenseWatch');
 const { loadPayroll } = require('../utils/payrollData');
 const { loadPlan } = require('./paymentPlanController');
 const { loadDebts, loadMoneyCheck } = require('./moneyCheckController');
@@ -25,17 +26,18 @@ const getMoneySummary = async (req, res) => {
   const { date: today } = tashkentNow();
   const month = today.slice(0, 7);
   try {
-    const [plan, debts, cash, requests, payroll, fines] = await Promise.all([
-      loadPlan(), loadDebts(), loadMoneyCheck(month), loadRequests(), loadPayroll(month), loadFines(req.user),
+    const [plan, debts, cash, requests, payroll, fines, spikes] = await Promise.all([
+      loadPlan(), loadDebts(), loadMoneyCheck(month), loadRequests(), loadPayroll(month), loadFines(req.user), loadSpikes(month),
     ]);
     return res.json({
       today,
       month,
-      attention: attention({ plan: plan.plan, forecast: plan.forecast, debts: debts.debts, cash, requests, fines, payroll: payroll.rows }, today),
+      attention: attention({ plan: plan.plan, forecast: plan.forecast, debts: debts.debts, cash, requests, fines, payroll: payroll.rows, spikes }, today),
       forecast: plan.forecast,
       incomeBefore: plan.incomeBefore,
       history: plan.history,
       debts: { total: debts.total, count: debts.debts.length, top: topDebts(debts.debts) },
+      spikes,
       cashDays: cash.days.filter((d) => d.difference),
     });
   } catch (error) {

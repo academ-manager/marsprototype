@@ -42,6 +42,7 @@ const NotificationBell = ({ align = 'sidebar' }) => {
     ...n.data,
     date: n.data.date ? formatDate(n.data.date, i18n.language) : '',
     amount: n.data.amount != null ? formatMoney(n.data.amount, i18n.language, t) : '',
+    category: n.data.category ? t(`expenses.categories.${n.data.category}`) : '',
     reason: n.data.reason ? ` (${n.data.reason})` : '',
     courseName: n.data.course ? t(`battle.courses.${n.data.course}`) : '',
     result: n.data.outcome ? t(`battle.${n.data.outcome}`) : '',

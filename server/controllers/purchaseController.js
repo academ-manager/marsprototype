@@ -7,6 +7,7 @@ const { addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
+const { tellSpike } = require('../utils/expenseWatch');
 const { budgetRows, isComplete, checkRequests } = require('../utils/purchases');
 const { CATEGORIES } = require('./expenseController');
 
@@ -207,6 +208,7 @@ const payPurchase = async (req, res) => {
   if (!data.success) return sendRpcError(res, data);
 
   await logAction(req.user.id, 'purchase.pay', 'purchase', id, { amount: receipt, expenseId: data.expense_id });
+  await tellSpike(data.expense_id, req.user.id);
   return res.json({ expenseId: data.expense_id });
 };
 

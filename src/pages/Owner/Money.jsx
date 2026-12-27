@@ -35,7 +35,7 @@ const Money = () => {
     );
   }
 
-  const { forecast: f, history, debts, cashDays, incomeBefore } = data;
+  const { forecast: f, history, debts, cashDays, incomeBefore, spikes } = data;
   const change = incomeBefore > 0 ? Math.round(((f.income - incomeBefore) / incomeBefore) * 100) : null;
   const spent = (h) => h.expenses + h.salaries;
   const peak = Math.max(1, ...history.flatMap((h) => [h.income, spent(h)]));
@@ -92,6 +92,23 @@ const Money = () => {
         </ul>
         <Link to="/owner/payment-plan" className="mt-5 inline-flex text-sm font-semibold text-mars hover:text-mars-deep">{t('ownerMoney.table')} →</Link>
       </section>
+
+      {spikes.length > 0 && (
+        <section aria-labelledby="money-spikes" className="mt-8">
+          <h2 id="money-spikes" className={`mb-3 ${TITLE}`}>{t('ownerMoney.spikes')}</h2>
+          <ul className={`divide-y divide-line text-sm ${PANEL}`}>
+            {spikes.map((s) => (
+              <li key={s.category} className="flex items-start justify-between gap-4 px-5 py-3.5">
+                <div>
+                  <div className="font-semibold text-ink">{t(`expenses.categories.${s.category}`)}</div>
+                  <div className="text-xs text-ink-soft">{t('ownerMoney.spikeLine', { before: money(s.before), now: money(s.now) })}</div>
+                </div>
+                <span className="whitespace-nowrap font-semibold tabular-nums text-ochre">+{s.percent}%</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
         <section aria-labelledby="money-debts">

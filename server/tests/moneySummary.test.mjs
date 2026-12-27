@@ -56,17 +56,21 @@ describe('money summary', () => {
       .map(([id, amount, date]) => ({ id, student_id: 's3', amount, method: 'cash', paid_at: at(date) }));
     tables.balance_transactions = tables.payments.map((p) => ({ id: `b${p.id}`, student_id: 's3', amount: p.amount, kind: 'topup', created_at: p.paid_at }));
     tables.cash_counts = [{ count_date: '2026-12-01', counted: 460 }, { count_date: '2026-12-02', counted: 55 }]; // the 3rd was never counted
+    // Rent grew from 200 to 301 (+51%), advertising by exactly 50%, materials are new: only rent is told.
+    tables.expenses = [['rent', 200, '2026-11-30'], ['rent', 301, '2026-12-01'], ['advertising', 100, '2026-11-02'], ['advertising', 150, '2026-12-02'], ['materials', 999, '2026-12-02'], ['rent', 1, '2026-10-31']]
+      .map(([category, amount, expense_date], i) => ({ id: `e${i}`, category, amount, expense_date }));
     tables.lessons = [{ id: 'l1', teacher_id: 't1', date: '2026-12-04' }];
     tables.fines = [{ id: 'f1', user_id: 't1', amount: 20, status: 'issued', issued_at: at('2026-10-04') }, { id: 'f2', user_id: 'bot', amount: 999, status: 'issued', issued_at: at('2026-10-04') }];
     tables.planned_payments = [plan('late', 900, '2026-11-30'), plan('soon', 30, '2026-12-22'), plan('tax', null, null)];
     tables.purchase_requests = [{ id: 'r1', category: 'other', item: 'Desk', amount: 80, reason: 'x', has_document: true, status: 'new', version: 1, created_at: at('2026-12-19') }];
     const body = await read();
     expect(body.attention.map((a) => [a.level, a.kind, a.count, a.amount])).toEqual([
-      ['bad', 'loss', 1, 301], ['bad', 'cash_short', 1, 40], ['bad', 'plan_overdue', 1, 900],
+      ['bad', 'loss', 1, 1751], ['bad', 'cash_short', 1, 40], ['bad', 'plan_overdue', 1, 900],
       ['decide', 'purchases', 1, 80], ['decide', 'fines', 1, 20], ['decide', 'no_rate', 1, null], ['decide', 'debts', 1, 300],
-      ['check', 'cash_extra', 1, 5], ['check', 'cash_not_counted', 1, null], ['check', 'plan_soon', 1, 30], ['check', 'plan_unknown', 1, null],
+      ['check', 'spike', 1, 101], ['check', 'cash_extra', 1, 5], ['check', 'cash_not_counted', 1, null], ['check', 'plan_soon', 1, 30], ['check', 'plan_unknown', 1, null],
     ]);
     expect(body.debts).toMatchObject({ total: 400, count: 2, top: [{ studentId: 's1', step: 'promise_broken', promiseDate: '2026-12-10' }, { studentId: 's2' }] });
+    expect(body.spikes).toEqual([{ category: 'rent', before: 200, now: 301, percent: 51 }]);
     expect(body.cashDays.map((d) => d.difference)).toEqual([5, -40]);
     // The same numbers as on the other pages.
     expect((await as('Owner', 'payment-plan')).forecast).toEqual(body.forecast);

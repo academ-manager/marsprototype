@@ -1,13 +1,25 @@
+const crypto = require('crypto');
 const supabase = require('../config/supabase');
 const { handleDbError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { logAction } = require('../utils/audit');
 const { isDate } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
+const { tellSpike } = require('../utils/expenseWatch');
 
 const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'taxes', 'other'];
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
-const COLUMNS = 'id, category, amount, expense_date, comment, created_at, creator:users!expenses_created_by_fkey(full_name)';
+const COLUMNS = 'id, category, amount, expense_date, comment, receipt_path, created_at, creator:users!expenses_created_by_fkey(full_name)';
+const BUCKET = 'receipts';
+const SIGNED_URL_SECONDS = 60;
+
+// The type of a receipt is checked by the first bytes of the file, not by what the browser says.
+const FILE_TYPES = [
+  { ext: 'pdf', mime: 'application/pdf', test: (b) => b.toString('latin1', 0, 5) === '%PDF-' },
+  { ext: 'jpg', mime: 'image/jpeg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { ext: 'png', mime: 'image/png', test: (b) => b.toString('latin1', 0, 8) === '\x89PNG\r\n\x1a\n' },
+  { ext: 'webp', mime: 'image/webp', test: (b) => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP' },
+];
 
 const toClient = (e) => ({
   id: e.id,
@@ -15,6 +27,7 @@ const toClient = (e) => ({
   amount: Number(e.amount),
   date: e.expense_date,
   comment: e.comment,
+  hasReceipt: !!e.receipt_path, // rule EXPENSE_NO_DOC: the page marks the ones without it
   createdBy: e.creator?.full_name ?? null,
   createdAt: e.created_at,
 });
@@ -79,6 +92,7 @@ const createExpense = async (req, res) => {
   if (error) return handleDbError(error, res);
 
   await logAction(req.user.id, 'expense.create', 'expense', data.id, { category: fields.category, amount: fields.amount, date: fields.expense_date });
+  await tellSpike(data.id, req.user.id);
   res.status(201).json({ expense: toClient(data) });
 };
 
@@ -100,6 +114,7 @@ const updateExpense = async (req, res) => {
     before: { category: before.category, amount: Number(before.amount), date: before.expense_date },
     after: fields,
   });
+  await tellSpike(id, req.user.id);
   res.json({ expense: toClient(data) });
 };
 
@@ -117,4 +132,42 @@ const deleteExpense = async (req, res) => {
   res.json({ message: 'Expense deleted' });
 };
 
-module.exports = { CATEGORIES, listExpenses, createExpense, updateExpense, deleteExpense };
+// The browser sends the raw file. A new receipt replaces the old one, but the old file stays in the bucket
+// and its path stays in the audit log, so nobody can hide a receipt.
+const uploadReceipt = async (req, res) => {
+  const { id } = req.params;
+  if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
+  const type = Buffer.isBuffer(req.body) && FILE_TYPES.find((t) => t.test(req.body));
+  if (!type) return res.status(400).json({ message: 'The receipt must be a photo or a PDF' });
+
+  const { data: before, error: readError } = await supabase.from('expenses').select('receipt_path').eq('id', id).maybeSingle();
+  if (readError) return handleDbError(readError, res);
+  if (!before) return res.status(404).json({ message: 'Expense not found' });
+
+  const path = `${crypto.randomUUID()}.${type.ext}`;
+  const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, req.body, { contentType: type.mime, upsert: false });
+  if (uploadError) return handleDbError(uploadError, res);
+
+  const { data, error } = await supabase.from('expenses').update({ receipt_path: path }).eq('id', id).select(COLUMNS).maybeSingle();
+  if (error) return handleDbError(error, res);
+  if (!data) return res.status(404).json({ message: 'Expense not found' });
+
+  await logAction(req.user.id, 'expense.receipt', 'expense', id, { path }, { oldValue: before.receipt_path, newValue: path });
+  return res.json({ expense: toClient(data) });
+};
+
+// A link to the receipt that works for one minute. The bucket itself is private.
+const getReceiptLink = async (req, res) => {
+  const { id } = req.params;
+  if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
+  const { data: expense, error: readError } = await supabase.from('expenses').select('receipt_path').eq('id', id).maybeSingle();
+  if (readError) return handleDbError(readError, res);
+  if (!expense) return res.status(404).json({ message: 'Expense not found' });
+  if (!expense.receipt_path) return res.status(404).json({ message: 'This expense has no receipt' });
+
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(expense.receipt_path, SIGNED_URL_SECONDS);
+  if (error) return handleDbError(error, res);
+  return res.json({ url: data.signedUrl, expiresIn: SIGNED_URL_SECONDS });
+};
+
+module.exports = { CATEGORIES, listExpenses, createExpense, updateExpense, deleteExpense, uploadReceipt, getReceiptLink };

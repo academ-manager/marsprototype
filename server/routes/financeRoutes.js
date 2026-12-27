@@ -1,10 +1,16 @@
 const express = require('express');
 const router = express.Router();
+
+// Vercel does not accept a request over 4.5 MB.
+const rawReceipt = express.raw({ type: () => true, limit: '4mb' });
+const readReceipt = (req, res, next) => rawReceipt(req, res, (error) => (
+  error ? res.status(413).json({ message: 'The receipt must be up to 4 MB' }) : next()
+));
 const { authMiddleware, requireRole } = require('../middleware/deviceMiddleware');
 const {
   getOverview, listPayments, createPayment, remindDebtors, listTeachers, listSalaries, createSalary,
 } = require('../controllers/financeController');
-const { listExpenses, createExpense, updateExpense, deleteExpense } = require('../controllers/expenseController');
+const { listExpenses, createExpense, updateExpense, deleteExpense, uploadReceipt, getReceiptLink } = require('../controllers/expenseController');
 const { listDebts, createDebtCall, getMoneyCheck, saveCashCount } = require('../controllers/moneyCheckController');
 const { getReport } = require('../controllers/reportController');
 
@@ -23,6 +29,8 @@ router.get('/expenses', listExpenses);
 router.post('/expenses', createExpense);
 router.patch('/expenses/:id', updateExpense);
 router.delete('/expenses/:id', deleteExpense);
+router.get('/expenses/:id/receipt', getReceiptLink);
+router.post('/expenses/:id/receipt', readReceipt, uploadReceipt);
 
 router.get('/debts', listDebts);
 router.post('/debts/:studentId/calls', createDebtCall);
