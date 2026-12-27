@@ -35,7 +35,7 @@ const Money = () => {
     );
   }
 
-  const { forecast: f, history, debts, cashDays, incomeBefore, spikes } = data;
+  const { forecast: f, owed, history, debts, cashDays, incomeBefore, spikes } = data;
   const change = incomeBefore > 0 ? Math.round(((f.income - incomeBefore) / incomeBefore) * 100) : null;
   const spent = (h) => h.expenses + h.salaries;
   const peak = Math.max(1, ...history.flatMap((h) => [h.income, spent(h)]));
@@ -70,6 +70,13 @@ const Money = () => {
         />
         <Stat label={t('ownerMoney.debt')} value={money(debts.total)} bad={debts.total > 0} note={t('ownerMoney.debtors', { count: debts.count })} />
       </dl>
+
+      {(owed.amount > 0 || owed.unknown > 0) && (
+        <p className="mt-3 text-sm text-ink-soft">
+          {t('ownerMoney.owed')}: <span className="whitespace-nowrap font-semibold tabular-nums text-ink">{money(owed.amount)}</span>
+          {owed.unknown > 0 && `. ${t('ownerMoney.owedUnknown', { count: owed.unknown })}`}
+        </p>
+      )}
 
       <section aria-labelledby="money-months" className={`mt-8 p-6 ${PANEL}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">

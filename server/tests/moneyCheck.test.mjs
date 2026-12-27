@@ -13,7 +13,15 @@ const stub = (file, exports) => {
   const id = require.resolve(file);
   require.cache[id] = { id, filename: id, loaded: true, exports };
 };
-stub('../config/supabase.js', { from: (name) => fakeSupabase(tables, { cash_counts: 'count_date' }).from(name) });
+stub('../config/supabase.js', {
+  from: (name) => fakeSupabase(tables, { cash_counts: 'count_date' }).from(name),
+  // Stands in for cancel_payment in 035_cancel_payment.sql.
+  rpc: async (_name, { p_id: id, p_reason: reason }) => {
+    const [row] = tables.payments.splice(tables.payments.findIndex((p) => p.id === id), 1);
+    tables.cancelled_payments = [{ ...row, reason }];
+    return { data: { success: true }, error: null };
+  },
+});
 stub('../databaseService.js', { getSession: async () => ({
   user_id: 'me', role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
 }) });
@@ -162,6 +170,29 @@ describe('money check: API', () => {
     expect(tables.audit_log.at(-1)).toMatchObject({ action: 'cash.correct', old_value: { counted: 0 }, new_value: { counted: 100000 } });
     for (const bad of [-1, 1.5, '5', null, 1e13]) expect(await count(bad, '2026-12-21')).toBe(400);
     for (const date of ['2026-12-27', '2026-02-31', undefined]) expect(await count(1, date ?? null)).toBe(400);
+  });
+});
+
+describe('cancel a payment', () => {
+  it('cancels only the second copy, with a reason, and tells the CEO', async () => {
+    const pay = (n) => ({ id: ID(n), student_id: ID(1), amount: 90000, method: 'cash', period: '2026-12', paid_at: at('2026-12-01', '13:00') });
+    tables.payments = [pay(7), pay(8)];
+    const cancel = async (id, reason = 'Written twice') => (await call('post', `/payments/${id}/cancel`, { reason })).status;
+    expect(await cancel('x')).toBe(400);
+    for (const reason of ['', '  ', 5, 'x'.repeat(201)]) expect(await cancel(ID(8), reason)).toBe(400);
+    expect(await cancel(ID(9))).toBe(404);
+    expect(await cancel(ID(7))).toBe(409); // the real payment
+    role = 'Teacher';
+    expect(await cancel(ID(8))).toBe(403);
+    role = 'Financier';
+    expect(tables.payments).toHaveLength(2);
+
+    expect(await cancel(ID(8))).toBe(200);
+    expect(tables.payments.map((p) => p.id)).toEqual([ID(7)]);
+    expect(tables.cancelled_payments).toMatchObject([{ id: ID(8), reason: 'Written twice' }]);
+    expect(tables.audit_log).toMatchObject([{ action: 'payment.cancel', entity_id: ID(8), reason_comment: 'Written twice' }]);
+    expect(told).toEqual([{ type: 'payment.cancelled', date: '2026-12-01', amount: 90000 }]);
+    expect(await cancel(ID(7))).toBe(409); // now there is only one
   });
 });
 

@@ -40,4 +40,14 @@ const attention = ({ plan, forecast, debts, cash, requests, fines, payroll, spik
 const topDebts = (debts) => [...debts].sort((a, b) => b.debt - a.debt).slice(0, TOP_DEBTS)
   .map(({ studentId, studentName, debt, since, step, lastCall }) => ({ studentId, studentName, debt, since, step, promiseDate: lastCall?.promiseDate ?? null }));
 
-module.exports = { attention, topDebts };
+// Salaries of the lessons already held this month that nobody has paid yet. They are paid in the next month,
+// so the expected profit does not hold them and the CEO has to see them next to it.
+// A salary that is already planned for this month is in the expected profit, so it is left out here.
+// unknown = teachers without a price of a lesson: nobody can say how much they are owed.
+const owedSalaries = (payroll, plan, month) => {
+  const planned = new Set(plan.filter((r) => r.teacherId && r.period === month && r.left > 0 && r.dueDate && r.dueDate.slice(0, 7) <= month).map((r) => r.teacherId));
+  const rows = payroll.filter((row) => !planned.has(row.teacherId));
+  return { amount: sumOf(rows, 'left'), unknown: rows.filter((row) => row.total === null).length };
+};
+
+module.exports = { attention, topDebts, owedSalaries };

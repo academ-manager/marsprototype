@@ -151,7 +151,8 @@
       "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}",
       "cash_short": "{{date}}: kassada {{amount}} kam",
       "cash_extra": "{{date}}: kassada {{amount}} ortiq",
-      "expense_spike": "Xarajat oshdi: {{category}}, o'tgan oydan +{{percent}}%, hozir {{amount}}"
+      "expense_spike": "Xarajat oshdi: {{category}}, o'tgan oydan +{{percent}}%, hozir {{amount}}",
+      "payment_cancelled": "Ikki marta yozilgan to'lov bekor qilindi: {{amount}}, {{date}}"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -970,7 +971,9 @@
       "this_is_more_than_the_counted_salary_write_a_note_why": "Bu hisoblangan oylikdan ko'p. Sababini izohga yozing.",
       "the_receipt_must_be_a_photo_or_a_pdf": "Chek rasm (JPEG, PNG, WebP) yoki PDF bo'lishi kerak",
       "the_receipt_must_be_up_to_4_mb": "Chek fayli juda katta (4 MB gacha)",
-      "this_expense_has_no_receipt": "Bu xarajatning cheki yo'q"
+      "this_expense_has_no_receipt": "Bu xarajatning cheki yo'q",
+      "payment_not_found": "To'lov topilmadi",
+      "only_a_payment_written_twice_can_be_cancelled": "Faqat ikki marta yozilgan to'lovni bekor qilish mumkin"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1902,7 +1905,11 @@
         "amount_differs": "Balansga boshqa summa yozilgan: {{amount}}",
         "not_on_balance": "To'lov balansga yozilmagan",
         "no_payment": "Balans to'ldirilgan, lekin to'lov yozuvi yo'q"
-      }
+      },
+      "cancel": "To'lovni bekor qilish",
+      "cancelHint": "Yozuv daromaddan chiqadi, lekin sababi bilan saqlanadi. CEO xabar oladi. Balans o'zgarmaydi.",
+      "reason": "Sababi",
+      "cancelled": "To'lov bekor qilindi"
     },
     "purchaseRequests": {
       "title": "Xarid arizalari",
@@ -2081,7 +2088,9 @@
       "cashLine": "Bo'lishi kerak {{expected}}, sanalgan {{counted}}",
       "noCash": "Sanalgan kunlarda farq yo'q",
       "spikes": "50% dan ko'p oshgan xarajatlar",
-      "spikeLine": "O'tgan oy {{before}}, shu oy {{now}}"
+      "spikeLine": "O'tgan oy {{before}}, shu oy {{now}}",
+      "owed": "Shu oy darslari uchun o'qituvchilarga hali berilmagan (kutilgan foydadan ayirilmagan)",
+      "owedUnknown": "Narxi qo'yilmagan, summasi noma'lum o'qituvchilar: {{count}}"
     },
     "moneyReport": {
       "title": "CEO uchun moliya hisoboti",

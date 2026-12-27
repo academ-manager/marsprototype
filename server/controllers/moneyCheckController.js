@@ -1,5 +1,5 @@
 const supabase = require('../config/supabase');
-const { handleDbError } = require('../utils/apiErrors');
+const { handleDbError, sendRpcError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { notifyOwners } = require('../utils/notify');
 const { logAction } = require('../utils/audit');
@@ -205,4 +205,34 @@ const saveCashCount = async (req, res) => {
   res.json({ date, counted });
 };
 
-module.exports = { loadDebts, loadMoneyCheck, listDebts, createDebtCall, getMoneyCheck, saveCashCount };
+// Takes back a payment that was written twice. Only a payment this check itself calls a duplicate can be cancelled:
+// the cash of the day does not count it, so cancelling cannot hide money missing from the cash box.
+const cancelPayment = async (req, res) => {
+  const { id } = req.params;
+  const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
+  if (!isUuid(id)) return res.status(400).json({ message: 'Invalid id' });
+  if (!reason || reason.length > 200) return res.status(400).json({ message: 'Write the reason, up to 200 characters' });
+
+  const { data: payment, error: readError } = await supabase
+    .from('payments').select('id, student_id, amount, period, method, paid_at').eq('id', id).maybeSingle();
+  if (readError) return handleDbError(readError, res);
+  if (!payment) return res.status(404).json({ message: 'Payment not found' });
+  const { studentId, amount, date, method } = toPayment(payment);
+  try {
+    const { problems } = await loadPairs(date, date);
+    if (!problems.some((p) => p.kind === 'duplicate' && p.id === id)) {
+      return res.status(409).json({ message: 'Only a payment written twice can be cancelled' });
+    }
+  } catch (error) {
+    return handleDbError(error, res);
+  }
+
+  const { data, error } = await supabase.rpc('cancel_payment', { p_id: id, p_reason: reason, p_by: req.user.id });
+  if (error) return handleDbError(error, res);
+  if (!data.success) return sendRpcError(res, data);
+  await logAction(req.user.id, 'payment.cancel', 'payment', id, { studentId, amount, date, method, period: payment.period }, { reasonComment: reason });
+  await notifyOwners('payment.cancelled', { date, amount }, { link: '/owner/money', about: req.user.id, key: `payment.cancelled:${id}` });
+  return res.json({ id });
+};
+
+module.exports = { cancelPayment, loadDebts, loadMoneyCheck, listDebts, createDebtCall, getMoneyCheck, saveCashCount };

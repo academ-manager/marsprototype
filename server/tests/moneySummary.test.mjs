@@ -20,6 +20,7 @@ stub('../databaseService.js', { getSession: async () => ({
 stub('../utils/notify.js', { notify: async () => {}, notifyAdmins: async () => {}, notifyOwners: async () => {} });
 stub('../utils/bots.js', { hiddenFor: async () => ['bot'] });
 
+const { owedSalaries } = require('../utils/moneySummary.js');
 const app = express();
 app.use(cookieParser(), express.json());
 for (const [path, file] of [['money-summary', 'moneySummaryRoutes'], ['payment-plan', 'paymentPlanRoutes'], ['finance', 'financeRoutes']]) {
@@ -75,6 +76,16 @@ describe('money summary', () => {
     // The same numbers as on the other pages.
     expect((await as('Owner', 'payment-plan')).forecast).toEqual(body.forecast);
     expect((await as('Financier', 'finance/debts')).total).toBe(body.debts.total);
+  });
+
+  it('shows the salaries nobody has paid yet, without counting a planned one twice', () => {
+    const row = (teacherId, total, left) => ({ teacherId, total, left });
+    const payroll = [row('a', 100, 60), row('b', 50, 50), row('c', null, null), row('d', 40, 0)];
+    const planned = (dueDate, period = '2026-12') => [{ teacherId: 'b', period, dueDate, left: 50 }];
+    expect(owedSalaries(payroll, [], '2026-12')).toEqual({ amount: 110, unknown: 1 });
+    expect(owedSalaries(payroll, planned('2026-12-31'), '2026-12')).toEqual({ amount: 60, unknown: 1 }); // already in the expected profit
+    expect(owedSalaries(payroll, planned('2027-01-05'), '2026-12').amount).toBe(110);
+    expect(owedSalaries(payroll, planned('2026-12-05', '2026-11'), '2026-12').amount).toBe(110);
   });
 
   it('compares the income with the same days of the last month', async () => {

@@ -151,7 +151,8 @@
       "purchase_rejected": "CEO отклонил покупку: {{item}}, {{amount}}",
       "cash_short": "{{date}}: в кассе не хватает {{amount}}",
       "cash_extra": "{{date}}: в кассе лишние {{amount}}",
-      "expense_spike": "Расходы выросли: {{category}}, +{{percent}}% к прошлому месяцу, сейчас {{amount}}"
+      "expense_spike": "Расходы выросли: {{category}}, +{{percent}}% к прошлому месяцу, сейчас {{amount}}",
+      "payment_cancelled": "Отменён платёж, записанный дважды: {{amount}}, {{date}}"
     },
     "errors": {
       "ROOM_BUSY": "Этот кабинет в это время уже занят",
@@ -972,7 +973,9 @@
       "this_is_more_than_the_counted_salary_write_a_note_why": "Это больше рассчитанной зарплаты. Напишите в заметке почему.",
       "the_receipt_must_be_a_photo_or_a_pdf": "Чек должен быть фото (JPEG, PNG, WebP) или PDF",
       "the_receipt_must_be_up_to_4_mb": "Чек слишком большой (до 4 МБ)",
-      "this_expense_has_no_receipt": "У этого расхода нет чека"
+      "this_expense_has_no_receipt": "У этого расхода нет чека",
+      "payment_not_found": "Платёж не найден",
+      "only_a_payment_written_twice_can_be_cancelled": "Отменить можно только платёж, записанный дважды"
     },
     "ranks": {
       "cadet": "Кадет",
@@ -1906,7 +1909,11 @@
         "amount_differs": "На баланс внесена другая сумма: {{amount}}",
         "not_on_balance": "Платёж не внесён на баланс",
         "no_payment": "Баланс пополнен, но платежа нет"
-      }
+      },
+      "cancel": "Отменить платёж",
+      "cancelHint": "Запись уйдёт из дохода, но сохранится вместе с причиной. CEO получит сообщение. Баланс не изменится.",
+      "reason": "Причина",
+      "cancelled": "Платёж отменён"
     },
     "purchaseRequests": {
       "title": "Заявки на покупку",
@@ -2085,7 +2092,9 @@
       "cashLine": "Должно быть {{expected}}, посчитано {{counted}}",
       "noCash": "В посчитанных днях расхождений нет",
       "spikes": "Расходы, которые выросли больше чем на 50%",
-      "spikeLine": "В прошлом месяце {{before}}, в этом {{now}}"
+      "spikeLine": "В прошлом месяце {{before}}, в этом {{now}}",
+      "owed": "Ещё не выплачено учителям за уроки этого месяца (не вычтено из ожидаемой прибыли)",
+      "owedUnknown": "Учителя без ставки, сумма неизвестна: {{count}}"
     },
     "moneyReport": {
       "title": "Отчёт о деньгах для CEO",

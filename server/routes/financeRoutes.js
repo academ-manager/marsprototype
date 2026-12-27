@@ -11,7 +11,7 @@ const {
   getOverview, listPayments, createPayment, remindDebtors, listTeachers, listSalaries, createSalary,
 } = require('../controllers/financeController');
 const { listExpenses, createExpense, updateExpense, deleteExpense, uploadReceipt, getReceiptLink } = require('../controllers/expenseController');
-const { listDebts, createDebtCall, getMoneyCheck, saveCashCount } = require('../controllers/moneyCheckController');
+const { listDebts, createDebtCall, getMoneyCheck, saveCashCount, cancelPayment } = require('../controllers/moneyCheckController');
 const { getReport } = require('../controllers/reportController');
 
 // Every route here: logged in + role Admin or Financier.
@@ -20,6 +20,7 @@ router.use(authMiddleware, requireRole('Admin', 'Financier'));
 router.get('/overview', getOverview);
 router.get('/payments', listPayments);
 router.post('/payments', createPayment);
+router.post('/payments/:id/cancel', cancelPayment);
 router.post('/remind-debtors', remindDebtors);
 router.get('/teachers', listTeachers);
 router.get('/salaries', listSalaries);

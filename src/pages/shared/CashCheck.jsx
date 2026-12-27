@@ -17,6 +17,7 @@ const CashCheck = () => {
   const { t, i18n } = useTranslation();
   const [month, setMonth] = useState(currentMonth());
   const [form, setForm] = useState(null); // { date, counted }
+  const [cancel, setCancel] = useState(null); // { id, studentName, amount, date, reason }
   const [saving, setSaving] = useState(false);
   const check = useFetch(`/api/finance/money-check?month=${month}`);
   const days = check.data?.days ?? [];
@@ -30,6 +31,21 @@ const CashCheck = () => {
       await api('/api/finance/cash-counts', { method: 'POST', body: { date: form.date, counted: Number(form.counted) } });
       toast.success(t('cashCheck.saved'));
       setForm(null);
+      check.reload();
+    } catch (error) {
+      toast.error(errorText(t, error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cancelPayment = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      await api(`/api/finance/payments/${cancel.id}/cancel`, { method: 'POST', body: { reason: cancel.reason } });
+      toast.success(t('cashCheck.cancelled'));
+      setCancel(null);
       check.reload();
     } catch (error) {
       toast.error(errorText(t, error));
@@ -116,7 +132,12 @@ const CashCheck = () => {
                       <td className="whitespace-nowrap px-5 py-3 text-ink-soft">{formatDate(p.date, i18n.language)}</td>
                       <td className="px-5 py-3 font-semibold text-ink">{p.studentName ?? '—'}</td>
                       <td className="whitespace-nowrap px-5 py-3 text-right tabular-nums text-ink">{money(p.amount)}</td>
-                      <td className="px-5 py-3 text-ink">{t(`cashCheck.kinds.${p.kind}`, { amount: money(p.otherAmount ?? 0) })}</td>
+                      <td className="px-5 py-3 text-ink">
+                        {t(`cashCheck.kinds.${p.kind}`, { amount: money(p.otherAmount ?? 0) })}
+                        {p.kind === 'duplicate' && (
+                          <button type="button" className="mt-1 block font-semibold text-mars hover:text-mars-deep" onClick={() => setCancel({ ...p, reason: '' })}>{t('cashCheck.cancel')}</button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                   {!check.loading && problems.length === 0 && (
@@ -146,6 +167,23 @@ const CashCheck = () => {
             <div className="flex justify-end gap-3">
               <button type="button" className="btn-quiet" onClick={() => setForm(null)}>{t('common.cancel')}</button>
               <button type="submit" className="btn-primary" disabled={saving}>{t('common.save')}</button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {cancel && (
+        <Modal title={t('cashCheck.cancel')} onClose={() => setCancel(null)}>
+          <form onSubmit={cancelPayment} className="space-y-4">
+            <p className="font-semibold text-ink">{cancel.studentName ?? '—'}, {formatDate(cancel.date, i18n.language)}, {money(cancel.amount)}</p>
+            <p className="text-sm text-ink-soft">{t('cashCheck.cancelHint')}</p>
+            <div>
+              <label htmlFor="cancel-reason" className="field-label">{t('cashCheck.reason')}</label>
+              <input id="cancel-reason" className="field" required maxLength={200} value={cancel.reason} onChange={(e) => setCancel({ ...cancel, reason: e.target.value })} />
+            </div>
+            <div className="flex justify-end gap-3">
+              <button type="button" className="btn-quiet" onClick={() => setCancel(null)}>{t('common.close')}</button>
+              <button type="submit" className="btn-primary" disabled={saving}>{t('cashCheck.cancel')}</button>
             </div>
           </form>
         </Modal>

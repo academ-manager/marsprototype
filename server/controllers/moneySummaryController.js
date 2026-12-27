@@ -6,7 +6,7 @@ const { tashkentNow } = require('../utils/schedule');
 const { isRealDate } = require('../utils/attendance');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { PERIODS, reportRanges, totals } = require('../utils/moneyReport');
-const { attention, topDebts } = require('../utils/moneySummary');
+const { attention, topDebts, owedSalaries } = require('../utils/moneySummary');
 const { loadSpikes } = require('../utils/expenseWatch');
 const { loadPayroll } = require('../utils/payrollData');
 const { loadPlan } = require('./paymentPlanController');
@@ -31,6 +31,7 @@ const loadState = async (viewer, today) => {
   ]);
   return {
     plan, debts, cash, spikes,
+    owed: owedSalaries(payroll.rows, plan.plan, month),
     attention: attention({ plan: plan.plan, forecast: plan.forecast, debts: debts.debts, cash, requests, fines, payroll: payroll.rows, spikes }, today),
   };
 };
@@ -39,12 +40,13 @@ const loadState = async (viewer, today) => {
 const getMoneySummary = async (req, res) => {
   const { date: today } = tashkentNow();
   try {
-    const { plan, debts, cash, spikes, attention: items } = await loadState(req.user, today);
+    const { plan, debts, cash, spikes, owed, attention: items } = await loadState(req.user, today);
     return res.json({
       today,
       month: today.slice(0, 7),
       attention: items,
       forecast: plan.forecast,
+      owed,
       incomeBefore: plan.incomeBefore,
       history: plan.history,
       debts: { total: debts.total, count: debts.debts.length, top: topDebts(debts.debts) },
@@ -100,6 +102,7 @@ const getMoneyReport = async (req, res) => {
         debts: { total: state.debts.total, count: state.debts.debts.length },
         expected: state.plan.forecast.expected,
         unknown: state.plan.forecast.unknown,
+        owed: state.owed,
       },
     });
   } catch (error) {

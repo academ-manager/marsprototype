@@ -151,7 +151,8 @@
       "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}",
       "cash_short": "{{date}}: the cash is {{amount}} short",
       "cash_extra": "{{date}}: the cash has {{amount}} too much",
-      "expense_spike": "Expenses grew: {{category}}, +{{percent}}% against last month, now {{amount}}"
+      "expense_spike": "Expenses grew: {{category}}, +{{percent}}% against last month, now {{amount}}",
+      "payment_cancelled": "A payment written twice was cancelled: {{amount}}, {{date}}"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -970,7 +971,9 @@
       "this_is_more_than_the_counted_salary_write_a_note_why": "This is more than the counted salary. Write a note why.",
       "the_receipt_must_be_a_photo_or_a_pdf": "The receipt must be a photo (JPEG, PNG, WebP) or a PDF",
       "the_receipt_must_be_up_to_4_mb": "The receipt is too big (up to 4 MB)",
-      "this_expense_has_no_receipt": "This expense has no receipt"
+      "this_expense_has_no_receipt": "This expense has no receipt",
+      "payment_not_found": "Payment not found",
+      "only_a_payment_written_twice_can_be_cancelled": "Only a payment written twice can be cancelled"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1902,7 +1905,11 @@
         "amount_differs": "The balance got a different amount: {{amount}}",
         "not_on_balance": "Payment is not on the balance",
         "no_payment": "Balance topped up without a payment record"
-      }
+      },
+      "cancel": "Cancel the payment",
+      "cancelHint": "The record leaves the income but is kept with the reason. The CEO gets a message. The balance does not change.",
+      "reason": "Reason",
+      "cancelled": "The payment is cancelled"
     },
     "purchaseRequests": {
       "title": "Purchase requests",
@@ -2081,7 +2088,9 @@
       "cashLine": "Should be {{expected}}, counted {{counted}}",
       "noCash": "No differences in the counted days",
       "spikes": "Expenses that grew by more than 50%",
-      "spikeLine": "Last month {{before}}, this month {{now}}"
+      "spikeLine": "Last month {{before}}, this month {{now}}",
+      "owed": "Not paid to teachers yet for the lessons of this month (not taken from the expected profit)",
+      "owedUnknown": "Teachers without a price of a lesson, amount unknown: {{count}}"
     },
     "moneyReport": {
       "title": "Money report for the CEO",

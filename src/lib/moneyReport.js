@@ -37,6 +37,8 @@ export const moneyReportText = (r, t, language) => {
     t('moneyReport.now', { date: day(r.today) }),
     `- ${t('ownerMoney.debt')}: ${money(r.now.debts.total)}. ${t('ownerMoney.debtors', { count: r.now.debts.count })}`,
     `- ${t('moneyReport.expected')}: ${money(r.now.expected)}${r.now.unknown > 0 ? `. ${t('ownerMoney.unknown', { count: r.now.unknown })}` : ''}`,
+    ...(r.now.owed.amount > 0 || r.now.owed.unknown > 0
+      ? [`- ${t('ownerMoney.owed')}: ${money(r.now.owed.amount)}${r.now.owed.unknown > 0 ? `. ${t('ownerMoney.owedUnknown', { count: r.now.owed.unknown })}` : ''}`] : []),
     '',
     t('ownerMoney.look'),
     ...(items.length ? items : [`- ${t('ownerMoney.nothing')}`]),

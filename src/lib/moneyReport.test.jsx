@@ -13,7 +13,7 @@ const report = {
     { date: '2026-12-14', expected: 90, counted: 50, difference: -40 }, { date: '2026-12-15', expected: 70, counted: 70, difference: 0 },
     { date: '2026-12-16', expected: 30, counted: null, difference: null },
   ],
-  now: { attention: [{ level: 'check', kind: 'records', count: 3, amount: null }, { level: 'bad', kind: 'cash_short', count: 1, amount: 40 }], debts: { total: 900, count: 4 }, expected: -77, unknown: 1 },
+  now: { attention: [{ level: 'check', kind: 'records', count: 3, amount: null }, { level: 'bad', kind: 'cash_short', count: 1, amount: 40 }], debts: { total: 900, count: 4 }, expected: -77, unknown: 1, owed: { amount: 555, unknown: 2 } },
 };
 const write = async (lng, data = report) => {
   const i18n = i18next.createInstance();
@@ -25,7 +25,7 @@ describe('money report text', () => {
   it.each(['en', 'ru', 'uz'])('is complete in %s', async (lng) => {
     const text = await write(lng);
     expect(text).not.toMatch(/undefined|null|NaN|\{\{|moneyReport\.|ownerMoney\.|expenses\./);
-    expect(text.split('\n')).toHaveLength(24);
+    expect(text.split('\n')).toHaveLength(25);
   });
 
   it('says plainly what is short, not counted and not finished, the worst first', async () => {
@@ -34,13 +34,15 @@ describe('money report text', () => {
     expect(text).toContain("14-dek 2026: 40 so'm kam (bo'lishi kerak 90 so'm, sanalgan 50 so'm)");
     expect(text).toContain("16-dek 2026: kassa sanalmagan, bo'lishi kerak 30 so'm");
     expect(text).toContain("[Muammo] Kassa kam chiqqan kunlar: 1 (40 so'm)");
+    expect(text).toMatch(/hali berilmagan .*: 555 so'm\. Narxi qo'yilmagan, .*: 2/);
     expect(text.indexOf('[Muammo]')).toBeLessThan(text.indexOf('[Tekshirish]'));
   });
 
   it('says so when there was no cash and nothing needs attention', async () => {
-    const text = await write('uz', { ...report, finished: true, cashDays: [], now: { ...report.now, attention: [] } });
+    const text = await write('uz', { ...report, finished: true, cashDays: [], now: { ...report.now, attention: [], owed: { amount: 0, unknown: 0 } } });
     expect(text).toContain("naqd pul bo'lmagan");
     expect(text).toContain("e'tibor kerak bo'lgan ish yo'q");
     expect(text).not.toContain('tugamagan');
+    expect(text).not.toContain('hali berilmagan');
   });
 });
