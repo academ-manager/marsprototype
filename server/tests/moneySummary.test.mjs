@@ -120,8 +120,12 @@ describe('money summary', () => {
       tables.debt_calls.push({ id: 'c2', student_id: ID(1), result: 'refused', promise_date: null, created_at: at('2026-12-21') });
       expect(await debt()).toMatchObject({ step: 'wait', stepDate: '2026-12-25', decision: { note: 'ok' } });
       expect(await kinds()).toEqual([]);
+      // The CEO still sees it and may change it before the day comes.
+      expect((await read()).debts.decide).toMatchObject([{ studentId: ID(1), step: 'wait' }]);
+      vi.setSystemTime(new Date(at('2026-12-22')));
+      expect((await decide({ decision: 'wait', until: '2026-12-24' })).status).toBe(201);
       vi.setSystemTime(new Date(at('2026-12-26')));
-      expect((await debt()).step).toBe('wait_over');
+      expect(await debt()).toMatchObject({ step: 'wait_over', stepDate: '2026-12-24' });
       expect(await kinds()).toEqual(['debts']);
     });
 

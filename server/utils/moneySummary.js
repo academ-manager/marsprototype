@@ -42,8 +42,8 @@ const attention = ({ plan, forecast, debts, cash, requests, fines, payroll, spik
 
 const debtLine = ({ studentId, studentName, debt, since, step, stepDate }) => ({ studentId, studentName, debt, since, step, stepDate });
 const topDebts = (debts) => [...debts].sort((a, b) => b.debt - a.debt).slice(0, TOP_DEBTS).map(debtLine);
-// Debts that wait for the CEO first, then the decisions nobody has carried out yet.
-const debtsToDecide = (debts) => [DECIDE_STEPS, TO_DO_STEPS].flatMap((steps) => debts.filter((d) => steps.includes(d.step)).map(debtLine));
+// Debts that wait for the CEO first, then the decisions nobody has carried out yet, then the ones the CEO gave time.
+const debtsToDecide = (debts) => [DECIDE_STEPS, TO_DO_STEPS, ['wait']].flatMap((steps) => debts.filter((d) => steps.includes(d.step)).map(debtLine));
 
 // Salaries of the lessons already held this month that nobody has paid yet. They are paid in the next month,
 // so the expected profit does not hold them and the CEO has to see them next to it.

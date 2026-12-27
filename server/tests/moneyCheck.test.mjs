@@ -161,7 +161,7 @@ describe('money check: API', () => {
   it('refuses a wrong call', async () => {
     const post = async (n, body) => (await call('post', `/debts/${n}/calls`, body)).status;
     expect(await post('1', { result: 'refused' })).toBe(400);
-    for (const body of [{}, { result: 'x' }, { result: 'promised' }, { result: 'promised', promiseDate: '2026-12-25' }, { result: 'promised', promiseDate: '2027-02-31' }, { result: 'promised', promiseDate: ['2026-12-28'] }]) {
+    for (const body of [{}, { result: 'x' }, { result: 'promised' }, { result: 'promised', promiseDate: '2026-12-25' }, { result: 'promised', promiseDate: '2027-02-31' }, { result: 'promised', promiseDate: '2027-12-28' }, { result: 'promised', promiseDate: ['2026-12-28'] }]) {
       expect(await post(ID(1), body)).toBe(400);
     }
     expect(await post(ID(3), { result: 'refused' })).toBe(409);

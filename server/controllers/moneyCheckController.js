@@ -8,11 +8,11 @@ const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
-const { DECIDE_STEPS, TO_DO_STEPS, VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
+const { DECIDE_STEPS, VISIT_DAYS, attendsInDebt, WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
 
 const RESULTS = ['no_answer', 'promised', 'refused'];
 const DECISIONS = ['wait', 'freeze', 'stop'];
-const MAX_WAIT_DAYS = 90; // our own choice: a mistyped year must not hide a debt
+const MAX_WAIT_DAYS = 90; // our own choice, for a promise and for a decision: a mistyped year must not hide a debt
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const IDS_PER_QUERY = 100; // a longer list of ids does not fit into the address of a request
 const RECENT_DAYS = 60; // how far back a payment missing on the balance is looked for
@@ -150,7 +150,8 @@ const decideDebt = async (req, res) => {
   }
   try {
     const debt = (await loadDebts()).debts.find((d) => d.studentId === studentId);
-    if (!debt || ![...DECIDE_STEPS, ...TO_DO_STEPS].includes(debt.step)) return res.status(409).json({ message: 'This debt does not need a decision now' });
+    // A decision already made can always be changed: it may be a mistake, or the family may have called.
+    if (!debt || !(debt.decision || DECIDE_STEPS.includes(debt.step))) return res.status(409).json({ message: 'This debt does not need a decision now' });
     const row = { decision, until_date: decision === 'wait' ? until : null, note: (typeof note === 'string' && note.trim().slice(0, 300)) || null };
     const { data, error } = await supabase.from('debt_decisions').insert({ student_id: studentId, ...row, created_by: req.user.id }).select('id').single();
     if (error) throw error;
@@ -167,7 +168,9 @@ const createDebtCall = async (req, res) => {
   if (!RESULTS.includes(result)) return res.status(400).json({ message: 'Choose the result of the call' });
   if (result === 'promised') {
     if (!isRealDate(promiseDate)) return res.status(400).json({ message: 'Invalid date' });
-    if (promiseDate < tashkentNow().date) return res.status(400).json({ message: 'The promised day has already passed' });
+    const { date: today } = tashkentNow();
+    if (promiseDate < today) return res.status(400).json({ message: 'The promised day has already passed' });
+    if (promiseDate > addDays(today, MAX_WAIT_DAYS)) return res.status(400).json({ message: 'Choose a day within the next 90 days' });
   }
 
   const { data: student, error: readError } = await supabase

@@ -9,7 +9,7 @@ import { formatDate, todayIso } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 
 const DECISIONS = ['wait', 'freeze', 'stop'];
-const DECIDED = ['freeze', 'stop']; // decided, but nobody has done it yet
+const DECIDED = ['freeze', 'stop', 'wait']; // the CEO has decided and may change it
 
 // Debts where calls did not help. The CEO decides, a person carries it out: the site freezes nobody.
 const DebtDecisions = ({ debts, onSaved }) => {
