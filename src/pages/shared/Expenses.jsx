@@ -10,7 +10,7 @@ import { useFetch } from '../../lib/useFetch';
 import { currentMonth, todayIso, formatDate } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 
-const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'other'];
+const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'taxes', 'other'];
 
 const blank = () => ({ category: 'rent', amount: '', date: todayIso(), comment: '' });
 

@@ -102,7 +102,8 @@
       "debtCalls": "Qarz qo'ng'iroqlari",
       "cashCheck": "Kassa tekshiruvi",
       "purchaseRequests": "Xarid arizalari",
-      "paymentPlan": "To'lov taqvimi"
+      "paymentPlan": "To'lov taqvimi",
+      "payroll": "Oylik hisobi"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -145,7 +146,9 @@
       "penalty_removed": "{{rule}}-qoida bo'yicha jazo olib tashlandi{{reason}}",
       "purchase_waiting": "Xarid qaroringizni kutyapti: {{item}}, {{amount}}",
       "purchase_approved": "CEO xaridga ruxsat berdi: {{item}}, {{amount}}",
-      "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}"
+      "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}",
+      "cash_short": "{{date}}: kassada {{amount}} kam",
+      "cash_extra": "{{date}}: kassada {{amount}} ortiq"
     },
     "errors": {
       "ROOM_BUSY": "Bu xona shu vaqtda band",
@@ -958,7 +961,10 @@
       "write_what_is_paid_up_to_100_characters": "Nima uchun to'lanishini yozing, 100 belgigacha",
       "this_salary_is_already_in_the_plan": "Bu oylik taqvimda bor",
       "only_an_unpaid_row_can_be_changed": "Faqat to'lanmagan qatorni o'zgartirish mumkin",
-      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "Bu xarajat xarid arizasiga yoki to'lov taqvimiga tegishli"
+      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "Bu xarajat xarid arizasiga yoki to'lov taqvimiga tegishli",
+      "write_the_reason_up_to_200_characters": "Sababini yozing, 200 belgigacha",
+      "the_month_is_not_over_yet": "Oy hali tugamagan",
+      "this_is_more_than_the_counted_salary_write_a_note_why": "Bu hisoblangan oylikdan ko'p. Sababini izohga yozing."
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1254,6 +1260,7 @@
         "advertising": "Reklama",
         "utilities": "Kommunal xizmatlar",
         "materials": "Materiallar",
+        "taxes": "Soliq",
         "other": "Boshqa"
       }
     },
@@ -1454,6 +1461,11 @@
           "delete": "to'lov taqvimidan olib tashladi: {{title}}",
           "pay": "taqvimdagi to'lovni yozdi, {{amount}}",
           "copy": "to'lov taqvimini {{month}} ga ko'chirdi"
+        },
+        "payroll": {
+          "rate": "{{name}} uchun {{month}} dan dars narxini belgiladi: {{amount}}",
+          "bonus": "{{name}} ga {{month}} uchun bonus belgiladi: {{amount}}",
+          "plan": "{{month}} oyliklarini to'lov taqvimiga qo'shdi"
         }
       }
     },
@@ -1974,6 +1986,42 @@
         "later": "Keyinroq",
         "no_date": "Muddati noma'lum",
         "paid": "To'langan"
+      }
+    },
+    "payroll": {
+      "title": "Oylik hisobi",
+      "hint": "O'tilgan darslar × dars narxi, bonus qo'shiladi, CEO tasdiqlagan jarima ayiriladi.",
+      "open": "Oy tugamagan: raqamlar hali o'sadi.",
+      "lessons": "Darslar",
+      "rate": "Dars narxi",
+      "extra": "Bonus va jarima",
+      "total": "Oylik",
+      "given": "Berilgan",
+      "left": "Qoldi",
+      "check": "Tekshiruv",
+      "notSet": "Qo'yilmagan",
+      "notKnown": "Noma'lum",
+      "fine": "Jarima −{{amount}}",
+      "setRate": "Narx",
+      "setBonus": "Bonus",
+      "pay": "To'lovni yozish",
+      "rateHint": "{{month}}dan boshlab amal qiladi. Oldingi oylar o'zgarmaydi.",
+      "bonusHint": "0 yozilsa, bonus bekor bo'ladi.",
+      "payHint": "Faqat pul berilgandan keyin yozing. Oylikdan ko'p bo'lsa, izoh kerak.",
+      "toPlan": "To'lov taqvimiga qo'shish",
+      "planned": "Taqvimga qo'shildi yoki tuzatildi: {{count}}",
+      "plannedUnknown": "Narxi yo'qligi uchun qoldirildi: {{count}}",
+      "saved": "Saqlandi",
+      "empty": "O'qituvchi yo'q",
+      "sum": "Jami berilishi kerak",
+      "unknownLessons": "O'qituvchisi ko'rsatilmagan darslar: {{count}}. Ular hech kimga hisoblanmagan.",
+      "fine_ok": "Kamchilik topilmadi",
+      "issues": {
+        "no_rate": "CEO dars narxini qo'ymagan",
+        "no_lessons": "Pul berilgan, lekin bu oyda darsi yo'q",
+        "overpaid": "Oylikdan {{amount}} ko'p berilgan",
+        "fines_too_big": "Jarima oylikdan {{amount}} ortiq",
+        "fines_waiting": "{{amount}} jarima CEO qarorini kutyapti"
       }
     }
   }

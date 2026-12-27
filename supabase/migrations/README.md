@@ -42,6 +42,7 @@ applied to a real database.
 | 030 | `030_debt_calls_cash_counts.sql` | results of calls to debtors, counted cash of a day |
 | 031 | `031_purchases_budget.sql` | purchase requests, budget limits, function that pays a request |
 | 032 | `032_payment_plan.sql` | what the school has to pay and when, function that marks it paid |
+| 033 | `033_payroll.sql` | price of a lesson and bonus of a teacher, taxes as an expense category |
 | 027+ | later files | see the list in this folder |
 
 4. Put the keys into `.env` (see `.env.example`): `SUPABASE_URL` and `SUPABASE_SECRET_KEY`

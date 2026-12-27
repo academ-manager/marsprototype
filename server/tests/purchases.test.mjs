@@ -26,7 +26,11 @@ const payPurchase = ({ p_id, p_receipt, p_date }) => {
 const db = () => fakeSupabase(tables, {}, { pay_purchase: payPurchase });
 stub('../config/supabase.js', { from: (name) => db().from(name), rpc: (...args) => db().rpc(...args) });
 const told = [];
-stub('../utils/notify.js', { notify: async (userId, type, data) => { told.push({ userId, type, ...data }); } });
+const notify = async (userId, type, data) => { told.push({ userId, type, ...data }); };
+const notifyOwners = async (type, data) => {
+  for (const owner of tables.users.filter((u) => u.role === 'Owner' && u.status === 'active')) await notify(owner.id, type, data);
+};
+stub('../utils/notify.js', { notify, notifyOwners });
 stub('../databaseService.js', { getSession: async () => ({
   user_id: role, role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
 }) });

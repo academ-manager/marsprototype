@@ -13,7 +13,7 @@ import { currentMonth, formatDate } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 
 const TEACHER = 'teacher_salaries';
-const CATEGORIES = ['rent', 'utilities', TEACHER, 'salaries', 'advertising', 'materials', 'other'];
+const CATEGORIES = ['rent', 'utilities', TEACHER, 'salaries', 'advertising', 'materials', 'taxes', 'other'];
 const ORDER = ['overdue', 'soon', 'later', 'no_date', 'paid'];
 const TONE = {
   overdue: 'bg-brick-tint text-brick', soon: 'bg-ochre-tint text-ochre', later: 'bg-sky-tint text-sky',

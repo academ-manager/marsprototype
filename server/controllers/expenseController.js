@@ -5,7 +5,7 @@ const { logAction } = require('../utils/audit');
 const { isDate } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 
-const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'other'];
+const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'taxes', 'other'];
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const COLUMNS = 'id, category, amount, expense_date, comment, created_at, creator:users!expenses_created_by_fkey(full_name)';
 

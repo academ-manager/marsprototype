@@ -12,7 +12,7 @@ import { formatDate } from '../../lib/format';
 import { formatMoney } from '../../lib/money';
 import BudgetTable from './BudgetTable';
 
-const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'other'];
+const CATEGORIES = ['rent', 'salaries', 'advertising', 'utilities', 'materials', 'taxes', 'other'];
 const ORDER = ['audit', 'decide', 'fill', 'pay', 'closed', 'rejected'];
 const TONE = {
   audit: 'bg-brick-tint text-brick', decide: 'bg-ochre-tint text-ochre', fill: 'bg-ochre-tint text-ochre',

@@ -102,7 +102,8 @@
       "debtCalls": "Debt calls",
       "cashCheck": "Cash check",
       "purchaseRequests": "Purchase requests",
-      "paymentPlan": "Payment plan"
+      "paymentPlan": "Payment plan",
+      "payroll": "Payroll"
     },
     "bell": {
       "title": "Notifications",
@@ -145,7 +146,9 @@
       "penalty_removed": "The penalty for rule {{rule}} was taken back{{reason}}",
       "purchase_waiting": "A purchase waits for your decision: {{item}}, {{amount}}",
       "purchase_approved": "The CEO approved the purchase: {{item}}, {{amount}}",
-      "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}"
+      "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}",
+      "cash_short": "{{date}}: the cash is {{amount}} short",
+      "cash_extra": "{{date}}: the cash has {{amount}} too much"
     },
     "errors": {
       "ROOM_BUSY": "This room is already taken at that time",
@@ -958,7 +961,10 @@
       "write_what_is_paid_up_to_100_characters": "Write what is paid, up to 100 characters",
       "this_salary_is_already_in_the_plan": "This salary is already in the plan",
       "only_an_unpaid_row_can_be_changed": "Only an unpaid row can be changed",
-      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "This expense belongs to a purchase request or the payment plan"
+      "this_expense_belongs_to_a_purchase_request_or_the_payment_plan": "This expense belongs to a purchase request or the payment plan",
+      "write_the_reason_up_to_200_characters": "Write the reason, up to 200 characters",
+      "the_month_is_not_over_yet": "The month is not over yet",
+      "this_is_more_than_the_counted_salary_write_a_note_why": "This is more than the counted salary. Write a note why."
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1254,6 +1260,7 @@
         "advertising": "Advertising",
         "utilities": "Utilities",
         "materials": "Materials",
+        "taxes": "Taxes",
         "other": "Other"
       }
     },
@@ -1454,6 +1461,11 @@
           "delete": "removed from the payment plan: {{title}}",
           "pay": "recorded a planned payment, {{amount}}",
           "copy": "copied the payment plan to {{month}}"
+        },
+        "payroll": {
+          "rate": "set the price of a lesson for {{name}} from {{month}}: {{amount}}",
+          "bonus": "set the bonus of {{name}} for {{month}}: {{amount}}",
+          "plan": "added salaries of {{month}} to the payment plan"
         }
       }
     },
@@ -1974,6 +1986,42 @@
         "later": "Later",
         "no_date": "No due day",
         "paid": "Paid"
+      }
+    },
+    "payroll": {
+      "title": "Payroll",
+      "hint": "Lessons held × price of a lesson, plus the bonus, minus the fines the CEO confirmed.",
+      "open": "The month is not over: the numbers will still grow.",
+      "lessons": "Lessons",
+      "rate": "Price of a lesson",
+      "extra": "Bonus and fines",
+      "total": "Salary",
+      "given": "Paid",
+      "left": "Left to pay",
+      "check": "Check",
+      "notSet": "Not set",
+      "notKnown": "Not known",
+      "fine": "Fine −{{amount}}",
+      "setRate": "Price",
+      "setBonus": "Bonus",
+      "pay": "Write payment",
+      "rateHint": "Valid from {{month}} on. Earlier months do not change.",
+      "bonusHint": "0 takes the bonus back.",
+      "payHint": "Write this only after the money is given. If it is more than the salary, a note is needed.",
+      "toPlan": "Add to the payment plan",
+      "planned": "Added or corrected in the plan: {{count}}",
+      "plannedUnknown": "Left out, no price: {{count}}",
+      "saved": "Saved",
+      "empty": "No teachers",
+      "sum": "Left to pay in total",
+      "unknownLessons": "Lessons without a teacher: {{count}}. Nobody is paid for them.",
+      "fine_ok": "Nothing wrong",
+      "issues": {
+        "no_rate": "The CEO has not set the price",
+        "no_lessons": "Paid, but no lessons in this month",
+        "overpaid": "Paid {{amount}} more than the salary",
+        "fines_too_big": "Fines are {{amount}} more than the salary",
+        "fines_waiting": "Fines of {{amount}} wait for the CEO"
       }
     }
   }

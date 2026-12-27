@@ -17,6 +17,8 @@ stub('../config/supabase.js', { from: (name) => fakeSupabase(tables, { cash_coun
 stub('../databaseService.js', { getSession: async () => ({
   user_id: 'me', role, expires_at: '2099-01-01', device_id_hash: require('crypto').createHash('sha256').update('d').digest('hex'),
 }) });
+const told = [];
+stub('../utils/notify.js', { notify: async () => {}, notifyOwners: async (type, data) => { told.push({ type, ...data }); } });
 const { matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck.js');
 
 const app = express();
@@ -35,6 +37,7 @@ beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date(at('2026-12
 afterAll(() => { vi.useRealTimers(); });
 beforeEach(() => {
   role = 'Financier';
+  told.length = 0;
   tables = {
     users: [student(1, -180000), student(2, -90000), student(3, 50000), { ...student(4, -5), role: 'Teacher' }],
     balance_transactions: [
@@ -150,5 +153,18 @@ describe('money check: API', () => {
     expect(tables.audit_log.at(-1)).toMatchObject({ action: 'cash.correct', old_value: { counted: 0 }, new_value: { counted: 100000 } });
     for (const bad of [-1, 1.5, '5', null, 1e13]) expect(await count(bad, '2026-12-21')).toBe(400);
     for (const date of ['2026-12-27', '2026-02-31', undefined]) expect(await count(1, date ?? null)).toBe(400);
+  });
+});
+
+describe('cash message', () => {
+  it('tells the CEO at once when the cash differs, and only then', async () => {
+    const count = (date, counted) => call('post', '/cash-counts', { date, counted });
+    expect((await count('2026-12-01', 90000)).status).toBe(201);
+    expect(told).toEqual([]);
+    await count('2026-12-20', 60000);
+    await count('2026-12-21', 5);
+    expect(told).toEqual([{ type: 'cash.short', date: '2026-12-20', amount: 40000 }, { type: 'cash.extra', date: '2026-12-21', amount: 5 }]);
+    await count('2026-12-20', 100000); // the Financier cannot correct a day
+    expect(told).toHaveLength(2);
   });
 });

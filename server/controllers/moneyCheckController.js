@@ -1,6 +1,7 @@
 const supabase = require('../config/supabase');
 const { handleDbError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
+const { notifyOwners } = require('../utils/notify');
 const { logAction } = require('../utils/audit');
 const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
@@ -114,6 +115,33 @@ const createDebtCall = async (req, res) => {
   res.status(201).json({ id: data.id });
 };
 
+// Payments and top-ups between two days, paired with each other. An error is thrown.
+// Records near the edges may have their pair before or after, so more days are read.
+const loadPairs = async (from, to) => {
+  const wide = { from: addDays(from, -2 * WINDOW_DAYS), to: addDays(to, 2 * WINDOW_DAYS) };
+  const [payments, topups] = await Promise.all([
+    fetchAll(() => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at'), wide).order('id')),
+    fetchAll(() => applyRange(supabase.from('balance_transactions').select('id, student_id, amount, created_at').eq('kind', 'topup'), wide, 'created_at').order('id')),
+  ]);
+  if (payments.error || topups.error) throw payments.error ?? topups.error;
+  return matchPayments(payments.data.map(toPayment), topups.data.map(toTopup));
+};
+
+// The cash of a day differs from the payments: the CEO learns it at once (CASH_MISMATCH in docs/audit-catalog.md).
+// A failed message does not undo the count.
+const tellMismatch = async (date, counted, actorId) => {
+  try {
+    const { counted: payments } = await loadPairs(date, date);
+    const [day] = cashDays(payments.filter((p) => p.date === date), [{ date, counted }]);
+    if (!day.difference) return;
+    await notifyOwners(day.difference < 0 ? 'cash.short' : 'cash.extra', { date, amount: Math.abs(day.difference) }, {
+      about: actorId, key: `cash:${date}:${counted}`,
+    });
+  } catch (error) {
+    console.error('Cash message error:', error.message);
+  }
+};
+
 // One month: payments against top-ups, and cash payments against the counted cash. ?month=2026-11
 const getMoneyCheck = async (req, res) => {
   const today = tashkentNow().date;
@@ -122,19 +150,17 @@ const getMoneyCheck = async (req, res) => {
 
   const from = `${month}-01`;
   const to = addDays(`${addDays(from, 31).slice(0, 7)}-01`, -1);
-  // Records near the edges of the month may have their pair in the month before or after.
-  const wide = { from: addDays(from, -2 * WINDOW_DAYS), to: addDays(to, 2 * WINDOW_DAYS) };
+  let pairs;
+  try { pairs = await loadPairs(from, to); } catch (error) { return handleDbError(error, res); }
+  const { counted, problems } = pairs;
 
-  const [payments, topups, counts, firstTopup] = await Promise.all([
-    fetchAll(() => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at'), wide).order('id')),
-    fetchAll(() => applyRange(supabase.from('balance_transactions').select('id, student_id, amount, created_at').eq('kind', 'topup'), wide, 'created_at').order('id')),
+  const [counts, firstTopup] = await Promise.all([
     applyDateRange(supabase.from('cash_counts').select('count_date, counted'), { from, to }, 'count_date'),
     supabase.from('balance_transactions').select('created_at').eq('kind', 'topup').order('created_at').limit(1).maybeSingle(),
   ]);
-  const failed = [payments, topups, counts, firstTopup].find((r) => r.error);
+  const failed = [counts, firstTopup].find((r) => r.error);
   if (failed) return handleDbError(failed.error, res);
 
-  const { counted, problems } = matchPayments(payments.data.map(toPayment), topups.data.map(toTopup));
   const inMonth = (record) => record.date >= from && record.date <= to;
   // Before the first top-up of the school there were no balances: those payments are not mistakes.
   const balanceStart = firstTopup.data ? dayOf(firstTopup.data.created_at) : null;
@@ -168,6 +194,7 @@ const saveCashCount = async (req, res) => {
   const { error } = await supabase.from('cash_counts').insert({ count_date: date, counted, created_by: req.user.id });
   if (!error) {
     await logAction(req.user.id, 'cash.count', 'cash_count', null, { date, amount: counted });
+    await tellMismatch(date, counted, req.user.id);
     return res.status(201).json({ date, counted });
   }
   if (error.code !== '23505') return handleDbError(error, res);
@@ -180,6 +207,7 @@ const saveCashCount = async (req, res) => {
   await logAction(req.user.id, 'cash.correct', 'cash_count', null, { date, amount: counted }, {
     oldValue: { counted: Number(before.counted) }, newValue: { counted },
   });
+  await tellMismatch(date, counted, req.user.id);
   res.json({ date, counted });
 };
 

@@ -2,7 +2,7 @@ const supabase = require('../config/supabase');
 const { handleDbError, sendRpcError } = require('../utils/apiErrors');
 const { isUuid } = require('../utils/validate');
 const { logAction } = require('../utils/audit');
-const { notify } = require('../utils/notify');
+const { notify, notifyOwners } = require('../utils/notify');
 const { addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyDateRange } = require('../utils/financeRange');
@@ -58,12 +58,9 @@ const loadBudget = async (month) => {
 };
 
 // Tells every active CEO that a request waits for a decision.
-const tellOwners = async (request, actorId) => {
-  const { data } = await supabase.from('users').select('id').eq('role', 'Owner').eq('status', 'active');
-  await Promise.all((data ?? []).map((owner) => notify(owner.id, 'purchase.waiting', { item: request.item, amount: Number(request.amount) }, {
-    link: '/owner/purchases', about: actorId, dedupeKey: `purchase.waiting:${request.id}:${request.version}:${owner.id}`,
-  })));
-};
+const tellOwners = (request, actorId) => notifyOwners('purchase.waiting', { item: request.item, amount: Number(request.amount) }, {
+  link: '/owner/purchases', about: actorId, key: `purchase.waiting:${request.id}:${request.version}`,
+});
 
 // Reads the form. Returns { fields } or { problem }. The reason and the document may come later.
 const readFields = ({ category, item, amount, reason, hasDocument }) => {
