@@ -92,8 +92,10 @@ const sendToPlan = async (req, res) => {
 
   const dueDate = `${nextMonthDay(`${month}-01`).slice(0, 7)}-${PAY_DAY}`;
   let saved = 0;
-  for (const row of rows.filter((r) => r.left > 0)) {
+  for (const row of rows) {
     const old = planned.find((p) => p.teacher_id === row.teacherId);
+    // Nothing left to pay: no new row, but a row that is already there must not keep an old, bigger amount.
+    if (!(row.left > 0 || (old && row.total > 0))) continue;
     if (old && Number(old.amount) === row.total && old.due_date) continue;
     const { error } = old
       ? await supabase.from('planned_payments').update({ amount: row.total, due_date: old.due_date ?? dueDate }).eq('id', old.id).eq('status', 'open')

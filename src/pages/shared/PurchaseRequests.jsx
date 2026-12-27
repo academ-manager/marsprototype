@@ -86,6 +86,7 @@ const PurchaseRequests = () => {
           <button className={`btn-quiet ${small}`} onClick={() => open('reject', request)}>{t('purchaseRequests.reject')}</button>
         </>
       )}
+      {decides && request.step === 'pay' && <button className={`btn-quiet ${small}`} onClick={() => open('reject', request)}>{t('purchaseRequests.withdraw')}</button>}
       {asks && request.status === 'new' && <button className={`btn-quiet ${small}`} onClick={() => open('edit', request)}>{t('common.edit')}</button>}
       {asks && request.step === 'pay' && <button className={`btn-primary ${small}`} onClick={() => open('pay', request)}>{t('purchaseRequests.pay')}</button>}
     </div>

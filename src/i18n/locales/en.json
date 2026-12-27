@@ -1974,7 +1974,8 @@
       "freeLimitOn": "Up to {{amount}} a purchase needs no decision of the CEO.",
       "freeLimitOff": "Every purchase needs a decision of the CEO.",
       "freeLimitHint": "Up to this sum a request is approved at once, if it is inside the budget, has a document and is not repeated. 0 turns this off.",
-      "autoApproved": "Small purchase, no decision needed"
+      "autoApproved": "Small purchase, no decision needed",
+      "withdraw": "Withdraw approval"
     },
     "paymentPlan": {
       "title": "Payment plan and profit",

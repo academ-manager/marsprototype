@@ -106,6 +106,22 @@ describe('purchase requests', () => {
     expect(tables.expenses).toHaveLength(2);
   });
 
+  it('lets the CEO take back an approval until the thing is paid', async () => {
+    const id = await create();
+    await decide(id);
+    const back = (who, body = {}) => decide(id, { decision: 'rejected', note: 'Not needed', ...body }, who);
+    expect((await back('Financier')).status).toBe(403);
+    expect((await back('Owner', { note: '' })).status).toBe(400);
+    expect((await decide(id)).status).toBe(409);
+    expect((await back('Owner')).status).toBe('rejected');
+    expect(tables.purchase_requests[0]).toMatchObject({ status: 'rejected', decision_note: 'Not needed', auto_approved: false });
+    expect((await back('Owner')).status).toBe(409);
+    const paid = await create();
+    await decide(paid);
+    tables.purchase_requests.at(-1).status = 'paid';
+    expect((await decide(paid, { decision: 'rejected', note: 'late' })).status).toBe(409);
+  });
+
   it('warns about the budget, a repeated request and a missing limit', async () => {
     await create({ amount: 900 });
     vi.setSystemTime(new Date('2026-12-26T12:01:00+05:00'));

@@ -100,6 +100,12 @@ describe('payroll', () => {
     expect(await send('2026-11')).toMatchObject({ saved: 1 });
     expect(tables.planned_payments).toHaveLength(1);
     expect(tables.planned_payments[0].amount).toBe(300);
+    // The price goes down to what is already given: the plan must not ask for the difference.
+    const given = tables.teacher_salaries.filter((s) => s.teacher_id === ID(1) && s.period === '2026-11').reduce((n, s) => n + s.amount, 0);
+    tables.teacher_salaries.push({ id: 'more', teacher_id: ID(1), period: '2026-11', amount: 300 - given, paid_at: '2026-12-01T12:00:00+05:00' });
+    await rate(1, '2026-11', 100);
+    expect(await send('2026-11')).toMatchObject({ saved: 1 });
+    expect(tables.planned_payments).toMatchObject([{ amount: 270 }]);
   });
 
   it('lets only the CEO set the price and the bonus', async () => {

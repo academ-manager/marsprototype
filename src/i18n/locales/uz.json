@@ -1974,7 +1974,8 @@
       "freeLimitOn": "{{amount}} gacha bo'lgan xaridga CEO ruxsati kerak emas.",
       "freeLimitOff": "Har bir xaridga CEO ruxsati kerak.",
       "freeLimitHint": "Shu summagacha ariza darhol o'tadi, agar byudjetga sig'sa, hujjati bo'lsa va takror bo'lmasa. 0 yozilsa, qoida o'chadi.",
-      "autoApproved": "Kichik xarid, ruxsat talab qilinmadi"
+      "autoApproved": "Kichik xarid, ruxsat talab qilinmadi",
+      "withdraw": "Ruxsatni qaytarib olish"
     },
     "paymentPlan": {
       "title": "To'lov taqvimi va foyda",

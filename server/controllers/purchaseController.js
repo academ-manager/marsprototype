@@ -140,21 +140,22 @@ const createPurchase = async (req, res) => {
 };
 
 // Reads a request before a change. Answers the request itself when something is wrong, then returns null.
-const loadForChange = async (req, res) => {
+// Only a new request can be changed, unless the caller allows more steps.
+const loadForChange = async (req, res, steps = ['new']) => {
   if (!isUuid(req.params.id)) { res.status(400).json({ message: 'Invalid id' }); return null; }
   const { data, error } = await supabase.from('purchase_requests')
     .select('id, category, item, amount, reason, has_document, status, version, created_by').eq('id', req.params.id).maybeSingle();
   if (error) { handleDbError(error, res); return null; }
   if (!data) { res.status(404).json({ message: 'Purchase request not found' }); return null; }
-  if (data.status !== 'new') { res.status(409).json({ message: 'This request is already decided' }); return null; }
+  if (!steps.includes(data.status)) { res.status(409).json({ message: 'This request is already decided' }); return null; }
   // Somebody changed it after this page was opened.
   if (data.version !== req.body.version) { res.status(409).json({ message: 'The request has changed. Reload the page.' }); return null; }
   return data;
 };
 
 // Writes only if nobody was faster: the status and the version are checked again by the database.
-const changeNew = (request, change) => supabase.from('purchase_requests').update(change)
-  .eq('id', request.id).eq('status', 'new').eq('version', request.version).select('id').maybeSingle();
+const changeNew = (request, change, status = 'new') => supabase.from('purchase_requests').update(change)
+  .eq('id', request.id).eq('status', status).eq('version', request.version).select('id').maybeSingle();
 
 const updatePurchase = async (req, res) => {
   const { fields, problem } = readFields(req.body);
@@ -175,24 +176,27 @@ const updatePurchase = async (req, res) => {
   return res.json({ id: before.id });
 };
 
-// The CEO says yes or no. A "no" needs a reason.
+// The CEO says yes or no. A "no" needs a reason. An approved request that is not paid yet can still get a "no":
+// otherwise a thing nobody buys any more would take money from the budget for ever.
 const decidePurchase = async (req, res) => {
   const { decision, note } = req.body;
   if (!['approved', 'rejected'].includes(decision)) return res.status(400).json({ message: 'Choose a decision' });
   const reason = typeof note === 'string' ? note.trim().slice(0, 300) || null : null;
   if (decision === 'rejected' && !reason) return res.status(400).json({ message: 'Write why the request is rejected' });
-  const request = await loadForChange(req, res);
+  const request = await loadForChange(req, res, decision === 'rejected' ? ['new', 'approved'] : ['new']);
   if (!request) return undefined;
   if (!isComplete({ reason: request.reason, hasDocument: request.has_document })) {
     return res.status(409).json({ message: 'The request has no reason or document yet' });
   }
 
-  const { data, error } = await changeNew(request, { status: decision, decision_note: reason, decided_by: req.user.id, decided_at: new Date().toISOString() });
+  const { data, error } = await changeNew(request, {
+    status: decision, auto_approved: false, decision_note: reason, decided_by: req.user.id, decided_at: new Date().toISOString(),
+  }, request.status);
   if (error) return handleDbError(error, res);
   if (!data) return res.status(409).json({ message: 'The request has changed. Reload the page.' });
 
   const about = { item: request.item, amount: Number(request.amount) };
-  await logAction(req.user.id, `purchase.${decision}`, 'purchase', request.id, about, { reasonComment: reason });
+  await logAction(req.user.id, `purchase.${decision}`, 'purchase', request.id, about, { oldValue: { status: request.status }, reasonComment: reason });
   if (request.created_by) await notify(request.created_by, `purchase.${decision}`, about, { about: req.user.id });
   return res.json({ status: decision });
 };
