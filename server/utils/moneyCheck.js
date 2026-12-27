@@ -5,6 +5,8 @@
 
 // A payment and its top-up may be written this many days apart.
 const WINDOW_DAYS = 3;
+// A forgotten top-up may be written later. The same amount within this many days closes the mistake.
+const LATE_DAYS = 60;
 
 const daysBetween = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 86400000;
 const byDate = (a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id));
@@ -40,9 +42,17 @@ const matchPayments = (payments, topups) => {
     if (take(payment, (t) => t.amount === payment.amount)) counted.push(payment); // the balance confirms both
     else problems.push(problem('duplicate', payment));
   }
+  const missing = [];
   for (const payment of unpaired) {
     const topup = take(payment, () => true);
     if (topup) problems.push(problem('amount_differs', payment, { otherAmount: topup.amount }));
+    else missing.push(payment);
+  }
+  // Last, so a late top-up is never taken from the payment it was made for.
+  for (const payment of missing) {
+    const late = topups.find((t) => !used.has(t.id) && t.studentId === payment.studentId && t.amount === payment.amount
+      && t.date > payment.date && daysBetween(t.date, payment.date) <= LATE_DAYS);
+    if (late) used.add(late.id);
     else problems.push(problem('not_on_balance', payment));
   }
   for (const topup of topups) if (!used.has(topup.id)) problems.push(problem('no_payment', topup));
@@ -85,4 +95,4 @@ const debtStep = (call, today) => {
   return call.promiseDate === today ? 'promise_today' : 'waiting';
 };
 
-module.exports = { WINDOW_DAYS, matchPayments, cashDays, debtSince, debtStep };
+module.exports = { WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep };

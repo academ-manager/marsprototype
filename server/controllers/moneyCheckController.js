@@ -7,7 +7,7 @@ const { isRealDate, addDays } = require('../utils/attendance');
 const { tashkentNow } = require('../utils/schedule');
 const { applyRange, applyDateRange } = require('../utils/financeRange');
 const { fetchAll } = require('../utils/fetchAll');
-const { WINDOW_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
+const { WINDOW_DAYS, LATE_DAYS, matchPayments, cashDays, debtSince, debtStep } = require('../utils/moneyCheck');
 
 const RESULTS = ['no_answer', 'promised', 'refused'];
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -115,7 +115,7 @@ const createDebtCall = async (req, res) => {
 // Payments and top-ups between two days, paired with each other. An error is thrown.
 // Records near the edges may have their pair before or after, so more days are read.
 const loadPairs = async (from, to) => {
-  const wide = { from: addDays(from, -2 * WINDOW_DAYS), to: addDays(to, 2 * WINDOW_DAYS) };
+  const wide = { from: addDays(from, -LATE_DAYS - WINDOW_DAYS), to: addDays(to, LATE_DAYS + WINDOW_DAYS) };
   const [payments, topups] = await Promise.all([
     fetchAll(() => applyRange(supabase.from('payments').select('id, student_id, amount, method, paid_at'), wide).order('id')),
     fetchAll(() => applyRange(supabase.from('balance_transactions').select('id, student_id, amount, created_at').eq('kind', 'topup'), wide, 'created_at').order('id')),

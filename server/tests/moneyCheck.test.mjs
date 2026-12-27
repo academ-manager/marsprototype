@@ -62,7 +62,16 @@ describe('money check: calculations', () => {
   it('pairs equal amounts first and reports what is left', () => {
     const { problems } = matchPayments([p('a', 5, '2026-12-01'), p('b', 7, '2026-12-01')], [p('x', 7, '2026-12-01'), p('y', 6, '2026-12-02')]);
     expect(problems).toMatchObject([{ kind: 'amount_differs', id: 'a', otherAmount: 6 }]);
-    expect(matchPayments([p('a', 5, '2026-12-01')], [p('x', 5, '2026-12-05')]).problems.map((x) => x.kind)).toEqual(['not_on_balance', 'no_payment']);
+    expect(matchPayments([p('a', 5, '2026-12-05')], [p('x', 5, '2026-12-01')]).problems.map((x) => x.kind)).toEqual(['no_payment', 'not_on_balance']);
+  });
+
+  it('closes a forgotten payment when the same amount is topped up later', () => {
+    const kinds = (payments, topups) => matchPayments(payments, topups).problems.map((x) => [x.kind, x.id]);
+    expect(kinds([p('a', 5, '2026-11-10')], [p('x', 5, '2026-11-25')])).toEqual([]);
+    expect(kinds([p('a', 5, '2026-11-10')], [p('x', 6, '2026-11-25')])).toEqual([['not_on_balance', 'a'], ['no_payment', 'x']]);
+    expect(kinds([p('a', 5, '2026-11-10')], [p('x', 5, '2027-01-10')])).toEqual([['not_on_balance', 'a'], ['no_payment', 'x']]);
+    // The top-up of the next payment stays with that payment.
+    expect(kinds([p('a', 5, '2026-11-10'), p('b', 5, '2026-12-10')], [p('x', 5, '2026-12-10')])).toEqual([['not_on_balance', 'a']]);
   });
 
   it('calls a repeated payment a duplicate only when the balance does not confirm it', () => {
