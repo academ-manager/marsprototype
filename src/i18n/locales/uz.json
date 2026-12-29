@@ -104,6 +104,7 @@
       "cashCheck": "Kassa tekshiruvi",
       "purchaseRequests": "Xarid arizalari",
       "paymentPlan": "To'lov taqvimi",
+      "payDays": "To'lov kunlari",
       "payroll": "Oylik hisobi",
       "ownerMoney": "Moliya",
       "moneyReport": "CEO hisoboti",
@@ -974,7 +975,10 @@
       "invalid_agent_key": "Agent kaliti noto'g'ri",
       "this_lesson_does_not_need_a_charge": "Bu darsning puli yechib bo'lingan yoki yechilmaydi",
       "choose_a_day_within_the_next_90_days": "Yaqin 90 kun ichidagi kunni tanlang",
-      "this_debt_does_not_need_a_decision_now": "Bu qarz bo'yicha hozir qaror kerak emas"
+      "this_debt_does_not_need_a_decision_now": "Bu qarz bo'yicha hozir qaror kerak emas",
+      "choose_this_month_or_the_next_one": "Shu yoki keyingi oyni tanlang",
+      "the_day_must_be_from_1_to_28": "Kun 1 dan 28 gacha bo'lsin",
+      "the_note_must_be_up_to_200_characters": "Izoh 200 belgigacha bo'lsin"
     },
     "ranks": {
       "cadet": "Kursant",
@@ -1486,6 +1490,9 @@
           "rate": "{{name}} uchun {{month}} dan dars narxini belgiladi: {{amount}}",
           "bonus": "{{name}} ga {{month}} uchun bonus belgiladi: {{amount}}",
           "plan": "{{month}} oyliklarini to'lov taqvimiga qo'shdi"
+        },
+        "agreement": {
+          "save": "{{name}} bilan {{month}} dan kelishuvni yozdi: {{amount}}, to'lov kuni {{payDay}}"
         }
       }
     },
@@ -2062,6 +2069,36 @@
         "fines_waiting": "{{amount}} jarima CEO qarorini kutyapti"
       }
     },
+    "payDays": {
+      "title": "To'lov kunlari",
+      "hint": "Kim qaysi kuni to'laydi va qancha qoldi. Bu eslatma, qarz emas: qarz balansdan hisoblanadi.",
+      "toCome": "Shu oy yana kelishi mumkin",
+      "late": "Muddati o'tgani: {{amount}}",
+      "noAgreement": "Kelishuvi yozilmagan o'quvchilar: {{count}}",
+      "student": "O'quvchi",
+      "agreement": "Kelishuv",
+      "left": "Qoldi",
+      "balance": "Balans: {{amount}}",
+      "everyMonth": "Har oyning {{day}}-kuni",
+      "coming": "{{month}} dan: {{amount}}, {{day}}-kuni",
+      "lessons": "Shu oyda {{count}} ta dars, balansdan {{amount}} yechiladi",
+      "day": "To'lov kuni: {{date}}",
+      "next": "Keyingi to'lov: {{date}}",
+      "today": "Bugun to'laydi",
+      "states": {
+        "later": "Hali vaqti bor",
+        "unknown": "Kelishuv yo'q",
+        "paid": "To'lagan"
+      },
+      "write": "Kelishuvni yozish",
+      "empty": "Guruhda o'qiyotgan o'quvchi yo'q",
+      "amount": "Bir oylik summa",
+      "payDay": "To'lov kuni (1–28)",
+      "formHint": "Yangi narx tanlangan oydan ishlaydi, oldingi oylar o'zgarmaydi. Dars narxi o'zgarmaydi.",
+      "saved": "Kelishuv saqlandi",
+      "text": "Assalomu alaykum! {{name}}ning o'qishi uchun to'lov kuni: {{date}}. To'lanadigan summa: {{amount}}. Rahmat!",
+      "from": "Qaysi oydan"
+    },
     "ownerMoney": {
       "title": "Maktab moliyasi",
       "hint": "Avval e'tibor kerak bo'lgan ishlar, keyin shu oy raqamlari.",
@@ -2107,7 +2144,8 @@
       "spikes": "50% dan ko'p oshgan xarajatlar",
       "spikeLine": "O'tgan oy {{before}}, shu oy {{now}}",
       "owed": "Shu oy darslari uchun o'qituvchilarga hali berilmagan (kutilgan foydadan ayirilmagan)",
-      "owedUnknown": "Narxi qo'yilmagan, summasi noma'lum o'qituvchilar: {{count}}"
+      "owedUnknown": "Narxi qo'yilmagan, summasi noma'lum o'qituvchilar: {{count}}",
+      "toCome": "Shu oy o'quvchilardan yana kelishi mumkin (kutilgan foydaga qo'shilmagan)"
     },
     "moneyReport": {
       "title": "CEO uchun moliya hisoboti",

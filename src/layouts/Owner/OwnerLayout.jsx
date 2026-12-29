@@ -1,5 +1,5 @@
 import { useSelector } from 'react-redux';
-import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel, ShoppingBag, CalendarClock, Calculator, ChartNoAxesColumn, FileText } from 'lucide-react';
+import { LayoutDashboard, ShieldAlert, Users, SlidersHorizontal, UserCog, Banknote, KeyRound, Gavel, ShoppingBag, CalendarClock, CalendarCheck, Calculator, ChartNoAxesColumn, FileText } from 'lucide-react';
 import AppShell from '../../shells/AppShell';
 
 const main = { label: 'nav.sectionMain', items: [
@@ -14,6 +14,7 @@ const money = { label: 'nav.sectionMoney', items: [
   { label: 'nav.moneyReport', path: '/owner/money-report', icon: FileText },
   { label: 'nav.purchaseRequests', path: '/owner/purchases', icon: ShoppingBag },
   { label: 'nav.payroll', path: '/owner/payroll', icon: Calculator },
+  { label: 'nav.payDays', path: '/owner/pay-days', icon: CalendarCheck },
   { label: 'nav.paymentPlan', path: '/owner/payment-plan', icon: CalendarClock },
 ] };
 

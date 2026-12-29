@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/PageHeader';
 import { Skeleton } from '../../components/Skeleton';
@@ -23,7 +24,7 @@ const Money = () => {
     );
   }
 
-  const { forecast: f, owed, history, debts, cashDays, incomeBefore, spikes } = data;
+  const { forecast: f, owed, toCome, history, debts, cashDays, incomeBefore, spikes } = data;
   const change = incomeBefore > 0 ? Math.round(((f.income - incomeBefore) / incomeBefore) * 100) : null;
 
   return (
@@ -48,6 +49,15 @@ const Money = () => {
         <p className="mt-3 text-sm text-ink-soft">
           {t('ownerMoney.owed')}: <span className="whitespace-nowrap font-semibold tabular-nums text-ink">{money(owed.amount)}</span>
           {owed.unknown > 0 && `. ${t('ownerMoney.owedUnknown', { count: owed.unknown })}`}
+        </p>
+      )}
+
+      {toCome.known > 0 && (
+        <p className="mt-3 text-sm text-ink-soft">
+          {t('ownerMoney.toCome')}: <span className="whitespace-nowrap font-semibold tabular-nums text-ink">{money(toCome.left)}</span>
+          {toCome.late > 0 && `. ${t('payDays.late', { amount: money(toCome.late) })}`}
+          {toCome.unknown > 0 && `. ${t('payDays.noAgreement', { count: toCome.unknown })}`}
+          {' '}<Link to="/owner/pay-days" className="font-semibold text-mars hover:text-mars-deep">{t('ownerMoney.open')} →</Link>
         </p>
       )}
 

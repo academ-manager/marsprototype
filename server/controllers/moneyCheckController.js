@@ -358,4 +358,4 @@ const chargeMissedLesson = async (req, res) => {
   return res.json({ id });
 };
 
-module.exports = { chargeMissedLesson, cancelPayment, loadDebts, loadMoneyCheck, listDebts, listLowBalances, decideDebt, createDebtCall, getMoneyCheck, saveCashCount };
+module.exports = { forIds, groupBy, chargeMissedLesson, cancelPayment, loadDebts, loadMoneyCheck, listDebts, listLowBalances, decideDebt, createDebtCall, getMoneyCheck, saveCashCount };

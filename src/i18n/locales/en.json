@@ -104,6 +104,7 @@
       "cashCheck": "Cash check",
       "purchaseRequests": "Purchase requests",
       "paymentPlan": "Payment plan",
+      "payDays": "Payment days",
       "payroll": "Payroll",
       "ownerMoney": "Finance",
       "moneyReport": "Report for the CEO",
@@ -974,7 +975,10 @@
       "invalid_agent_key": "Invalid agent key",
       "this_lesson_does_not_need_a_charge": "This lesson does not need a charge",
       "choose_a_day_within_the_next_90_days": "Choose a day within the next 90 days",
-      "this_debt_does_not_need_a_decision_now": "This debt does not need a decision now"
+      "this_debt_does_not_need_a_decision_now": "This debt does not need a decision now",
+      "choose_this_month_or_the_next_one": "Choose this month or the next one",
+      "the_day_must_be_from_1_to_28": "The day must be from 1 to 28",
+      "the_note_must_be_up_to_200_characters": "The note must be up to 200 characters"
     },
     "ranks": {
       "cadet": "Cadet",
@@ -1486,6 +1490,9 @@
           "rate": "set the price of a lesson for {{name}} from {{month}}: {{amount}}",
           "bonus": "set the bonus of {{name}} for {{month}}: {{amount}}",
           "plan": "added salaries of {{month}} to the payment plan"
+        },
+        "agreement": {
+          "save": "wrote the agreement with {{name}} from {{month}}: {{amount}}, payment day {{payDay}}"
         }
       }
     },
@@ -2062,6 +2069,36 @@
         "fines_waiting": "Fines of {{amount}} wait for the CEO"
       }
     },
+    "payDays": {
+      "title": "Payment days",
+      "hint": "Who pays on which day and how much is left. This is a reminder, not a debt: the debt is counted from the balance.",
+      "toCome": "May still come this month",
+      "late": "Late: {{amount}}",
+      "noAgreement": "Students without an agreement: {{count}}",
+      "student": "Student",
+      "agreement": "Agreement",
+      "left": "Left",
+      "balance": "Balance: {{amount}}",
+      "everyMonth": "Every month, day {{day}}",
+      "coming": "From {{month}}: {{amount}}, day {{day}}",
+      "lessons": "Lessons this month: {{count}}, the balance pays {{amount}}",
+      "day": "Payment day: {{date}}",
+      "next": "Next payment: {{date}}",
+      "today": "Pays today",
+      "states": {
+        "later": "There is time",
+        "unknown": "No agreement",
+        "paid": "Paid"
+      },
+      "write": "Write the agreement",
+      "empty": "No students in groups",
+      "amount": "Amount for a month",
+      "payDay": "Payment day (1–28)",
+      "formHint": "A new amount works from the chosen month, the months before do not change. The price of a lesson does not change.",
+      "saved": "Agreement saved",
+      "text": "Hello! The payment day for the lessons of {{name}}: {{date}}. Amount to pay: {{amount}}. Thank you!",
+      "from": "From which month"
+    },
     "ownerMoney": {
       "title": "School money",
       "hint": "What needs your attention first, then the numbers of this month.",
@@ -2107,7 +2144,8 @@
       "spikes": "Expenses that grew by more than 50%",
       "spikeLine": "Last month {{before}}, this month {{now}}",
       "owed": "Not paid to teachers yet for the lessons of this month (not taken from the expected profit)",
-      "owedUnknown": "Teachers without a price of a lesson, amount unknown: {{count}}"
+      "owedUnknown": "Teachers without a price of a lesson, amount unknown: {{count}}",
+      "toCome": "May still come from students this month (not in the expected profit)"
     },
     "moneyReport": {
       "title": "Money report for the CEO",

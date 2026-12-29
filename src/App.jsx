@@ -31,6 +31,7 @@ const Subjects = lazy(() => import('./pages/shared/Subjects'));
 const Expenses = lazy(() => import('./pages/shared/Expenses'));
 const MoneyReport = lazy(() => import('./pages/shared/MoneyReport'));
 const Payroll = lazy(() => import('./pages/shared/Payroll'));
+const PayDays = lazy(() => import('./pages/shared/PayDays'));
 const PaymentPlan = lazy(() => import('./pages/shared/PaymentPlan'));
 const PurchaseRequests = lazy(() => import('./pages/shared/PurchaseRequests'));
 const DebtCalls = lazy(() => import('./pages/shared/DebtCalls'));
@@ -128,6 +129,7 @@ const AppRoutes = () => {
             <Route path="subjects" element={<Subjects />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
             <Route path="payment-plan" element={<PaymentPlan />} />
             <Route path="payroll" element={<Payroll />} />
             <Route path="reports" element={<Reports />} />
@@ -163,6 +165,7 @@ const AppRoutes = () => {
             <Route path="students" element={<Students />} />
             <Route path="expenses" element={<Expenses />} />
             <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
             <Route path="payment-plan" element={<PaymentPlan />} />
             <Route path="payroll" element={<Payroll />} />
             <Route path="reports" element={<Reports />} />
@@ -234,6 +237,7 @@ const AppRoutes = () => {
             <Route index element={<OwnerOverview />} />
             <Route path="violations" element={<OwnerViolations />} />
             <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
             <Route path="payment-plan" element={<PaymentPlan />} />
             <Route path="payroll" element={<Payroll />} />
             <Route path="staff" element={<OwnerStaff />} />

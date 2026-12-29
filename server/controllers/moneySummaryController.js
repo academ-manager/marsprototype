@@ -12,6 +12,7 @@ const { loadPayroll } = require('../utils/payrollData');
 const { loadPlan } = require('./paymentPlanController');
 const { loadDebts, loadMoneyCheck } = require('./moneyCheckController');
 const { loadRequests } = require('./purchaseController');
+const { loadPayDays } = require('./agreementController');
 
 // Fines that wait for the CEO. Test and demo accounts are left out, as on the Fines page.
 const loadFines = async (viewer) => {
@@ -43,13 +44,15 @@ const loadState = async (viewer, today) => {
 const getMoneySummary = async (req, res) => {
   const { date: today } = tashkentNow();
   try {
-    const { plan, debts, cash, spikes, owed, attention: items } = await loadState(req.user, today);
+    const [{ plan, debts, cash, spikes, owed, attention: items }, payDays] = await Promise.all([loadState(req.user, today), loadPayDays()]);
     return res.json({
       today,
       month: today.slice(0, 7),
       attention: visibleTo(req.user, items),
       forecast: plan.forecast,
       owed,
+      // Money that may still come this month. It is not in the forecast: nobody has paid it yet.
+      toCome: payDays.summary,
       incomeBefore: plan.incomeBefore,
       history: plan.history,
       debts: { total: debts.total, count: debts.debts.length, top: topDebts(debts.debts), decide: debtsToDecide(debts.debts) },
