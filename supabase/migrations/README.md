@@ -46,6 +46,7 @@ applied to a real database.
 | 034 | `034_expense_receipts.sql` | photo or PDF of the receipt of an expense, private bucket `receipts` |
 | 035 | `035_cancel_payment.sql` | payments cancelled because they were written twice, function that moves them |
 | 036 | `036_debt_decisions.sql` | what the CEO decided about a student who does not pay |
+| 037 | `037_branch_manager.sql` | BranchManager role (asks for purchases, sees only their own requests) |
 | 027+ | later files | see the list in this folder |
 
 4. Put the keys into `.env` (see `.env.example`): `SUPABASE_URL` and `SUPABASE_SECRET_KEY`

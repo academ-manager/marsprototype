@@ -1,6 +1,12 @@
 const crypto = require('crypto');
 const db = require('../databaseService');
 
+// Roles that work with one part of the site: HR with candidate applications, the branch manager with their purchase requests.
+const ONLY = {
+  HR: ['/api/careers', '/api/notifications'],
+  BranchManager: ['/api/purchases', '/api/notifications'],
+};
+
 const authMiddleware = async (req, res, next) => {
   const sessionToken = req.cookies.sessionId;
 
@@ -46,8 +52,7 @@ const authMiddleware = async (req, res, next) => {
   }
 
   req.user = { id: session.user_id, role: session.role, deviceId: deviceHash };
-  // HR can use candidate applications and its own notifications only.
-  if (req.user.role === 'HR' && !['/api/careers', '/api/notifications'].includes(req.baseUrl)) {
+  if (ONLY[req.user.role] && !ONLY[req.user.role].includes(req.baseUrl)) {
     return res.status(403).json({ message: 'Forbidden' });
   }
   next();

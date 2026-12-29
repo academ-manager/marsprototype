@@ -20,6 +20,10 @@ const COLUMNS = `id, category, item, amount, reason, has_document, status, versi
   creator:users!purchase_requests_created_by_fkey(full_name),
   expense:expenses!purchase_requests_expense_id_fkey(amount)`;
 
+// The branch manager sees what is missing in their own request, but nothing about the budget or the expenses.
+const MANAGER_ISSUES = ['no_reason', 'no_document', 'repeated', 'receipt_differs'];
+const isManager = (req) => req.user.role === 'BranchManager';
+
 const isAmount = (value) => Number.isInteger(value) && value > 0 && value <= MAX_AMOUNT;
 const numberOrNull = (value) => (value === null || value === undefined ? null : Number(value));
 
@@ -32,6 +36,7 @@ const toClient = (r) => ({
   hasDocument: r.has_document,
   status: r.status,
   version: r.version,
+  createdById: r.created_by,
   createdBy: r.creator?.full_name ?? null,
   createdAt: r.created_at,
   date: tashkentNow(new Date(r.created_at)).date,
@@ -99,9 +104,13 @@ const loadRequests = async () => {
 const listPurchases = async (req, res) => {
   try {
     const [requests, freeLimit] = await Promise.all([loadRequests(), loadFreeLimit()]);
-    res.json({ requests, freeLimit });
+    if (!isManager(req)) return res.json({ requests, freeLimit });
+    const own = requests.filter((r) => r.createdById === req.user.id);
+    return res.json({ requests: own.map((r) => ({
+      ...r, expenseAmount: null, issues: r.issues.filter((i) => MANAGER_ISSUES.includes(i.kind)),
+    })) });
   } catch (error) {
-    handleDbError(error, res);
+    return handleDbError(error, res);
   }
 };
 
@@ -146,7 +155,8 @@ const loadForChange = async (req, res, steps = ['new']) => {
   const { data, error } = await supabase.from('purchase_requests')
     .select('id, category, item, amount, reason, has_document, status, version, created_by').eq('id', req.params.id).maybeSingle();
   if (error) { handleDbError(error, res); return null; }
-  if (!data) { res.status(404).json({ message: 'Purchase request not found' }); return null; }
+  // For the branch manager the requests of others do not exist.
+  if (!data || (isManager(req) && data.created_by !== req.user.id)) { res.status(404).json({ message: 'Purchase request not found' }); return null; }
   if (!steps.includes(data.status)) { res.status(409).json({ message: 'This request is already decided' }); return null; }
   // Somebody changed it after this page was opened.
   if (data.version !== req.body.version) { res.status(409).json({ message: 'The request has changed. Reload the page.' }); return null; }
@@ -173,6 +183,10 @@ const updatePurchase = async (req, res) => {
     newValue: fields,
   });
   if (isComplete({ reason: fields.reason, hasDocument: fields.has_document })) await sendOn({ ...before, ...fields, version }, req.user.id);
+  // Somebody checked the request and something is missing: the one who asked is told.
+  else if (before.created_by && before.created_by !== req.user.id && isComplete({ reason: before.reason, hasDocument: before.has_document })) {
+    await notify(before.created_by, 'purchase.returned', { item: fields.item, amount: fields.amount }, { about: req.user.id });
+  }
   return res.json({ id: before.id });
 };
 

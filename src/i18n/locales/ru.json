@@ -43,7 +43,8 @@
       "AcademicManager": "Завуч",
       "Owner": "CEO",
       "Auditor": "Аудитор",
-      "Tutor": "Тьютор"
+      "Tutor": "Тьютор",
+      "BranchManager": "Менеджер филиала"
     },
     "nav": {
       "hr": "Отдел кадров",
@@ -105,7 +106,8 @@
       "paymentPlan": "План платежей",
       "payroll": "Расчёт зарплат",
       "ownerMoney": "Финансы",
-      "moneyReport": "Отчёт для CEO"
+      "moneyReport": "Отчёт для CEO",
+      "branch": "Филиал"
     },
     "bell": {
       "title": "Уведомления",
@@ -149,6 +151,7 @@
       "purchase_waiting": "Покупка ждёт вашего решения: {{item}}, {{amount}}",
       "purchase_approved": "CEO одобрил покупку: {{item}}, {{amount}}",
       "purchase_rejected": "CEO отклонил покупку: {{item}}, {{amount}}",
+      "purchase_returned": "Заявку нужно дополнить: {{item}}, {{amount}}",
       "cash_short": "{{date}}: в кассе не хватает {{amount}}",
       "cash_extra": "{{date}}: в кассе лишние {{amount}}",
       "expense_spike": "Расходы выросли: {{category}}, +{{percent}}% к прошлому месяцу, сейчас {{amount}}",
@@ -696,7 +699,8 @@
       "Student": "Ученики",
       "Financier": "Финансисты",
       "AcademicManager": "Завучи",
-      "Tutor": "Тьюторы"
+      "Tutor": "Тьюторы",
+      "BranchManager": "Менеджеры филиалов"
     },
     "settings": {
       "title": "Настройки",
@@ -1928,6 +1932,7 @@
     "purchaseRequests": {
       "title": "Заявки на покупку",
       "hint": "Финансист просит, CEO решает, платит человек. Сайт деньги не переводит.",
+      "hintManager": "Напишите, что нужно купить. CEO решает, ответ появится здесь.",
       "add": "Новая заявка",
       "editTitle": "Изменить заявку",
       "item": "Что купить",

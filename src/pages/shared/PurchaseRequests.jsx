@@ -20,12 +20,15 @@ const TONE = {
 };
 const blank = { category: 'materials', item: '', amount: '', reason: '', hasDocument: false };
 
-// Purchase requests: the Financier (or Admin) asks, the CEO decides, a person pays, the receipt is written down.
-// The auditor only reads. Every button is checked again on the server.
+// Purchase requests: the branch manager, the Financier or the Admin asks, the CEO decides, a person pays, the receipt is written down.
+// The auditor only reads.
+// The branch manager sees only their own requests and no budget: the server does not send the rest. Every button is checked again on the server.
 const PurchaseRequests = () => {
   const { t, i18n } = useTranslation();
   const role = useSelector((state) => state.auth.user?.role);
-  const asks = role === 'Financier' || role === 'Admin';
+  const isManager = role === 'BranchManager';
+  const pays = role === 'Financier' || role === 'Admin';
+  const asks = pays || isManager;
   const decides = role === 'Owner';
   const [dialog, setDialog] = useState(null); // { kind: 'edit' | 'approve' | 'reject' | 'pay' | 'limit', request, form }
   const [saving, setSaving] = useState(false);
@@ -88,7 +91,7 @@ const PurchaseRequests = () => {
       )}
       {decides && request.step === 'pay' && <button className={`btn-quiet ${small}`} onClick={() => open('reject', request)}>{t('purchaseRequests.withdraw')}</button>}
       {asks && request.status === 'new' && <button className={`btn-quiet ${small}`} onClick={() => open('edit', request)}>{t('common.edit')}</button>}
-      {asks && request.step === 'pay' && <button className={`btn-primary ${small}`} onClick={() => open('pay', request)}>{t('purchaseRequests.pay')}</button>}
+      {pays && request.step === 'pay' && <button className={`btn-primary ${small}`} onClick={() => open('pay', request)}>{t('purchaseRequests.pay')}</button>}
     </div>
   );
 
@@ -104,7 +107,7 @@ const PurchaseRequests = () => {
         title={t('purchaseRequests.title')}
         action={asks && <button className="btn-primary" onClick={() => open('edit')}><Plus size={17} /> {t('purchaseRequests.add')}</button>}
       >
-        {t('purchaseRequests.hint')}
+        {t(isManager ? 'purchaseRequests.hintManager' : 'purchaseRequests.hint')}
       </PageHeader>
 
       {list.error && <p role="alert" className="mb-6 text-sm text-brick">{errorText(t, list.error)}</p>}
@@ -136,7 +139,7 @@ const PurchaseRequests = () => {
                   <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums text-ink">{money(request.amount)}</td>
                   <td className="max-w-[260px] px-5 py-3.5 text-ink">
                     {request.issues.length > 0 && <ul className="space-y-1">{issues(request)}</ul>}
-                    {request.issues.length === 0 && request.step !== 'rejected' && <span className="text-ink-soft">{t('purchaseRequests.noIssues')}</span>}
+                    {!isManager && request.issues.length === 0 && request.step !== 'rejected' && <span className="text-ink-soft">{t('purchaseRequests.noIssues')}</span>}
                     {request.autoApproved && <p className="text-ink-soft">{t('purchaseRequests.autoApproved')}</p>}
                     {request.note && <p className="break-words text-ink-soft">{request.note}</p>}
                   </td>
@@ -154,14 +157,14 @@ const PurchaseRequests = () => {
         </div>
       )}
 
-      {list.data && (
+      {list.data && !isManager && (
         <p className="mb-10 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
           {list.data.freeLimit > 0 ? t('purchaseRequests.freeLimitOn', { amount: money(list.data.freeLimit) }) : t('purchaseRequests.freeLimitOff')}
           {decides && <button className={`btn-quiet ${small}`} onClick={() => setDialog({ kind: 'limit', form: { limit: list.data.freeLimit } })}>{t('common.edit')}</button>}
         </p>
       )}
 
-      <BudgetTable canEdit={decides} version={version} onSaved={list.reload} />
+      {!isManager && <BudgetTable canEdit={decides} version={version} onSaved={list.reload} />}
 
       {dialog && (
         <Modal title={title()} onClose={() => setDialog(null)}>

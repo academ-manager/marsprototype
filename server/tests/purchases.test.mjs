@@ -182,3 +182,40 @@ describe('purchase requests', () => {
     expect(tables.audit_log.at(-1)).toMatchObject({ action: 'budget.set', old_value: { amount: 1000 }, new_value: { amount: 50 } });
   });
 });
+
+describe('branch manager', () => {
+  const ask = async (fields = {}) => (await as('BranchManager', 'post', '', { ...desk, ...fields })).id;
+
+  it('asks, sees only their own requests and nothing about the budget', async () => {
+    await create({ item: 'Secret desk' });
+    const id = await ask({ item: 'Lamp', amount: 5000 }); // over the limit of 1000
+    const mine = await as('BranchManager', 'get');
+    expect(mine.requests.map((r) => [r.id, r.step, r.issues])).toEqual([[id, 'decide', []]]);
+    expect(mine).not.toHaveProperty('freeLimit');
+    expect((await list()).find((r) => r.id === id).issues).toEqual([{ kind: 'over_budget', amount: 4100 }]);
+    expect((await as('BranchManager', 'get', '/budget')).status).toBe(403);
+    expect(told.at(-1)).toMatchObject({ userId: 'ceo', type: 'purchase.waiting', item: 'Lamp' });
+  });
+
+  it('cannot change the request of another person, decide or pay', async () => {
+    const other = await create();
+    expect((await as('BranchManager', 'patch', `/${other}`, { ...desk, amount: 1, version: 1 })).status).toBe(404);
+    const id = await ask();
+    expect((await decide(id, {}, 'BranchManager')).status).toBe(403);
+    await decide(id);
+    expect((await as('BranchManager', 'post', `/${id}/payment`, { receipt: 300 })).status).toBe(403);
+    expect(told.at(-1)).toMatchObject({ userId: 'BranchManager', type: 'purchase.approved' });
+  });
+
+  it('is told when the Financier finds no document, and sends the request again', async () => {
+    const id = await ask();
+    await as('Financier', 'patch', `/${id}`, { ...desk, hasDocument: false, version: 1 });
+    expect(told.at(-1)).toEqual({ userId: 'BranchManager', type: 'purchase.returned', item: 'Desk', amount: 300 });
+    expect((await as('BranchManager', 'get')).requests[0]).toMatchObject({ step: 'fill', issues: [{ kind: 'no_document' }] });
+    const before = told.length;
+    await as('BranchManager', 'patch', `/${id}`, { ...desk, hasDocument: false, version: 2 }); // own edit: no message to oneself
+    expect(told.length).toBe(before);
+    await as('BranchManager', 'patch', `/${id}`, { ...desk, version: 3 });
+    expect(told.at(-1)).toMatchObject({ userId: 'ceo', type: 'purchase.waiting' });
+  });
+});

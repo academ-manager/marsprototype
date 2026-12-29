@@ -43,7 +43,8 @@
       "AcademicManager": "Academic manager",
       "Owner": "CEO",
       "Auditor": "Auditor",
-      "Tutor": "Tutor"
+      "Tutor": "Tutor",
+      "BranchManager": "Branch manager"
     },
     "nav": {
       "hr": "HR department",
@@ -105,7 +106,8 @@
       "paymentPlan": "Payment plan",
       "payroll": "Payroll",
       "ownerMoney": "Finance",
-      "moneyReport": "Report for the CEO"
+      "moneyReport": "Report for the CEO",
+      "branch": "Branch"
     },
     "bell": {
       "title": "Notifications",
@@ -149,6 +151,7 @@
       "purchase_waiting": "A purchase waits for your decision: {{item}}, {{amount}}",
       "purchase_approved": "The CEO approved the purchase: {{item}}, {{amount}}",
       "purchase_rejected": "The CEO rejected the purchase: {{item}}, {{amount}}",
+      "purchase_returned": "The request needs more information: {{item}}, {{amount}}",
       "cash_short": "{{date}}: the cash is {{amount}} short",
       "cash_extra": "{{date}}: the cash has {{amount}} too much",
       "expense_spike": "Expenses grew: {{category}}, +{{percent}}% against last month, now {{amount}}",
@@ -694,7 +697,8 @@
       "Student": "Students",
       "Financier": "Finance",
       "AcademicManager": "Academic managers",
-      "Tutor": "Tutors"
+      "Tutor": "Tutors",
+      "BranchManager": "Branch managers"
     },
     "settings": {
       "title": "Settings",
@@ -1924,6 +1928,7 @@
     "purchaseRequests": {
       "title": "Purchase requests",
       "hint": "The Financier asks, the CEO decides, a person pays. The site never moves money.",
+      "hintManager": "Write what you need. The CEO decides, the answer appears here.",
       "add": "New request",
       "editTitle": "Edit the request",
       "item": "What to buy",

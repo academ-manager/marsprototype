@@ -43,7 +43,8 @@
       "AcademicManager": "O'quv bo'limi mudiri",
       "Owner": "CEO",
       "Auditor": "Auditor",
-      "Tutor": "Tyutor"
+      "Tutor": "Tyutor",
+      "BranchManager": "Filial menejeri"
     },
     "nav": {
       "hr": "HR bo‘limi",
@@ -105,7 +106,8 @@
       "paymentPlan": "To'lov taqvimi",
       "payroll": "Oylik hisobi",
       "ownerMoney": "Moliya",
-      "moneyReport": "CEO hisoboti"
+      "moneyReport": "CEO hisoboti",
+      "branch": "Filial"
     },
     "bell": {
       "title": "Bildirishnomalar",
@@ -149,6 +151,7 @@
       "purchase_waiting": "Xarid qaroringizni kutyapti: {{item}}, {{amount}}",
       "purchase_approved": "CEO xaridga ruxsat berdi: {{item}}, {{amount}}",
       "purchase_rejected": "CEO xaridni rad etdi: {{item}}, {{amount}}",
+      "purchase_returned": "Arizani to'ldirish kerak: {{item}}, {{amount}}",
       "cash_short": "{{date}}: kassada {{amount}} kam",
       "cash_extra": "{{date}}: kassada {{amount}} ortiq",
       "expense_spike": "Xarajat oshdi: {{category}}, o'tgan oydan +{{percent}}%, hozir {{amount}}",
@@ -694,7 +697,8 @@
       "Student": "O'quvchilar",
       "Financier": "Moliyachilar",
       "AcademicManager": "O'quv bo'limi mudirlari",
-      "Tutor": "Tyutorlar"
+      "Tutor": "Tyutorlar",
+      "BranchManager": "Filial menejerlari"
     },
     "settings": {
       "title": "Sozlamalar",
@@ -1924,6 +1928,7 @@
     "purchaseRequests": {
       "title": "Xarid arizalari",
       "hint": "Moliyachi so'raydi, CEO qaror qiladi, pulni odam to'laydi. Sayt pul o'tkazmaydi.",
+      "hintManager": "Nima kerakligini yozing. CEO qaror qiladi, javobi shu yerda ko'rinadi.",
       "add": "Yangi ariza",
       "editTitle": "Arizani o'zgartirish",
       "item": "Nima olinadi",

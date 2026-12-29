@@ -18,6 +18,7 @@ const Apply = lazy(() => import('./pages/public/Apply'));
 
 const AdminLayout = lazy(() => import('./layouts/Admin/AdminLayout'));
 const HrLayout = lazy(() => import('./layouts/Hr/HrLayout'));
+const BranchLayout = lazy(() => import('./layouts/Branch/BranchLayout'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const UserManagement = lazy(() => import('./pages/Admin/UserManagement'));
 const Groups = lazy(() => import('./pages/Admin/Groups'));
@@ -137,6 +138,10 @@ const AppRoutes = () => {
 
           <Route path="/hr" element={<ProtectedRoute allowedRoles={['HR']}><HrLayout /></ProtectedRoute>}>
             <Route index element={<Applications hr />} />
+          </Route>
+
+          <Route path="/branch" element={<ProtectedRoute allowedRoles={['BranchManager']}><BranchLayout /></ProtectedRoute>}>
+            <Route index element={<PurchaseRequests />} />
           </Route>
 
           {/* Financier Routes */}
