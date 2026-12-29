@@ -44,7 +44,11 @@ export const i18nReady = i18n
     // Screens redraw when the admin changes a text (addResource).
     react: { bindI18nStore: 'added' },
   })
-  .then(() => loadLanguage((i18n.resolvedLanguage || i18n.language || 'ru').slice(0, 2)))
-  .then(() => i18n.changeLanguage(i18n.resolvedLanguage || 'ru'));
+  // No texts are loaded yet, so resolvedLanguage is still empty here: i18n.language is what the visitor chose
+  // (or the language of the browser on the first visit). An unknown language becomes Russian.
+  .then(() => {
+    const code = (i18n.language || 'ru').slice(0, 2);
+    return i18n.changeLanguage(loaders[code] ? code : 'ru');
+  });
 
 export default i18n;
