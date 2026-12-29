@@ -7,12 +7,14 @@ const SOON_DAYS = 3;
 const nextMonth = (month) => addDays(`${month}-28`, 4).slice(0, 7);
 const dayIn = (month, payDay) => `${month}-${String(payDay).padStart(2, '0')}`;
 
-// agreements: [{ fromMonth, amount, payDay }], the oldest first; at least one.
+// agreements: [{ fromMonth, amount, payDay, restart }], the oldest first; at least one.
+// restart = the count starts again with this month: the student had a break, the months before are not asked for.
 // payments: [{ period, amount }] of this student. The money covers the oldest month first, so paying ahead works too.
 // left = what to ask for now: everything that is late, or else the next payment.
 // monthLeft = what may still come for the months until the end of this one.
-const payState = (agreements, payments, today) => {
+const payState = (all, payments, today) => {
   const month = today.slice(0, 7);
+  const agreements = all.slice(Math.max(0, all.findLastIndex((a) => a.restart && a.fromMonth <= month)));
   const first = agreements[0].fromMonth;
   const agreedIn = (m) => agreements.findLast((a) => a.fromMonth <= m);
   const rowOf = (m) => ({ month: m, due: dayIn(m, agreedIn(m).payDay), amount: agreedIn(m).amount });

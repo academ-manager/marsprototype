@@ -39,12 +39,15 @@ const PayDays = () => {
   const month = data?.today.slice(0, 7);
 
   // The first agreement starts now; a new price starts with the next month.
-  const open = (student) => {
-    const known = student.coming ?? student.agreement;
-    setDialog({ student, form: {
-      fromMonth: student.agreement ? nextMonth(month) : month, amount: known?.amount ?? '', payDay: known?.payDay ?? '', note: known?.note ?? '',
-    } });
+  // The form shows what is written for the chosen month, so a correction of this month never takes the price of the next one.
+  const formFor = (student, fromMonth) => {
+    const known = [student.coming, student.agreement].find((a) => a && fromMonth >= a.fromMonth) ?? student.agreement;
+    return {
+      fromMonth, amount: known?.amount ?? '', payDay: known?.payDay ?? '', note: known?.note ?? '',
+      restart: known?.fromMonth === fromMonth && known.restart,
+    };
   };
+  const open = (student) => setDialog({ student, form: formFor(student, student.agreement ? nextMonth(month) : month) });
   const set = (field) => (event) => setDialog({ ...dialog, form: { ...dialog.form, [field]: event.target.value } });
 
   const save = async (event) => {
@@ -131,12 +134,13 @@ const PayDays = () => {
                   <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums text-ink">{row.agreement ? money(row.left) : '—'}</td>
                   <td className="px-5 py-3.5">
                     <span className={`inline-block rounded-md px-2 py-1 text-xs font-semibold ${TONE[row.state]}`}>{stateText(row)}</span>
+                    {row.check && <p className="mt-1.5 max-w-[220px] text-xs font-medium text-brick">{t('payDays.check')}</p>}
                     {row.dueDate && <div className="mt-1 text-xs text-ink-soft">{t(row.state === 'paid' ? 'payDays.next' : 'payDays.day', { date: day(row.dueDate) })}</div>}
                   </td>
                   <td className="px-5 py-3">
                     {keeps && (
                       <div className="flex justify-end gap-2">
-                        {['overdue', 'soon'].includes(row.state) && <button className={`btn-quiet ${small}`} onClick={() => copy(row)}><Copy size={14} /> {t('lowBalance.copy')}</button>}
+                        {['overdue', 'soon'].includes(row.state) && !row.check && <button className={`btn-quiet ${small}`} onClick={() => copy(row)}><Copy size={14} /> {t('lowBalance.copy')}</button>}
                         {row.agreement
                           ? <button className={`btn-quiet ${small}`} aria-label={`${t('common.edit')}: ${row.studentName}`} onClick={() => open(row)}><Pencil size={14} /></button>
                           : <button className={`btn-primary ${small}`} onClick={() => open(row)}>{t('payDays.write')}</button>}
@@ -158,7 +162,9 @@ const PayDays = () => {
           <form onSubmit={save} className="space-y-4">
             <div>
               <label htmlFor="pd-month" className="field-label">{t('payDays.from')}</label>
-              <select id="pd-month" className="field pr-8" value={dialog.form.fromMonth} onChange={set('fromMonth')}>
+              <select id="pd-month" className="field pr-8" value={dialog.form.fromMonth}
+                onChange={(event) => setDialog({ ...dialog, form: formFor(dialog.student, event.target.value) })}
+              >
                 {[month, nextMonth(month)].map((m) => <option key={m} value={m}>{monthName(m)}</option>)}
               </select>
             </div>
@@ -174,6 +180,12 @@ const PayDays = () => {
               <label htmlFor="pd-note" className="field-label">{t('finance.note')}</label>
               <input id="pd-note" maxLength={200} className="field" value={dialog.form.note} onChange={set('note')} />
             </div>
+            {dialog.student.agreement && (
+              <label className="flex items-start gap-3 text-sm text-ink">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-mars" checked={dialog.form.restart} onChange={(event) => setDialog({ ...dialog, form: { ...dialog.form, restart: event.target.checked } })} />
+                {t('payDays.restart')}
+              </label>
+            )}
             <p className="text-xs text-ink-soft">{t('payDays.formHint')}</p>
             <div className="flex justify-end gap-3">
               <button type="button" className="btn-quiet" onClick={() => setDialog(null)}>{t('common.cancel')}</button>

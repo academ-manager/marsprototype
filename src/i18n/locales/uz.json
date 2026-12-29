@@ -2097,7 +2097,9 @@
       "formHint": "Yangi narx tanlangan oydan ishlaydi, oldingi oylar o'zgarmaydi. Dars narxi o'zgarmaydi.",
       "saved": "Kelishuv saqlandi",
       "text": "Assalomu alaykum! {{name}}ning o'qishi uchun to'lov kuni: {{date}}. To'lanadigan summa: {{amount}}. Rahmat!",
-      "from": "Qaysi oydan"
+      "from": "Qaysi oydan",
+      "restart": "Oldingi oylarni hisobga olma (o'quvchi muzlatilgan yoki tanaffusda bo'lgan)",
+      "check": "To'lov va balans yozuvlari mos emas. Eslatishdan oldin «Kassa tekshiruvi»ni ko'ring."
     },
     "ownerMoney": {
       "title": "Maktab moliyasi",

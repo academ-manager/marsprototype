@@ -44,8 +44,8 @@ beforeEach(() => {
       { id: 'frozen', role: 'Student', status: 'frozen', full_name: 'Frozen', balance: 0, groups: [group] },
       { id: 'left', role: 'Student', status: 'active', full_name: 'Left', balance: 0, groups: [{ group: { ...group.group, status: 'archived' } }] },
     ],
-    payments: [{ id: 'p1', student_id: S1, period: '2026-12', amount: 500000 }, { id: 'p0', student_id: S1, period: '2026-11', amount: 999 }],
-    student_agreements: [], audit_log: [],
+    payments: [{ id: 'p1', student_id: S1, period: '2026-12', amount: 500000, method: 'cash', paid_at: '2026-10-01T12:00:00+05:00' }, { id: 'p0', student_id: S1, period: '2026-11', amount: 999, method: 'cash', paid_at: '2026-10-01T12:00:00+05:00' }],
+    student_agreements: [], audit_log: [], balance_transactions: [], cash_counts: [], attendance: [],
   };
 });
 
@@ -70,6 +70,23 @@ describe('payment days', () => {
     await save({ fromMonth: '2027-01', amount: 1500000, payDay: 10 }, 'Financier');
     expect(await row()).toMatchObject({ left: 580000, agreement: { amount: 1080000 }, coming: { fromMonth: '2027-01', amount: 1500000, payDay: 10 } });
     expect(tables.audit_log.map((a) => a.action)).toEqual(['agreement.save', 'agreement.save']);
+  });
+
+  it('does not ask for the months of a pause when the count starts again', async () => {
+    vi.setSystemTime(new Date('2026-09-01T12:00:00+05:00'));
+    await save({ fromMonth: '2026-09', amount: 100 });
+    vi.setSystemTime(new Date('2026-12-29T12:00:00+05:00'));
+    tables.payments = [{ id: 'p1', student_id: S1, period: '2026-09', amount: 100, method: 'cash', paid_at: '2026-09-02T12:00:00+05:00' }, { id: 'p2', student_id: S1, period: '2026-12', amount: 100, method: 'cash', paid_at: '2026-10-02T12:00:00+05:00' }];
+    expect(await row()).toMatchObject({ state: 'overdue', left: 200 }); // October and November: frozen, no lessons
+    await save({ amount: 100, restart: true });
+    expect(await row()).toMatchObject({ state: 'paid', left: 0, agreement: { restart: true } });
+  });
+
+  it('asks to check the records before a reminder', async () => {
+    await save();
+    expect((await row()).check).toBe(false);
+    tables.balance_transactions = [{ id: 't1', student_id: S1, kind: 'topup', amount: 580000, created_at: '2026-12-20T12:00:00+05:00' }]; // paid, but not written as a payment
+    expect((await row()).check).toBe(true);
   });
 
   it('lets only the Admin and the Financier write, and only a sane agreement', async () => {

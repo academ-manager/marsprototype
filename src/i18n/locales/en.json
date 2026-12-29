@@ -2097,7 +2097,9 @@
       "formHint": "A new amount works from the chosen month, the months before do not change. The price of a lesson does not change.",
       "saved": "Agreement saved",
       "text": "Hello! The payment day for the lessons of {{name}}: {{date}}. Amount to pay: {{amount}}. Thank you!",
-      "from": "From which month"
+      "from": "From which month",
+      "restart": "Do not count the months before (the student was frozen or had a break)",
+      "check": "The payment and balance records do not agree. Check the cash check page before a reminder."
     },
     "ownerMoney": {
       "title": "School money",
