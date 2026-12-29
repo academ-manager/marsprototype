@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The ranking pages with answers shaped like the real server's.
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import '../../i18n/i18n';
+import i18n from '../../i18n/i18n';
 import StudentLeaderboard from './Leaderboard';
 import StaffLeaderboard from '../shared/Leaderboard';
 
@@ -36,6 +36,7 @@ const fakeServer = () => vi.fn(async (url) => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('Ranking', () => {
+  beforeAll(() => i18n.changeLanguage('ru')); // the texts below are Russian
   it('student sees own rank, the group table, then the school table', async () => {
     vi.stubGlobal('fetch', fakeServer());
     render(<StudentLeaderboard />);
