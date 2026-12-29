@@ -25,6 +25,12 @@ const RPC_ERRORS = {
   ALREADY_ANSWERED: [409, 'This question was already answered'],
   WRONG_ROUND: [409, 'Answer the current question first'],
   ORDER_NOT_FOUND: [404, 'Order not found'],
+  REQUEST_NOT_FOUND: [404, 'Purchase request not found'],
+  REQUEST_WRONG_STEP: [409, 'Only an approved request can be paid'],
+  PAYMENT_NOT_FOUND: [404, 'Payment not found'],
+  PLAN_NOT_FOUND: [404, 'Planned payment not found'],
+  PLAN_ALREADY_PAID: [409, 'This payment is already recorded'],
+  PLAN_IS_SALARY: [409, 'Record a teacher salary on the Salaries page'],
   ORDER_NOT_PENDING: [409, 'Only a pending order can be changed'],
 };
 

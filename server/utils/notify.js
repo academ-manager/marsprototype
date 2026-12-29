@@ -30,4 +30,12 @@ const notifyAdmins = async (type, data = {}, { link = null, about = null } = {})
   await Promise.all(admins.map((admin) => notify(admin.id, type, data, { link, about })));
 };
 
-module.exports = { notify, notifyAdmins };
+// The same notification for every active CEO. key makes it safe to repeat (one per CEO).
+const notifyOwners = async (type, data = {}, { link = null, about = null, key = null } = {}) => {
+  const { data: owners, error } = await supabase
+    .from('users').select('id').eq('role', 'Owner').eq('status', 'active');
+  if (error) return console.error('Notification error:', error.message);
+  await Promise.all(owners.map((owner) => notify(owner.id, type, data, { link, about, dedupeKey: key && `${key}:${owner.id}` })));
+};
+
+module.exports = { notify, notifyAdmins, notifyOwners };

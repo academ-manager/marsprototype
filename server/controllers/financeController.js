@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const { loadPayroll } = require('../utils/payrollData');
 const { handleDbError } = require('../utils/apiErrors');
 const { isUuid, isPositiveInt } = require('../utils/validate');
 const { logAction } = require('../utils/audit');
@@ -177,6 +178,16 @@ const createSalary = async (req, res) => {
   const { data: teacher } = await supabase
     .from('users').select('id').eq('id', teacherId).eq('role', 'Teacher').maybeSingle();
   if (!teacher) return res.status(404).json({ message: 'Teacher not found' });
+
+  // More than lessons x price needs a note (docs/audit-actions.md, part 5). Without a price there is nothing to compare with.
+  if (!cleanNote(note)) {
+    try {
+      const row = (await loadPayroll(period)).rows.find((r) => r.teacherId === teacherId);
+      if (row?.rate && row.given + amount > row.total) return res.status(400).json({ message: 'This is more than the counted salary. Write a note why.' });
+    } catch (error) {
+      console.error('Payroll check failed, the salary is saved without it:', error.message);
+    }
+  }
 
   const { data, error } = await supabase
     .from('teacher_salaries')

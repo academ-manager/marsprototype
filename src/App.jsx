@@ -18,6 +18,7 @@ const Apply = lazy(() => import('./pages/public/Apply'));
 
 const AdminLayout = lazy(() => import('./layouts/Admin/AdminLayout'));
 const HrLayout = lazy(() => import('./layouts/Hr/HrLayout'));
+const BranchLayout = lazy(() => import('./layouts/Branch/BranchLayout'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const UserManagement = lazy(() => import('./pages/Admin/UserManagement'));
 const Groups = lazy(() => import('./pages/Admin/Groups'));
@@ -28,6 +29,13 @@ const AdminTelegram = lazy(() => import('./pages/Admin/Telegram'));
 const Settings = lazy(() => import('./pages/Admin/Settings'));
 const Subjects = lazy(() => import('./pages/shared/Subjects'));
 const Expenses = lazy(() => import('./pages/shared/Expenses'));
+const MoneyReport = lazy(() => import('./pages/shared/MoneyReport'));
+const Payroll = lazy(() => import('./pages/shared/Payroll'));
+const PayDays = lazy(() => import('./pages/shared/PayDays'));
+const PaymentPlan = lazy(() => import('./pages/shared/PaymentPlan'));
+const PurchaseRequests = lazy(() => import('./pages/shared/PurchaseRequests'));
+const DebtCalls = lazy(() => import('./pages/shared/DebtCalls'));
+const CashCheck = lazy(() => import('./pages/shared/CashCheck'));
 const Reports = lazy(() => import('./pages/shared/Reports'));
 const Applications = lazy(() => import('./pages/shared/Applications'));
 const MySchedule = lazy(() => import('./pages/shared/MySchedule'));
@@ -63,6 +71,7 @@ const OwnerStaff = lazy(() => import('./pages/Owner/Staff'));
 const OwnerStaffProfile = lazy(() => import('./pages/Owner/StaffProfile'));
 const OwnerRules = lazy(() => import('./pages/Owner/Rules'));
 const OwnerAccounts = lazy(() => import('./pages/Owner/Accounts'));
+const OwnerMoney = lazy(() => import('./pages/Owner/Money'));
 const OwnerFines = lazy(() => import('./pages/Owner/Fines'));
 const OwnerPenalties = lazy(() => import('./pages/Owner/Penalties'));
 const OwnerPassword = lazy(() => import('./pages/Owner/Password'));
@@ -113,10 +122,16 @@ const AppRoutes = () => {
             <Route path="payments" element={<Payments />} />
             <Route path="salaries" element={<Salaries />} />
             <Route path="debts" element={<Students debts />} />
+            <Route path="debt-calls" element={<DebtCalls />} />
+            <Route path="cash-check" element={<CashCheck />} />
             <Route path="telegram" element={<AdminTelegram />} />
             <Route path="settings" element={<Settings />} />
             <Route path="subjects" element={<Subjects />} />
             <Route path="expenses" element={<Expenses />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
+            <Route path="payment-plan" element={<PaymentPlan />} />
+            <Route path="payroll" element={<Payroll />} />
             <Route path="reports" element={<Reports />} />
             <Route path="applications" element={<Applications />} />
             <Route path="hr" element={<Applications hr />} />
@@ -125,6 +140,10 @@ const AppRoutes = () => {
 
           <Route path="/hr" element={<ProtectedRoute allowedRoles={['HR']}><HrLayout /></ProtectedRoute>}>
             <Route index element={<Applications hr />} />
+          </Route>
+
+          <Route path="/branch" element={<ProtectedRoute allowedRoles={['BranchManager']}><BranchLayout /></ProtectedRoute>}>
+            <Route index element={<PurchaseRequests />} />
           </Route>
 
           {/* Financier Routes */}
@@ -137,11 +156,18 @@ const AppRoutes = () => {
             }
           >
             <Route index element={<FinanceOverview />} />
+            <Route path="money-report" element={<MoneyReport />} />
             <Route path="payments" element={<Payments />} />
             <Route path="salaries" element={<Salaries />} />
             <Route path="debts" element={<Students debts />} />
+            <Route path="debt-calls" element={<DebtCalls />} />
+            <Route path="cash-check" element={<CashCheck />} />
             <Route path="students" element={<Students />} />
             <Route path="expenses" element={<Expenses />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
+            <Route path="payment-plan" element={<PaymentPlan />} />
+            <Route path="payroll" element={<Payroll />} />
             <Route path="reports" element={<Reports />} />
           </Route>
 
@@ -210,11 +236,17 @@ const AppRoutes = () => {
           >
             <Route index element={<OwnerOverview />} />
             <Route path="violations" element={<OwnerViolations />} />
+            <Route path="purchases" element={<PurchaseRequests />} />
+            <Route path="pay-days" element={<PayDays />} />
+            <Route path="payment-plan" element={<PaymentPlan />} />
+            <Route path="payroll" element={<Payroll />} />
             <Route path="staff" element={<OwnerStaff />} />
             <Route path="staff/:id" element={<OwnerStaffProfile />} />
             <Route path="rules" element={<OwnerRules />} />
             <Route path="accounts" element={<OwnerAccounts />} />
             <Route path="fines" element={<OwnerFines />} />
+            <Route path="money" element={<OwnerMoney />} />
+            <Route path="money-report" element={<MoneyReport />} />
             <Route path="penalties" element={<OwnerPenalties />} />
             <Route path="password" element={<OwnerPassword />} />
           </Route>

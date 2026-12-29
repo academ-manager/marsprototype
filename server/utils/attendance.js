@@ -13,6 +13,9 @@ const addDays = (date, days) => {
   return moved.toISOString().slice(0, 10);
 };
 
+// isDate lets 31 February through, the database does not.
+const isRealDate = (value) => typeof value === 'string' && isDate(value) && addDays(value, 0) === value;
+
 // ISO weekday (1 = Monday .. 7 = Sunday) of a 'YYYY-MM-DD' date.
 const weekdayOf = (date) => ((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7) + 1;
 
@@ -75,5 +78,5 @@ const remindUnmarked = async (teacherId, now = tashkentNow()) => {
 };
 
 module.exports = {
-  isDate, addDays, weekdayOf, isMarkingOpen, lessonEnd, buildStats, loadTeacherGroups, remindUnmarked,
+  isDate, isRealDate, addDays, weekdayOf, isMarkingOpen, lessonEnd, buildStats, loadTeacherGroups, remindUnmarked,
 };
