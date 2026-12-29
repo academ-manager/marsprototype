@@ -31,6 +31,13 @@ import Expenses from './shared/Expenses';
 import Reports from './shared/Reports';
 import Applications from './shared/Applications';
 import FinanceOverview from './shared/FinanceOverview';
+import DebtCalls from './shared/DebtCalls';
+import CashCheck from './shared/CashCheck';
+import PurchaseRequests from './shared/PurchaseRequests';
+import PayDays from './shared/PayDays';
+import PaymentPlan from './shared/PaymentPlan';
+import Payroll from './shared/Payroll';
+import MoneyReport from './shared/MoneyReport';
 import MySchedule from './shared/MySchedule';
 import TeacherHome from '../features/teacher/TeacherHome';
 import TeacherAttendance from './Teacher/Attendance';
@@ -62,6 +69,7 @@ import OwnerStaff from './Owner/Staff';
 import OwnerFines from './Owner/Fines';
 import OwnerPenalties from './Owner/Penalties';
 import OwnerRules from './Owner/Rules';
+import OwnerMoney from './Owner/Money';
 
 const require = createRequire(import.meta.url);
 
@@ -70,8 +78,13 @@ const ROLES = {
   Admin: {
     AdminDashboard, UserManagement, AdminGroups, Settings, Telegram, Students, Payments, Salaries,
     Subjects, Expenses, Reports, Applications,
+    DebtCalls, CashCheck, PurchaseRequests, PayDays, PaymentPlan, Payroll,
   },
-  Financier: { FinanceOverview, Payments, Salaries, Students, Expenses, Reports },
+  Financier: {
+    FinanceOverview, Payments, Salaries, Students, Expenses, Reports,
+    MoneyReport, DebtCalls, CashCheck, PurchaseRequests, PayDays, PaymentPlan, Payroll,
+  },
+  BranchManager: { PurchaseRequests },
   Teacher: { TeacherHome, MySchedule, TeacherLessons, TeacherAttendance, TeacherHomework, TeacherGrades, MyGroups, TeacherCoins },
   AcademicManager: {
     AcademicDashboard, AcademicSchedule, AcademicLessons, AcademicRisk, AcademicTeachers, AcademicGroups, AcademicRoster,
@@ -81,10 +94,13 @@ const ROLES = {
     StudentHome, MySchedule, StudentAttendance, StudentHomework, StudentGrades, Tutor, BattleArena, Shop, StudentCoins,
     Purchases, StudentProfile,
   },
-  Owner: { OwnerOverview, OwnerViolations, OwnerStaff, OwnerFines, OwnerPenalties, OwnerRules },
+  Owner: {
+    OwnerOverview, OwnerViolations, OwnerStaff, OwnerFines, OwnerPenalties, OwnerRules,
+    OwnerMoney, MoneyReport, PurchaseRequests, PayDays, PaymentPlan, Payroll,
+  },
   Auditor: { OwnerOverview, OwnerViolations, OwnerStaff, OwnerFines, OwnerPenalties },
 };
-const KEY = { Admin: 'admin', Financier: 'financier', Teacher: 'teacher', AcademicManager: 'academic', Student: 'student', Owner: 'owner', Auditor: 'auditor' };
+const KEY = { Admin: 'admin', Financier: 'financier', Teacher: 'teacher', AcademicManager: 'academic', Student: 'student', Owner: 'owner', Auditor: 'auditor', BranchManager: 'branch' };
 
 // jsdom has no scrolling
 Element.prototype.scrollIntoView = () => {};

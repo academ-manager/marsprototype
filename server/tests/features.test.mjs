@@ -188,7 +188,7 @@ describe.skipIf(!hasDatabase)('new features', () => {
       const r = res.body;
       expect(r.profit).toBe(r.income - r.expenses.total - r.salaries);
       expect(r.expenses.byCategory.reduce((sum, c) => sum + c.amount, 0)).toBe(r.expenses.total);
-      expect(r.expenses.byCategory.map((c) => c.category)).toEqual(['rent', 'salaries', 'advertising', 'utilities', 'materials', 'other']);
+      expect(r.expenses.byCategory.map((c) => c.category)).toEqual(['rent', 'salaries', 'advertising', 'utilities', 'materials', 'taxes', 'other']);
       expect(typeof r.activeStudents).toBe('number');
     });
 
